@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "quant-research"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from run_vcp_scanner import get_json, get_universe  # noqa: E402  (유한 timeout + 지수 backoff 재시도)
+from run_vcp_scanner import get_json, get_universe, get_universe_with_meta  # noqa: E402  (유한 timeout + 지수 backoff 재시도)
 
 SNAP_DIR = ROOT / "quant-research" / "data" / "vcp_snapshots"
 DATA_DIR = ROOT / "quant-research" / "data"
@@ -34,10 +34,22 @@ MIN_ROWS = {"3y": 700, "10y": 2000}
 NAVER_ITEM_RE = re.compile(r'<item\s+data="(\d{8})\|([^|]+)\|([^|]+)\|([^|]+)\|([^|]+)\|([^"]+)"')
 
 
-def fetch_naver_daily(code: str, count: int = 800, fetched_at: datetime | None = None) -> pd.DataFrame:
+def fetch_naver_daily(code: str, count: int = 800, fetched_at: datetime | None = None, max_retries: int = 3) -> pd.DataFrame:
     url = f"https://fchart.stock.naver.com/sise.nhn?symbol={code}&timeframe=day&count={count}&requestType=0"
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    raw = urllib.request.urlopen(req, timeout=10).read().decode("euc-kr", "ignore")
+    raw = None
+    last_err = None
+    for attempt in range(max_retries):
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                raw = resp.read().decode("euc-kr", "ignore")
+            break
+        except Exception as exc:
+            last_err = exc
+            if attempt < max_retries - 1:
+                time.sleep(0.5 * (2 ** attempt))
+    if raw is None:
+        raise RuntimeError(f"Naver 일봉 수신 실패 ({code}): {str(last_err)[:100]}")
     rows = []
     for ds, o_s, h_s, l_s, c_s, v_s in NAVER_ITEM_RE.findall(raw):
         dt = pd.Timestamp(datetime.strptime(ds, "%Y%m%d"))
@@ -159,18 +171,25 @@ def main() -> int:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     fetched_at = datetime.now(KST)
     universe_fallback = None
+    universe_audit = None
+    universe_status = "FIXED_SNAPSHOT"
     if args.refresh_universe:
         SNAP_DIR.mkdir(parents=True, exist_ok=True)
         stamp = fetched_at.strftime("%Y%m%d_%H%M%S")
         try:
-            universe = pd.DataFrame(get_universe())
+            records, universe_audit = get_universe_with_meta()
+            universe = pd.DataFrame(records)
             universe_path = SNAP_DIR / f"universe_{stamp}.csv"
             universe.to_csv(universe_path, index=False, encoding="utf-8-sig")
+            universe_status = "FRESH_COMPLETE"
         except Exception as e:
-            # KRX 종목군 API가 간헐적으로 비JSON을 돌려준다. 직전 커밋된 스냅샷으로 대체하고 기록한다.
+            # 당일 종목군 전체 조회 실패 또는 부분 수신 시 예비 스냅샷으로 폴백하되,
+            # 하위 판정기가 이를 정상 완료 판정으로 봉인하지 않도록 상태를 명시 기록한다.
             universe_path, universe = latest_universe()
             universe_fallback = {"reason": str(e)[:200], "used": universe_path.name}
-            print(f"경고: 종목군 갱신 실패 → 직전 스냅샷 {universe_path.name} 사용 ({e})", flush=True)
+            universe_audit = {"complete": False, "fallback": True, "reason": str(e)[:200], "used": universe_path.name}
+            universe_status = "FALLBACK_STALE_SNAPSHOT"
+            print(f"경고: 종목군 갱신 실패 → 직전 스냅샷 {universe_path.name} 폴백(자료 보류 대상) ({e})", flush=True)
     elif args.universe:
         universe_path = args.universe.resolve()
         universe = pd.read_csv(universe_path, dtype={"code": str}, encoding="utf-8-sig")
@@ -179,15 +198,18 @@ def main() -> int:
     primary_codes = universe["code"].astype(str).tolist()
     universe, carryover_codes = include_unresolved(universe, args.carryover_runs)
     files, failed = [], []
+    provider_counts = {"naver": 0, "yahoo": 0}
 
     for i, row in enumerate(universe.itertuples(index=False), 1):
         code, market = row.code, row.market
         symbol = code + (".KQ" if market == "KOSDAQ" else ".KS")
         try:
             count_rows = 2500 if period == "10y" else 800
+            provider = "naver"
             try:
                 df = fetch_naver_daily(code, count=count_rows, fetched_at=fetched_at)
             except Exception:
+                provider = "yahoo"
                 payload = get_json(f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}",
                                    {"range": period, "interval": "1d"}, timeout=10)["chart"]
                 if not payload.get("result"):
@@ -195,9 +217,10 @@ def main() -> int:
                 df = to_frame(payload["result"][0], fetched_at=fetched_at)
             if df.empty:
                 raise ValueError("유효 일봉 없음")
+            provider_counts[provider] = provider_counts.get(provider, 0) + 1
             path = RAW_DIR / f"{code}.csv"
             df.to_csv(path)
-            files.append({"code": code, "symbol": symbol, "rows": int(len(df)),
+            files.append({"code": code, "symbol": symbol, "provider": provider, "rows": int(len(df)),
                           "first": str(df.index.min().date()), "last": str(df.index.max().date()),
                           "null_close": int(df["Close"].isna().sum()),
                           "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
@@ -216,14 +239,17 @@ def main() -> int:
     manifest = {
         "task": "T-063",
         "fetched_at": fetched_at.isoformat(),
-        "source": f"Yahoo Finance chart API (비공식, range={period} interval=1d)",
+        "source": f"Naver fchart 일봉 우선 (실패 시 Yahoo Finance chart API 폴백, range={period} interval=1d)",
+        "provider_counts": provider_counts,
+        "universe_status": universe_status,
+        "universe_audit": universe_audit,
         "universe_file": universe_path.name,
         "universe_sha256": hashlib.sha256(universe_path.read_bytes()).hexdigest(),
         "universe_fallback": universe_fallback,
         "primary_codes": primary_codes,
         "carryover_codes": carryover_codes,
         "universe_note": "실행 시점 상위 150 — 생존편향, 상폐 종목 누락",
-        "price_note": "AdjClose 포함. Close는 배당 미보정, OHLC 보정은 탐색기에서 AdjClose/Close 비율로 수행",
+        "price_note": "Naver 원가격 일봉 우선(AdjClose=Close), Yahoo 폴백 시 AdjClose 포함. 배당 재투자 총수익 미보정",
         "requested": int(len(universe)),
         "succeeded": len(files),
         "failed": failed,

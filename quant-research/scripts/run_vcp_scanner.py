@@ -10,6 +10,7 @@
 7. [절대 불변식] 주문/매수 API 일체 없음 (순수 관찰/기록)
 """
 import os
+import re
 import sys
 import json
 import time
@@ -40,6 +41,7 @@ LEDGER_PATH = OUTPUT_DIR / "signal_ledger.csv"
 ROOT_README_PATH = ROOT / "README.md"
 VCP_MARK_START = "<!-- VCP_DASHBOARD:START -->"
 VCP_MARK_END = "<!-- VCP_DASHBOARD:END -->"
+_COMMON_STOCK_CODE_RE = re.compile(r"^[0-9]{4}[0-9A-Z]0$")
 
 
 def get_json(url: str, params: dict | None = None, max_retries: int = 3, timeout: int = 10):
@@ -59,45 +61,122 @@ def get_json(url: str, params: dict | None = None, max_retries: int = 3, timeout
     raise RuntimeError(f"HTTP 실패: {url} | {str(last_err)[:100]}")
 
 
-def get_universe():
-    try:
-        fdr = importlib.import_module("FinanceDataReader")
-    except ImportError:
-        subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "finance-datareader"])
-        fdr = importlib.import_module("FinanceDataReader")
-    listing = fdr.StockListing("KRX")
-    valid = set(listing.loc[listing.Market.isin(["KOSPI", "KOSDAQ", "KOSDAQ GLOBAL"]), "Code"].astype(str))
+def get_universe_with_meta() -> tuple[list[dict], dict]:
+    """Fetch complete KOSPI+KOSDAQ common-stock universe with explicit completeness audit.
 
-    rows = []
+    Uses Naver marketValue API (`stockEndType == 'stock'`) directly so overseas CI runners
+    are not intermittently broken by KRX listing blocks, and NEVER silently returns partial
+    market results when a page request fails.
+    """
+    fetched_at = datetime.now(KST).isoformat(timespec="seconds")
+    rows: list[dict] = []
+    markets_audit: dict[str, dict] = {}
     number = lambda x: pd.to_numeric(str(x).replace(",", ""), errors="coerce")
+
     for market in ("KOSPI", "KOSDAQ"):
+        pages_fetched = 0
+        last_mcap_krw = None
+        stop_reason = None
+        market_rows = 0
+        total_count = None
         for page in range(1, 31):
             try:
-                stocks = get_json(
+                payload = get_json(
                     f"https://m.stock.naver.com/api/stocks/marketValue/{market}",
-                    {"page": page, "pageSize": 100}, timeout=10
-                ).get("stocks", [])
-            except Exception:
-                break
+                    {"page": page, "pageSize": 100},
+                    timeout=10,
+                )
+            except Exception as exc:
+                raise RuntimeError(
+                    f"PARTIAL_UNIVERSE_FETCH:{market}:page={page}:{str(exc)[:100]}"
+                ) from exc
+            if not isinstance(payload, dict):
+                raise RuntimeError(f"PARTIAL_UNIVERSE_FETCH:{market}:page={page}:INVALID_PAYLOAD")
+            if total_count is None and payload.get("totalCount") is not None:
+                try:
+                    total_count = int(payload["totalCount"])
+                except (TypeError, ValueError):
+                    total_count = None
+            stocks = payload.get("stocks")
+            if not isinstance(stocks, list):
+                raise RuntimeError(f"PARTIAL_UNIVERSE_FETCH:{market}:page={page}:MISSING_STOCKS")
             if not stocks:
+                if pages_fetched == 0:
+                    raise RuntimeError(f"PARTIAL_UNIVERSE_FETCH:{market}:EMPTY_FIRST_PAGE")
+                stop_reason = "END_OF_LIST"
                 break
+            pages_fetched += 1
             for x in stocks:
-                code, name = x["itemCode"], x["stockName"]
-                cap, price = number(x["marketValue"]) * 1e8, number(x["closePrice"])
-                if code not in valid or not code.endswith("0") or "스팩" in name or "리츠" in name:
+                end_type = str(x.get("stockEndType") or "").strip().lower()
+                if end_type and end_type != "stock":
                     continue
-                if MCAP_MIN <= cap <= MCAP_MAX and price >= MIN_PRICE:
+                code = str(x.get("itemCode") or "").strip()
+                name = str(x.get("stockName") or "").strip()
+                cap = number(x.get("marketValue")) * 1e8
+                price = number(x.get("closePrice"))
+                amt = number(x.get("accumulatedTradingValue"))
+                if (
+                    not _COMMON_STOCK_CODE_RE.fullmatch(code)
+                    or not name
+                    or "스팩" in name
+                    or "리츠" in name
+                ):
+                    continue
+                if np.isfinite(cap) and np.isfinite(price) and MCAP_MIN <= cap <= MCAP_MAX and price >= MIN_PRICE:
                     rows.append({
-                        "code": code, "name": name, "market": market,
-                        "price": price, "market_cap": cap,
-                        "amount": number(x["accumulatedTradingValue"])
+                        "code": code,
+                        "name": name,
+                        "market": market,
+                        "price": float(price),
+                        "market_cap": float(cap),
+                        "amount": float(amt) if np.isfinite(amt) else np.nan,
                     })
-            if number(stocks[-1]["marketValue"]) * 1e8 < MCAP_MIN:
+                    market_rows += 1
+            tail_mcap = number(stocks[-1].get("marketValue")) * 1e8
+            if np.isfinite(tail_mcap):
+                last_mcap_krw = float(tail_mcap)
+            if np.isfinite(tail_mcap) and tail_mcap < MCAP_MIN:
+                stop_reason = "BELOW_MCAP_MIN"
                 break
-    if not rows:
-        raise RuntimeError("유니버스 조회 실패")
-    return (pd.DataFrame(rows).dropna(subset=["amount"]).sort_values("amount", ascending=False)
-            .drop_duplicates("code").head(SCAN_LIMIT).to_dict("records"))
+            if total_count is not None and page * 100 >= total_count:
+                stop_reason = "END_OF_LIST"
+                break
+        if stop_reason is None:
+            raise RuntimeError(
+                f"PARTIAL_UNIVERSE_FETCH:{market}:PAGE_LIMIT_EXCEEDED:last_mcap={last_mcap_krw}"
+            )
+        if market_rows == 0:
+            raise RuntimeError(f"PARTIAL_UNIVERSE_FETCH:{market}:ZERO_ELIGIBLE_ROWS")
+        markets_audit[market] = {
+            "pages_fetched": pages_fetched,
+            "total_count": total_count,
+            "last_mcap_krw": last_mcap_krw,
+            "stop_reason": stop_reason,
+            "eligible_rows": market_rows,
+        }
+
+    df = (
+        pd.DataFrame(rows)
+        .dropna(subset=["amount"])
+        .sort_values(["amount", "code"], ascending=[False, True])
+        .drop_duplicates("code")
+        .head(SCAN_LIMIT)
+    )
+    if len(df) < SCAN_LIMIT:
+        raise RuntimeError(f"PARTIAL_UNIVERSE_FETCH:SELECTED_TOO_SMALL:{len(df)}<{SCAN_LIMIT}")
+    audit = {
+        "fetched_at": fetched_at,
+        "source": "Naver m.stock.naver.com marketValue API (KOSPI+KOSDAQ, stockEndType=stock)",
+        "markets": markets_audit,
+        "selected_count": int(len(df)),
+        "complete": True,
+    }
+    return df.to_dict("records"), audit
+
+
+def get_universe():
+    records, _ = get_universe_with_meta()
+    return records
 
 
 def yahoo_daily(item) -> pd.DataFrame:

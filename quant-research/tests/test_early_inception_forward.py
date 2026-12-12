@@ -844,3 +844,188 @@ def test_regime_observations_distinguish_pre_halt_tracking_blocked_first_and_fal
     refresh(readme, latest, "CAPTURED", now=datetime(2026, 11, 6, 20, 0, tzinfo=ZoneInfo("Asia/Seoul")))
     assert "#### 🔍 약세장 관찰 기록" in readme.read_text(encoding="utf-8")
 
+
+def test_partial_universe_kosdaq_timeout_raises_instead_of_returning_kospi_only(monkeypatch):
+    import scripts.run_vcp_scanner as vcp
+
+    kospi_stocks = [
+        {
+            "itemCode": f"{i:05d}0",
+            "stockName": f"코스피{i}",
+            "stockEndType": "stock",
+            "marketValue": "5,000",  # 500B KRW
+            "closePrice": "10,000",
+            "accumulatedTradingValue": str(100000 - i),
+        }
+        for i in range(1, 160)
+    ]
+
+    def fake_get_json(url, params=None, **kwargs):
+        if "KOSDAQ" in url:
+            raise RuntimeError("timeout on KOSDAQ")
+        if params["page"] == 1:
+            return {"totalCount": 160, "stocks": kospi_stocks[:100]}
+        return {
+            "totalCount": 160,
+            "stocks": kospi_stocks[100:]
+            + [{
+                "itemCode": "999990",
+                "stockName": "소형주",
+                "stockEndType": "stock",
+                "marketValue": "500",  # 50B < 100B MCAP_MIN
+                "closePrice": "5,000",
+                "accumulatedTradingValue": "10",
+            }],
+        }
+
+    monkeypatch.setattr(vcp, "get_json", fake_get_json)
+    with pytest.raises(RuntimeError, match="PARTIAL_UNIVERSE_FETCH:KOSDAQ"):
+        vcp.get_universe_with_meta()
+
+
+def test_fallback_manifest_is_rejected_and_main_returns_skipped(source, capsys, monkeypatch):
+    data, manifest_path, now, runs = source
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["universe_fallback"] = {"reason": "PARTIAL_UNIVERSE_FETCH:KOSDAQ", "used": "universe_old.csv"}
+    manifest["universe_status"] = "FALLBACK_STALE_SNAPSHOT"
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="UNIVERSE_FALLBACK_OR_PARTIAL"):
+        inspect(data, manifest_path, now=now)
+
+    monkeypatch.setattr(
+        forward.sys,
+        "argv",
+        ["forward", "--data", str(data), "--manifest", str(manifest_path), "--runs", str(runs)],
+    )
+    assert forward.main() == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out == {"status": "SKIPPED", "reason": "UNIVERSE_FALLBACK_OR_PARTIAL"}
+
+
+def test_rollover_blocked_record_renders_halted_lamp_badge_and_preserves_technical_funnel(tmp_path):
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    for day, b in [("2026-12-03", 63.4), ("2026-12-04", 55.2)]:
+        (runs / f"{day}.json").write_text(
+            json.dumps({"as_of": day, "market_breadth_pct": b}), encoding="utf-8"
+        )
+    rec = {
+        "as_of": "2026-12-04",
+        "fetched_at": "2026-12-05T01:21:00+09:00",
+        "market_breadth_pct": 55.2,
+        "strategies": {
+            "early_inception": {"score_field": "inception_score", "candidates": []},
+            "early_contraction": {"score_field": "contraction_score", "candidates": []},
+        },
+        "regime_evaluation": {
+            "blocked": True,
+            "reason": "REGIME_ROLLOVER",
+            "breadth_pct": 55.2,
+            "rollover_triggered": True,
+        },
+        "blocked_observations": {"reason": "REGIME_ROLLOVER", "early_inception": [], "early_contraction": []},
+    }
+    ctx = forward.compute_regime_context(rec, runs)
+    assert ctx["status"] == "HALTED"
+    assert "롤오버" in ctx["badge"]
+    directive = forward.compute_action_directive(rec, ctx)
+    assert directive["code"] == "HALTED_CASH"
+    assert "롤오버" in directive["new_buy"]
+
+    funnel = {
+        "eligible": 145,
+        "trend_liquidity": 23,
+        "not_overextended": 2,
+        "contraction": 1,
+        "breakout_20d": 1,
+        "technical_basic": 1,
+        "technical_contraction": 0,
+        "final_basic": 0,
+        "final_contraction": 0,
+        "regime_blocked": True,
+    }
+    panel = forward.render_panel(rec, {}, regime_context=ctx, gate_funnel=funnel)
+    assert "🔴 후보 선별 중단 (레짐 롤오버)" in panel
+    assert "🟢 관찰 가능" not in panel
+    assert "기술통과 `1`건(레짐차단 제외)" in panel
+
+
+def test_resolve_preserves_completed_outcomes_when_symbol_leaves_universe(source):
+    data, manifest_path, now, runs = source
+    finding = inspect(data, manifest_path, now=now)
+    frame = finding["universe"]["000001"]
+    signal_day = frame.index[-21]
+    runs.mkdir()
+    record = {
+        "schema_version": 2,
+        "as_of": str(signal_day.date()),
+        "run_id": "test-preserve",
+        "strategies": {
+            "early_inception": {"candidates": [{"code": "000001", "market": "KOSPI"}]},
+            "early_contraction": {"candidates": []},
+        },
+    }
+    (runs / f"{signal_day.date()}.json").write_text(json.dumps(record), encoding="utf-8")
+
+    # Day 1: 000001 is present and resolves cleanly
+    first_out = resolve(runs, finding["universe"], finding["as_of"])
+    assert len(first_out["resolved"]) == 1
+    assert first_out["pending_count"] == 0
+    assert first_out["resolved"][0]["rule_version"] == "early_inception_next_open_v2"
+    (runs.parent / "outcomes.json").write_text(json.dumps(first_out), encoding="utf-8")
+
+    # Day 2: 000001 rotated out of universe (missing from finding["universe"])
+    second_out = resolve(runs, {}, finding["as_of"])
+    assert len(second_out["resolved"]) == 1
+    assert second_out["pending_count"] == 0
+    assert second_out["resolved"][0]["code"] == "000001"
+    assert second_out["resolved"][0]["status"] == "COMPLETED"
+
+
+def test_reused_legacy_record_with_different_inputs_does_not_mix_new_funnel(
+    tmp_path, monkeypatch, panel_record
+):
+    runs = tmp_path / "runs"
+    runs.mkdir()
+    legacy_rec = {
+        **panel_record,
+        "source": {"price_sha256": {"000001.csv": "old_hash"}},
+    }
+    (runs / "2026-10-08.json").write_text(json.dumps(legacy_rec), encoding="utf-8")
+    readme = tmp_path / "README.md"
+    readme.write_text("<!-- DUAL_FORWARD:START -->\nold\n<!-- DUAL_FORWARD:END -->\n", encoding="utf-8")
+
+    def changed_capture(*args):
+        raise ValueError("SIGNAL_DATE_ALREADY_SEALED_WITH_DIFFERENT_INPUT")
+
+    monkeypatch.setattr(forward, "capture", changed_capture)
+    monkeypatch.setattr(
+        forward,
+        "inspect",
+        lambda *args: {
+            "as_of": "2026-10-08",
+            "universe": {},
+            "fresh_codes": [],
+            "hashes": {"000002.csv": "new_hash"},
+        },
+    )
+    monkeypatch.setattr(forward, "backfill_missing", lambda *args: [])
+    monkeypatch.setattr(forward, "resolve", lambda *args: {"resolved": [], "pending_count": 0})
+    funnel_called = []
+    monkeypatch.setattr(
+        forward,
+        "compute_gate_funnel",
+        lambda *args, **kwargs: funnel_called.append(True) or {"eligible": 99, "trend_liquidity": 99, "not_overextended": 99, "contraction": 99, "breakout_20d": 99, "final_basic": 0},
+    )
+    monkeypatch.setattr(
+        forward.sys,
+        "argv",
+        ["forward", "--manifest", str(tmp_path / "manifest"), "--runs", str(runs), "--readme", str(readme)],
+    )
+    assert forward.main() == 0
+    assert funnel_called == []
+    assert "게이트별 생존" not in readme.read_text(encoding="utf-8")
+
+
+

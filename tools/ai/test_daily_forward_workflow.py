@@ -159,6 +159,26 @@ python() {
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertFalse(any(re.match(r'(commit|pull|push) ', c) for c in calls))
 
+    def test_workflow_declares_dispatch_panel_isolation_and_summary_gate(self):
+        source = WORKFLOW.read_text(encoding='utf-8')
+        self.assertIn('workflow_dispatch:', source)
+        self.assertEqual(3, source.count('continue-on-error: true'))
+        self.assertIn('id: stock_panel', source)
+        self.assertIn('id: etf_panel', source)
+        self.assertIn('id: sector_panel', source)
+        # Summary step succeeds if at least one panel succeeded, fails if all 3 failed
+        res_ok = self.run_shell(
+            'Summarize panel outcomes', '',
+            STOCK_OUTCOME='failure', ETF_OUTCOME='success', SECTOR_OUTCOME='success', PUBLISH_OUTCOME='success',
+        )
+        self.assertEqual(0, res_ok.returncode, res_ok.stderr)
+        res_fail = self.run_shell(
+            'Summarize panel outcomes', '',
+            STOCK_OUTCOME='failure', ETF_OUTCOME='failure', SECTOR_OUTCOME='failure', PUBLISH_OUTCOME='success',
+        )
+        self.assertNotEqual(0, res_fail.returncode)
+        self.assertIn('::error::', res_fail.stdout)
+
 
 if __name__ == '__main__':
     unittest.main()

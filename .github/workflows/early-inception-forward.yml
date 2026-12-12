@@ -37,22 +37,38 @@ jobs:
           pip install numpy pandas requests
 
       - name: Update Stock 20d Breakout & Market Regime Panel
+        id: stock_panel
+        continue-on-error: true
         env:
           TZ: Asia/Seoul
         run: |
           set -euo pipefail
           rm -rf quant-research/data/daily_3y
-          python quant-research/scripts/fetch_daily_history.py \
+          if ! python quant-research/scripts/fetch_daily_history.py \
             --range 3y \
             --refresh-universe \
-            --carryover-runs quant-research/data/research/T-110/runs
+            --carryover-runs quant-research/data/research/T-110/runs; then
+            python quant-research/scripts/refresh_forward_status.py \
+              --readme README.md \
+              --latest quant-research/data/research/T-110/latest.md \
+              --status ERROR \
+              --reason ""
+            exit 1
+          fi
 
           MANIFEST=$(ls -1t quant-research/data/research/T-063/fetch_manifest_3y_*.json | head -n 1)
-          OUT=$(python quant-research/scripts/run_early_inception_forward.py \
+          if ! OUT=$(python quant-research/scripts/run_early_inception_forward.py \
             --data quant-research/data/daily_3y \
             --manifest "$MANIFEST" \
             --runs quant-research/data/research/T-110/runs \
-            --readme README.md)
+            --readme README.md); then
+            python quant-research/scripts/refresh_forward_status.py \
+              --readme README.md \
+              --latest quant-research/data/research/T-110/latest.md \
+              --status ERROR \
+              --reason ""
+            exit 1
+          fi
           echo "$OUT"
 
           STATUS=$(python -c 'import json,sys; print(json.loads(sys.argv[1])["status"])' "$OUT")
@@ -67,6 +83,8 @@ jobs:
           # 이후 성과 재계산의 입력이므로 화면의 최근 추이와 별개로 유지한다.
 
       - name: Update ETF 20d Breakout Panel
+        id: etf_panel
+        continue-on-error: true
         env:
           TZ: Asia/Seoul
         run: |
@@ -76,6 +94,8 @@ jobs:
             --readme README.md
 
       - name: Update Sector RS v1.0 Observation Panel
+        id: sector_panel
+        continue-on-error: true
         env:
           TZ: Asia/Seoul
         run: |
@@ -85,6 +105,7 @@ jobs:
             --readme README.md
 
       - name: Commit and push README update
+        id: publish_step
         run: |
           set -euo pipefail
           # 임시 수집 자료를 정리하고 README와 누적 신호·평가 기록을 커밋한다.
@@ -121,3 +142,26 @@ jobs:
             fi
             sleep $((3 * attempt))
           done
+
+      - name: Summarize panel outcomes
+        if: always()
+        env:
+          STOCK_OUTCOME: ${{ steps.stock_panel.outcome }}
+          ETF_OUTCOME: ${{ steps.etf_panel.outcome }}
+          SECTOR_OUTCOME: ${{ steps.sector_panel.outcome }}
+          PUBLISH_OUTCOME: ${{ steps.publish_step.outcome }}
+        run: |
+          set -euo pipefail
+          {
+            echo "### Daily Observation Workflow Summary"
+            echo "| Panel | Outcome |"
+            echo "|:---|:---|"
+            echo "| Stock (`DUAL_FORWARD`) | \`${STOCK_OUTCOME}\` |"
+            echo "| ETF (`ETF_OBSERVATION`) | \`${ETF_OUTCOME}\` |"
+            echo "| Sector RS (`SECTOR_V1`) | \`${SECTOR_OUTCOME}\` |"
+            echo "| Publish (`README.md`) | \`${PUBLISH_OUTCOME}\` |"
+          } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+          if [ "${STOCK_OUTCOME}" != "success" ] && [ "${ETF_OUTCOME}" != "success" ] && [ "${SECTOR_OUTCOME}" != "success" ]; then
+            echo "::error::All 3 observation panels failed."
+            exit 1
+          fi

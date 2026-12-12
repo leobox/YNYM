@@ -1051,60 +1051,37 @@ def render_sector_v1_panel(record: Mapping[str, object]) -> str:
             weekly_confirmed=weekly_confirmed,
         )
 
-    # 0. At-a-glance Buy/Sell Execution Summary (고승률 B+C 하이브리드 실전 요약)
+    # 0. Honest T-145 v1.0 Rule Summary (P0: remove unverified "고승률" / +10% TP / -5% SL execution table)
+    kr_status = str((benchmarks.get("KR") or {}).get("region_status", "UNKNOWN"))
+    us_status = str((benchmarks.get("US") or {}).get("region_status", "UNKNOWN"))
+    active_regions = [r for r, st in (("KR", kr_status), ("US", us_status)) if st == "ACTIVE"]
     lines += [
-        "#### 🎯 한눈에 보는 주간 매수·매도 실행표 (고승률 `B+C` 하이브리드)",
+        "#### 📋 주간 섹터·대장주 규칙 요약 (`T-145 v1.0` 관찰 · 수익성 미확정)",
         "",
     ]
-    if hw_recs and weekly_confirmed:
+    if candidates_b and weekly_confirmed:
         lines.append(
-            f"> **🟢 [이번 주 신규 매수: `{len(hw_recs)}`종목 확정]** `10일 강세 지속` & `20일선 지지(종가≥SMA20)` 검증 섹터만 선별합니다. **상승장(`UP`)에서 대장주가 비과열 눌림(`0~0.8 ATR` · `5일 숨고르기`)이면 `🎯 눌림대장주(C)`를, 대장주가 단기 과열되었거나 혼조장이면 `🛡️ 대표ETF(B)`를 매수합니다.**"
+            f"> **🟢 [주간 관찰 후보: 대표 ETF `{len(candidates_b)}`건 · 국내 대장주 `{len(candidates_c)}`건]** "
+            f"활성 지역(`{', '.join(active_regions) or '없음'}`)에서 `T-145 v1.0` 자격(`RS20>0`, `5일 개선>0`, `>SMA60`, `≤SMA20+2ATR20`)을 충족한 참고 후보입니다. "
+            "**과거 검증 기준(§9) 미통과·관찰 단계이므로 확정 매수·고승률 보장이 아닙니다.**"
         )
-    elif hw_recs and not weekly_confirmed:
+    elif candidates_b and not weekly_confirmed:
         lines.append(
-            f"> **🕒 [주중 예비 관찰: `{len(hw_recs)}`종목 — 신규 매수 대기]** 현재 고승률 조건을 충족 중이나 주중 관찰일입니다. **금요일(주간 마지막 거래일) 종가 확정 후 다음 거래일 오전 1회만 매수하세요.**"
+            f"> **🕒 [주중 예비 관찰: 대표 ETF `{len(candidates_b)}`건 · 국내 대장주 `{len(candidates_c)}`건]** "
+            "주간 정기 편입 판정은 주간 마지막 거래일 마감 1회만 확정합니다."
         )
     else:
         lines.append(
-            "> **🛑 [이번 주 신규 매수: 없음 (0종목 · 신규 진입 차단 / 기존 보유는 최초 신호의 청산 기준 적용)]** 지역 레짐 차단(`종가 < SMA120`) 또는 `10일 강세 지속(≥SMA20)` 충족 섹터가 없습니다. **억지 매수를 금하고 현금/파킹형 ETF를 유지하세요.**"
+            "> **🛑 [이번 주 신규 편입 후보 없음 (`0`건 · 현금 유지)]** "
+            "지역 레짐 차단(`종가 < SMA120`) 또는 섹터 진입 자격 충족 대상이 없습니다. "
+            "**기존 보유 포지션이 있다면 최초 진입 시점의 규칙 버전을 그대로 유지하며, 본 표의 기준을 과거 보유에 소급 통합하지 않습니다.**"
         )
     lines += [
         "",
-        "| 슬롯 | 매수 구분 | 종목 (`코드`) | 왜 이 종목인가? (고승률 라우팅 근거) | 얼마에 살까? (`매수 허용가` · 추격금지) | 3,000만원 수량 | 언제 팔까? (`익절 +10%` / `손절·이탈 기준`) |",
-        "|---:|:---|:---|:---|:---|---:|:---|",
-    ]
-    if hw_recs:
-        for rec in hw_recs:
-            slot = int(rec["slot"])
-            badge = _safe_md(rec["action_badge"]) + ("" if weekly_confirmed else " *(주중예비)*")
-            r_reg = _safe_md(rec["region"])
-            r_sec = _safe_md(rec["sector"])
-            r_code = _safe_md(rec["code"])
-            r_name = _safe_md(rec["name"])
-            r_reason = _safe_md(rec["selection_reason"])
-            low_b = float(rec["buy_band_lower_exclusive"])
-            high_b = float(rec["buy_band_upper_inclusive"])
-            tgt_10 = float(rec["target_price_plus_10pct"])
-            stp_5 = float(rec["stop_price_minus_5pct"])
-            stp_2a = float(rec["stop_price_minus_2atr"])
-            s20 = float(rec["sma20"])
-            qty = int(rec["reference_qty_30m_krw"])
-            qty_cell = f"**`{qty:,}주`**" if qty > 0 else "`0주`"
-            lines.append(
-                f"| {slot} | {badge}<br>(`{r_reg}`·{r_sec}) | "
-                f"[{r_name}](https://finance.naver.com/item/main.naver?code={r_code}) (`{r_code}`) | "
-                f"{r_reason} | "
-                f"**`{low_b:,.0f}원 초과 ~ {high_b:,.0f}원 이하`** | "
-                f"{qty_cell} | "
-                f"🟢 **익절**: 종가 `≥{tgt_10:,.0f}원`(+10%)<br>🔴 **손절**: 종가 `≤{stp_5:,.0f}원`(-5%) · 2일`<SMA20({s20:,.0f}원)` · `-2ATR({stp_2a:,.0f}원)` → **익일 시초가 매도** |"
-            )
-    else:
-        lines.append(
-            "| - | 🛑 **신규 매수 금지** | **현금 / 파킹형 ETF (CD금리·KOFR) 유지** | 지역 120일선 하회 차단 또는 `강세 지속` 섹터 부재 | **매수 금지 (0원)** | `0주` | **기존 보유 (최초 신호의 청산 기준 적용)**: 종가 `2일 연속 < SMA20` 또는 `매수가 -5%` 이하 마감 시 **익일 시초가 전량 매도** |"
-        )
-    lines += [
-        "",
-        "- **📌 매수·매도 3초 원칙:** ① **매수**: 월요일(주간 첫 거래일) 오전 1회 확인 시 현재가가 **`매수 허용가(SMA20 초과 ~ 종가+0.5ATR 이하)`** 안일 때만 매수 (범위 밖 갭상승·20일선 이탈 시 패스) · ② **익절**: 보유 중 일봉 종가가 **`+10%` 이상** 마감하면 다음 날 시초가 매도 · ③ **손절/청산**: 일봉 종가가 **`-5%` 이하** 또는 **`20일선(SMA20)` 2일 연속 하회** 마감하면 다음 날 시초가 전량 매도.",
+        "- **📌 `T-145 v1.0` 동결 기준 안내 (§3·§6·§7):** "
+        "① **신규 자격**: 지역 벤치마크 `종가 ≥ SMA120` 및 주간 마감 1회 확정 · "
+        "② **E1 확인 참고 범위**: 다음 거래일 1회 확인 시 `전일 SMA20 초과 ~ 전일 종가 + 0.5×ATR20 이하` (범위 밖 미진입) · "
+        "③ **청산 기준 (§7)**: 완료 종가 기준 `2일 연속 < SMA20`, `진입가 − 2×진입 전 ATR20` 하회, 또는 `해당 지역 벤치마크 종가 < SMA120` 중 하나 충족 시 익일 시가/다음 확인 시점 청산 *(고정 +10% 익절·-5% 손절 규칙 없음 · 아래 표의 `-2ATR` 금액은 진입 전 `신호일 종가` 기준 참고선이며 실제 체결가 기준과 다름)*.",
         "",
     ]
 
@@ -1142,11 +1119,11 @@ def render_sector_v1_panel(record: Mapping[str, object]) -> str:
         if r_status == "ACTIVE":
             if sub_reg == "SIDE":
                 verdict_str = (
-                    f"🟢 신규 편입 허용 (`종가 ≥ SMA120` · 🟡 `혼조·전환(SIDE)`{slope_note} → 대표ETF(B) 방어 권장)"
+                    f"🟢 신규 편입 허용 (`종가 ≥ SMA120` · `혼조·전환(SIDE)`{slope_note})"
                 )
             else:
                 verdict_str = (
-                    f"🟢 신규 편입 허용 (`종가 ≥ SMA120` · `상승(UP)`{slope_note} → 눌림대장주(C)/ETF(B))"
+                    f"🟢 신규 편입 허용 (`종가 ≥ SMA120` · `상승(UP)`{slope_note})"
                 )
         elif r_status == "HALTED_BEAR_REGIME":
             verdict_str = f"🔴 현금 유지 · 신규 차단 (`종가 < SMA120`{slope_note}, 관찰 지속)"
@@ -1171,9 +1148,9 @@ def render_sector_v1_panel(record: Mapping[str, object]) -> str:
     lines += [
         f"#### 2) 대표 섹터 ETF 주간 후보 (`B`, 최대 3슬롯) — {cand_title_suffix}",
         "",
-        f"> **섹터 게이트 요약 (`{eval_cnt}`개 섹터 평가):** 관찰 강세(`RS20>0` & `5일 개선>0`) `{obs_cnt}`개 → 추세·비과열 자격(`>SMA60` & `≤SMA20+2ATR20`) `{qual_cnt}`개 → 지역 레짐(`≥SMA120`) 통과 상위 최대 3개 **`{len(candidates_b)}`건** (고승률 `강세 지속·≥SMA20` 적격 **`{len(hw_recs)}`건**)",
+        f"> **섹터 게이트 요약 (`{eval_cnt}`개 섹터 평가):** 관찰 강세(`RS20>0` & `5일 개선>0`) `{obs_cnt}`개 → 추세·비과열 자격(`>SMA60` & `≤SMA20+2ATR20`) `{qual_cnt}`개 → 지역 레짐(`≥SMA120`) 통과 상위 최대 3개 **`{len(candidates_b)}`건**",
         "",
-        "| 순위 | 지역·섹터 | 대표 ETF | 완료일 종가 | RS20 (5일 변화 · 상태) | E1 다음 거래일 1회 확인 허용가 | 이탈 기준선 / 3,000만원 참고수량 |",
+        "| 순위 | 지역·섹터 | 대표 ETF | 완료일 종가 | RS20 (5일 변화 · 상태) | E1 다음 거래일 1회 확인 허용가 | 이탈 참고선 (`T-145 §7`) / 3,000만원 참고수량 |",
         "|---:|:---|:---|---:|:---|:---|:---|",
     ]
 
@@ -1193,22 +1170,16 @@ def render_sector_v1_panel(record: Mapping[str, object]) -> str:
             high_in = float(cand["e1_check_upper_inclusive"])
             stop_px = float(cand["reference_stop_close_minus_2atr"])
             sma20_px = float(cand["signal_sma20"])
-            tgt_px = round(c_px * 1.10, 0)
             ref_qty = int(cand["reference_qty_30m_krw"])
             mode_tag = "" if weekly_confirmed else " *(주중 예비)*"
-            if raw_label == "강세 지속" and c_px >= sma20_px:
-                hw_badge = "🟢 `고승률 적격`"
-            elif c_px < sma20_px:
-                hw_badge = "⚠️ `SMA20 하회(보류)`"
-            else:
-                hw_badge = "🟡 `전환 관찰(추격주의)`"
-            qty_str = f"`{ref_qty:,}주` (0.5% 위험예산)" if ref_qty > 0 else "`0주 (미진입)`"
+            sma20_note = " · `SMA20 하회 참고`" if c_px < sma20_px else ""
+            qty_str = f"`{ref_qty:,}주` (0.5% 위험예산 참고)" if ref_qty > 0 else "`0주 (미진입)`"
             lines.append(
                 f"| {rk} | `{reg}` · **{sec}**{mode_tag} | "
                 f"[{name}](https://finance.naver.com/item/main.naver?code={code}) (`{code}`) | "
-                f"{c_px:,.0f}원 | **{rs20_pct:+.2f}%** ({imp_pct:+.2f}%p · `{label}` · {hw_badge}) | "
+                f"{c_px:,.0f}원 | **{rs20_pct:+.2f}%** ({imp_pct:+.2f}%p · `{label}`{sma20_note}) | "
                 f"`{low_ex:,.0f}원 초과 ~ {high_in:,.0f}원 이하` | "
-                f"익절+10%(`{tgt_px:,.0f}원`) · 2일<SMA20(`{sma20_px:,.0f}원`) · 진입가−2ATR(`{stop_px:,.0f}원` 참고) · {qty_str} |"
+                f"2일<SMA20(`{sma20_px:,.0f}원`) · 신호종가−2ATR(`{stop_px:,.0f}원` 참고) · 지역<SMA120 · {qty_str} |"
             )
     else:
         lines.append("| - | 조건 충족 섹터 없음 (억지 대체 편입 금지 · 현금 유지) | - | - | - | - | - |")
@@ -1303,30 +1274,22 @@ def render_sector_v1_panel(record: Mapping[str, object]) -> str:
             c_sma20 = float(c_pick["signal_sma20"])
             c_atr20 = float(c_pick["signal_atr20"])
             c_ext = (c_close - c_sma20) / c_atr20 if c_atr20 > 0 else 0.0
-            c_imp = c_pick.get("rs20_vs_sector_improvement_5d")
-            is_hw_c = bool(
-                0.0 <= c_ext <= HIGH_WINRATE_MAX_STOCK_EXT_ATR
-                and c_imp is not None
-                and float(c_imp) <= 0.0
-            )
             low_ex = float(c_pick["e1_check_lower_exclusive_sma20"])
             high_in = float(c_pick["e1_check_upper_inclusive"])
             stop_px = float(c_pick["reference_stop_close_minus_2atr"])
             sma20_px = float(c_pick["signal_sma20"])
-            tgt_px = round(c_close * 1.10, 0)
             ref_qty = int(c_pick["reference_qty_30m_krw"])
-            qty_str = f"`{ref_qty:,}주` (0.5% 위험예산)" if ref_qty > 0 else "`0주 (미진입)`"
-            hw_tag = (
-                f" · 🎯 `눌림매수 적격(이격 {c_ext:+.2f}ATR)`"
-                if is_hw_c
-                else f" · ⚠️ `단기과열(이격 {c_ext:+.2f}ATR→섹터ETF B 권장)`"
+            qty_str = f"`{ref_qty:,}주` (0.5% 위험예산 참고)" if ref_qty > 0 else "`0주 (미진입)`"
+            verdict = (
+                "✅ 대장주 후보"
+                + ("" if weekly_confirmed else " *(주중 예비)*")
+                + f" · 이격 `{c_ext:+.2f}ATR`"
             )
-            verdict = "✅ 대장주 후보" + ("" if weekly_confirmed else " *(주중 예비)*") + hw_tag
             lines.append(
                 f"| {sec_cell} | {stock_cell} | {c_close:,.0f}원 | "
                 f"**{float(c_pick['rs20_vs_sector']) * 100.0:+.2f}%** | {verdict} | "
                 f"`{low_ex:,.0f}원 초과 ~ {high_in:,.0f}원 이하` | "
-                f"익절+10%(`{tgt_px:,.0f}원`) · 2일<SMA20(`{sma20_px:,.0f}원`) · 진입가−2ATR(`{stop_px:,.0f}원` 참고) · {qty_str} |"
+                f"2일<SMA20(`{sma20_px:,.0f}원`) · 신호종가−2ATR(`{stop_px:,.0f}원` 참고) · 지역<SMA120 · {qty_str} |"
             )
             continue
 

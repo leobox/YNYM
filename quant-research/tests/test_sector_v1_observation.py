@@ -531,8 +531,12 @@ def test_high_winrate_hybrid_routing_and_action_summary_table() -> None:
             },
         }
     )
-    assert "#### 🎯 한눈에 보는 주간 매수·매도 실행표" in panel
-    assert "🎯 눌림대장주(C)" in panel
-    assert "🛡️ 대표ETF(B)" in panel
-    assert "전환 관찰(추격주의)" in panel
+    # P0 (T-188): unverified "고승률" execution table and "+10% TP" are removed from README panel
+    assert "#### 📋 주간 섹터·대장주 규칙 요약 (`T-145 v1.0` 관찰 · 수익성 미확정)" in panel
+    assert "한눈에 보는 주간 매수·매도 실행표" not in panel
+    assert "고승률 적격" not in panel
+    assert "익절+10%" not in panel
+    assert "신호종가−2ATR" in panel
+    assert "지역<SMA120" in panel
+    assert "최근 상대강도 전환" in panel
 

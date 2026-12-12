@@ -91,6 +91,12 @@ def inspect(data_dir: Path, manifest_path: Path, now: datetime | None = None) ->
     if not manifest_path.is_file():
         raise ValueError("SOURCE_MANIFEST_MISSING")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if (
+        manifest.get("universe_fallback")
+        or manifest.get("universe_status") == "FALLBACK_STALE_SNAPSHOT"
+        or (isinstance(manifest.get("universe_audit"), dict) and manifest["universe_audit"].get("complete") is False)
+    ):
+        raise ValueError("UNIVERSE_FALLBACK_OR_PARTIAL")
     fetched_at = datetime.fromisoformat(manifest["fetched_at"])
     if fetched_at.tzinfo is None or fetched_at > now + timedelta(minutes=5):
         raise ValueError("INVALID_FETCH_TIME")
@@ -151,9 +157,17 @@ def inspect(data_dir: Path, manifest_path: Path, now: datetime | None = None) ->
                      if manifest_dates else max(pd.Timestamp(item["last"]).date() for item in files))
     if manifest_last != as_of:
         raise ValueError("MANIFEST_DATE_MISMATCH")
+    excluded_primary = sorted(code for code in primary_codes if code not in set(fresh_codes))
     return {"as_of": as_of.isoformat(), "fresh_codes": fresh_codes,
             "universe": universe, "hashes": hashes, "rejected": rejected,
             "fetched_at": fetched_at.isoformat(), "primary_codes": primary_codes,
+            "carryover_codes": list(manifest.get("carryover_codes") or []),
+            "excluded_primary_codes": excluded_primary,
+            "universe_file": manifest.get("universe_file"),
+            "universe_status": manifest.get("universe_status", "FIXED_SNAPSHOT"),
+            "universe_audit": manifest.get("universe_audit"),
+            "provider_counts": manifest.get("provider_counts"),
+            "source_label": manifest.get("source"),
             "symbol_by_code": symbol_by_code, "name_by_code": name_by_code}
 
 
@@ -177,13 +191,21 @@ def build_record(finding: dict, manifest_path: Path) -> dict:
         or (len(b_hist) >= 3 and float(b_hist.iloc[-1]) < float(b_hist.iloc[-2]) < float(b_hist.iloc[-3]))
     )
     regime_blocked = bool(breadth < 40.0 or regime_rollover)
+    block_reason = "BREADTH_BELOW_40" if breadth < 40.0 else ("REGIME_ROLLOVER" if regime_rollover else None)
+    same_univ_recent_4d = [
+        {"date": pd.Timestamp(ts).date().isoformat(), "breadth_pct": round(float(val), 2)}
+        for ts, val in b_hist.items()
+        if np.isfinite(float(val))
+    ]
     strategies = {}
     blocked_lists: dict[str, list[dict]] = {}
+    raw_counts = {}
     for key, ranker, score_name in (
         ("early_inception", compute_early_inception_rankings, "inception_score"),
         ("early_contraction", compute_early_contraction_rankings, "contraction_score"),
     ):
         raw_ranks = ranker(universe, as_of)
+        raw_counts[key] = 0 if raw_ranks.empty else int(len(raw_ranks))
         ranks = raw_ranks if not regime_blocked else pd.DataFrame()
         candidates = [] if ranks.empty else ranks.head(TOP_N).to_dict(orient="records")
         candidates = json.loads(pd.DataFrame(candidates).to_json(orient="records")) if candidates else []
@@ -207,6 +229,12 @@ def build_record(finding: dict, manifest_path: Path) -> dict:
                 clean_item["name"] = finding["name_by_code"].get(clean_item["code"], clean_item["code"])
                 cleaned_obs.append(clean_item)
             blocked_lists[key] = cleaned_obs
+    gate_funnel = compute_gate_funnel(
+        universe,
+        as_of,
+        market_breadth_pct=breadth,
+        regime_blocked=regime_blocked,
+    )
     source = {
         "manifest_sha256": _sha(manifest_path),
         "price_sha256": finding["hashes"],
@@ -219,10 +247,32 @@ def build_record(finding: dict, manifest_path: Path) -> dict:
               "source": source, "universe_count": len(finding["primary_codes"]),
               "fresh_count": len(universe), "rejected_rows": finding["rejected"],
               "market_breadth_pct": breadth,
-              "note": "완료 일봉 관찰. 다음 봉 시가 가상 진입만 후속 평가하며 실제 주문·매수 추천이 아님."}
+              "regime_evaluation": {
+                  "blocked": regime_blocked,
+                  "reason": block_reason,
+                  "breadth_pct": round(breadth, 4),
+                  "breadth_denominator": breadth_count,
+                  "rollover_triggered": bool(regime_rollover),
+                  "same_universe_recent_4d": same_univ_recent_4d,
+              },
+              "gate_funnel": gate_funnel,
+              "evaluation_meta": {
+                  "engine_version": "early_inception_v2",
+                  "ledger_execution_rule": "next_session_open_weakening_exit_v2",
+                  "cost_model": {"buy_fee": 0.00015, "sell_fee": 0.00015, "sell_tax": 0.0018, "slippage": 0.0005},
+                  "universe_status": finding.get("universe_status", "FIXED_SNAPSHOT"),
+                  "universe_file": finding.get("universe_file"),
+                  "provider_counts": finding.get("provider_counts"),
+                  "primary_codes": list(finding["primary_codes"]),
+                  "fresh_codes": list(finding["fresh_codes"]),
+                  "carryover_codes": list(finding.get("carryover_codes") or []),
+                  "excluded_primary_codes": list(finding.get("excluded_primary_codes") or []),
+                  "technical_pass_counts": raw_counts,
+              },
+              "note": "완료 일봉 관찰·진단 기록. 원장은 다음 봉 시가 가상 진입 기준이며 실제 주문·확정 매수 추천이 아님."}
     if regime_blocked:
         record["blocked_observations"] = {
-            "reason": "BREADTH_BELOW_40" if breadth < 40.0 else "REGIME_ROLLOVER",
+            "reason": block_reason,
             "early_inception": blocked_lists.get("early_inception", []),
             "early_contraction": blocked_lists.get("early_contraction", []),
         }
@@ -377,9 +427,35 @@ def _simulate_mode2(frame: pd.DataFrame, signal_day: pd.Timestamp) -> dict:
             "net_return_pct": net_return, "win": bool(net_return > 0)}
 
 
-def resolve(run_dir: Path, universe: dict[str, pd.DataFrame], as_of: str) -> dict:
-    """Evaluate sealed independent signals only after their full 20-session horizon."""
+def resolve(run_dir: Path, universe: dict[str, pd.DataFrame], as_of: str,
+            prior_outcomes: dict | None = None) -> dict:
+    """Evaluate sealed independent signals only after their full 20-session horizon.
+
+    Already-resolved outcomes saved in `outcomes.json` are preserved immutably even if
+    a symbol later rotates out of the daily universe, preventing resolved trades from
+    reverting to pending.
+    """
+    if prior_outcomes is None:
+        prior_path = run_dir.parent / "outcomes.json"
+        if prior_path.is_file():
+            try:
+                prior_outcomes = json.loads(prior_path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                prior_outcomes = None
+
+    preserved_by_key: dict[tuple[str, str, str], dict] = {}
+    if isinstance(prior_outcomes, dict):
+        for row in prior_outcomes.get("resolved") or []:
+            if not isinstance(row, dict):
+                continue
+            if row.get("status") not in {"COMPLETED", "NO_ENTRY_VOLUME"}:
+                continue
+            key = (str(row.get("signal_date", "")), str(row.get("strategy", "")), str(row.get("code", "")))
+            if all(key) and key not in preserved_by_key:
+                preserved_by_key[key] = dict(row)
+
     outcomes = []
+    seen_keys: set[tuple[str, str, str]] = set()
     pending = 0
     valid_strategy_sets = (
         set(STRATEGIES),
@@ -396,6 +472,11 @@ def resolve(run_dir: Path, universe: dict[str, pd.DataFrame], as_of: str) -> dic
         for strategy, block in saved["strategies"].items():
             for pick in block["candidates"]:
                 code = pick["code"]
+                key = (saved["as_of"], strategy, code)
+                seen_keys.add(key)
+                if key in preserved_by_key:
+                    outcomes.append(preserved_by_key[key])
+                    continue
                 frame = universe.get(code)
                 if frame is None or signal_day not in frame.index:
                     pending += 1
@@ -407,17 +488,25 @@ def resolve(run_dir: Path, universe: dict[str, pd.DataFrame], as_of: str) -> dic
                     continue
                 if strategy == "mode2":
                     result = _simulate_mode2(frame.loc[:pd.Timestamp(as_of)], signal_day)
+                    rule_version = "mode2_next_open_v1"
                 else:
                     result = simulate_trade_with_weakening_exit(frame.loc[:pd.Timestamp(as_of)], signal_day)
+                    rule_version = f"{strategy}_next_open_v2"
                 # The engine's excursion fields can include the exit day's full high/low
                 # after an opening-price exit. Only retain fields observable at the fill.
-                visible = {key: result.get(key) for key in
+                visible = {key_name: result.get(key_name) for key_name in
                            ("status", "entry_date", "entry_price", "exit_date", "exit_price",
                             "exit_reason", "holding_days", "net_return_pct", "win")}
                 outcomes.append({"signal_date": saved["as_of"], "strategy": strategy,
-                                 "code": code, "run_id": saved["run_id"], **visible})
+                                 "code": code, "run_id": saved["run_id"],
+                                 "rule_version": rule_version, **visible})
+    # Retain any legacy resolved entries whose run file was archived/superseded without duplication
+    for key, row in preserved_by_key.items():
+        if key not in seen_keys:
+            outcomes.append(row)
+    outcomes.sort(key=lambda r: (str(r.get("signal_date", "")), str(r.get("strategy", "")), str(r.get("code", ""))))
     return {"as_of": as_of, "resolved": outcomes, "pending_count": pending,
-            "note": "독립 가상 신호 결과. 계좌 성과나 실제 체결이 아님."}
+            "note": "독립 가상 신호 결과(익일 시가 체결 원장 · 기존 확정 건 불변 보존). 화면 눌림 지정가·실제 체결 성과와 별개."}
 
 
 def update_readme_panel(path: Path, panel: str) -> None:
@@ -512,9 +601,17 @@ def compute_regime_context(
         else:
             break
 
-    if current_breadth < 40.0:
+    sealed_reg = record.get("regime_evaluation") if isinstance(record.get("regime_evaluation"), dict) else {}
+    sealed_blk = record.get("blocked_observations") if isinstance(record.get("blocked_observations"), dict) else {}
+    block_reason = sealed_reg.get("reason") or sealed_blk.get("reason")
+    sealed_blocked = bool(sealed_reg.get("blocked") or sealed_blk)
+
+    if current_breadth < 40.0 or block_reason == "BREADTH_BELOW_40":
         status = "HALTED"
         badge = "🔴 레짐 차단 (40% 미만)"
+    elif sealed_blocked or block_reason == "REGIME_ROLLOVER":
+        status = "HALTED"
+        badge = "🔴 레짐 차단 (단기 급락 롤오버)"
     elif drawdown_from_peak <= -5.0 or delta_window <= -5.0 or consecutive_drops >= 3:
         status = "WEAKENING"
         badge = "🟡 레짐 둔화 주의"
@@ -525,6 +622,7 @@ def compute_regime_context(
     return {
         "status": status,
         "badge": badge,
+        "block_reason": block_reason,
         "history": [{"date": d, "breadth_pct": v} for d, v in history],
         "delta_pct": delta_window,
         "drawdown_from_peak_pct": drawdown_from_peak,
@@ -536,6 +634,7 @@ def compute_gate_funnel(
     universe: dict[str, pd.DataFrame] | None,
     eval_date: pd.Timestamp | str,
     market_breadth_pct: float | None = None,
+    regime_blocked: bool | None = None,
     min_med_amt: float = 500_000_000.0,
     max_mom60_5: float = 0.25,
     max_range_ratio: float = 0.22,
@@ -643,20 +742,29 @@ def compute_gate_funnel(
 
     if eligible == 0:
         return None
-    if market_breadth_pct is not None and float(market_breadth_pct) < 40.0:
+    ranks_contraction = compute_early_contraction_rankings(universe, eval_ts)
+    technical_contraction = 0 if ranks_contraction.empty else int(len(ranks_contraction))
+    technical_basic = final_basic
+    is_halted = bool(
+        regime_blocked is True
+        or (market_breadth_pct is not None and float(market_breadth_pct) < 40.0)
+    )
+    if is_halted:
         final_basic = 0
         final_contraction = 0
     else:
-        ranks_contraction = compute_early_contraction_rankings(universe, eval_ts)
-        final_contraction = 0 if ranks_contraction.empty else int(len(ranks_contraction))
+        final_contraction = technical_contraction
     return {
         "eligible": eligible,
         "trend_liquidity": trend_liquidity,
         "not_overextended": not_overextended,
         "contraction": contraction,
         "breakout_20d": breakout_20d,
+        "technical_basic": technical_basic,
+        "technical_contraction": technical_contraction,
         "final_basic": final_basic,
         "final_contraction": final_contraction,
+        "regime_blocked": is_halted,
     }
 
 
@@ -683,19 +791,32 @@ def compute_action_directive(
     strategies = record.get("strategies") or {}
     n_breakout = len((strategies.get("early_inception") or {}).get("candidates") or [])
     n_contraction = len((strategies.get("early_contraction") or {}).get("candidates") or [])
+    sealed_reg = record.get("regime_evaluation") if isinstance(record.get("regime_evaluation"), dict) else {}
+    sealed_blk = record.get("blocked_observations") if isinstance(record.get("blocked_observations"), dict) else {}
+    block_reason = sealed_reg.get("reason") or sealed_blk.get("reason")
+    is_record_blocked = bool(breadth < 40.0 or sealed_reg.get("blocked") or sealed_blk)
     regime_status = (
-        regime_context.get("status")
-        if isinstance(regime_context, dict) and regime_context.get("status")
-        else ("HALTED" if breadth < 40.0 else "STABLE")
+        "HALTED"
+        if is_record_blocked
+        else (
+            regime_context.get("status")
+            if isinstance(regime_context, dict) and regime_context.get("status")
+            else "STABLE"
+        )
     )
 
-    if breadth < 40.0 or regime_status == "HALTED":
+    if is_record_blocked or regime_status == "HALTED":
+        reason_desc = (
+            "시장 폭 40% 미만 약세 차단 구간입니다."
+            if (breadth < 40.0 or block_reason == "BREADTH_BELOW_40")
+            else "시장 폭 단기 급락(롤오버) 차단 구간입니다."
+        )
         return {
             "code": "HALTED_CASH",
             "headline": "🛑 [신규 매수 중단 · 기존 보유는 최초 신호의 청산 기준 적용] 신규 진입은 멈추고, 기존 보유분만 최초 청산 기준 이탈 시 현금화하세요.",
-            "new_buy": "신규 진입 차단 (0원) — 시장 폭 40% 미만 약세 차단 구간입니다. 기준을 낮춘 억지 매수나 물타기를 금지합니다.",
+            "new_buy": f"신규 진입 차단 (0원) — {reason_desc} 기준을 낮춘 억지 매수나 물타기를 금지합니다.",
             "holding": "기존 보유는 최초 신호의 청산 기준 적용 — 레짐 차단만으로 추세 유지 보유분을 임의 매도하지 말고, 종가가 SMA10·SMA20 추세선 아래로 마감하면 다음 날 시초가 현금화, 장중 비상 에어백(-7%) 도달 시 즉시 현금화하세요.",
-            "cash_plan": "대기 자금 100% 현금 또는 파킹형 ETF(CD금리·머니마켓) 유지 (시장 폭 40% 회복 전까지 관망).",
+            "cash_plan": "대기 자금 100% 현금 또는 파킹형 ETF(CD금리·머니마켓) 유지 (레짐 차단 해제 전까지 관망).",
         }
 
     if regime_status == "WEAKENING":
@@ -1075,12 +1196,26 @@ def render_panel(
     """Render a sealed decision with only the core Market Regime, Today's Action Summary, and 20d Confirmed Breakout table."""
     strategies = record["strategies"]
     breadth = record["market_breadth_pct"]
-    lamp = "🟢 관찰 가능" if breadth >= 40.0 else "🔴 후보 선별 중단"
+    sealed_reg = record.get("regime_evaluation") if isinstance(record.get("regime_evaluation"), dict) else {}
+    sealed_blk = record.get("blocked_observations") if isinstance(record.get("blocked_observations"), dict) else {}
+    block_reason = sealed_reg.get("reason") or sealed_blk.get("reason")
+    is_record_blocked = bool(breadth < 40.0 or sealed_reg.get("blocked") or sealed_blk)
+    if breadth < 40.0:
+        lamp = "🔴 후보 선별 중단"
+    elif is_record_blocked:
+        lamp = "🔴 후보 선별 중단 (레짐 롤오버)"
+    else:
+        lamp = "🟢 관찰 가능"
     fetched_kst = datetime.fromisoformat(record["fetched_at"]).astimezone(KST)
     fetched_label = fetched_kst.strftime("%Y-%m-%d %H:%M KST")
     directive = compute_action_directive(record, regime_context=regime_context)
+    eval_meta = record.get("evaluation_meta") if isinstance(record.get("evaluation_meta"), dict) else {}
+    univ_note = ""
+    if eval_meta.get("universe_status"):
+        u_file = eval_meta.get("universe_file") or "스냅샷"
+        univ_note = f" · 종목군 `{eval_meta['universe_status']}` (`{u_file}`)"
     lines = ["### 🌐 시장 상황", "",
-             f'> {lamp} · 시장 폭(SMA60) **{breadth:.1f}%** · 기준 완료 일봉 `{record["as_of"]}`']
+             f'> {lamp} · 시장 폭(SMA60) **{breadth:.1f}%** · 기준 완료 일봉 `{record["as_of"]}`{univ_note}']
     if regime_context and len(regime_context.get("history", [])) >= 2:
         hist_items = regime_context["history"]
         trail = " → ".join(f'{item["breadth_pct"]:.1f}% (`{item["date"][5:]}`)' for item in hist_items)
@@ -1093,13 +1228,19 @@ def render_panel(
             f'({span}일 변화 **{delta:+.1f}%p**, 고점 대비 **{dd:+.1f}%p**)',
         ])
     if gate_funnel and gate_funnel.get("eligible", 0) > 0:
+        tech_b = gate_funnel.get("technical_basic")
+        tech_note = (
+            f" · 기술통과 `{tech_b}`건(레짐차단 제외)"
+            if isinstance(tech_b, int) and tech_b > gate_funnel["final_basic"]
+            else ""
+        )
         lines.extend([
             "",
             f'> **게이트별 생존 (`{gate_funnel["eligible"]}`종목 평가):** '
             f'추세·대금 `{gate_funnel["trend_liquidity"]}` → '
             f'비과열 `{gate_funnel["not_overextended"]}` → '
             f'20일 수축 `{gate_funnel["contraction"]}` → '
-            f'**최종 통과: 돌파 확정 `{gate_funnel["final_basic"]}`건 (고점돌파 `{gate_funnel["breakout_20d"]}`)**',
+            f'**최종 통과: 돌파 확정 `{gate_funnel["final_basic"]}`건 (고점돌파 `{gate_funnel["breakout_20d"]}`)**{tech_note}',
         ])
     lines.extend([
         "",
@@ -1107,7 +1248,7 @@ def render_panel(
         f'> **{directive["headline"]}**',
         "",
         f'- **신규 매수:** {directive["new_buy"]}',
-        "- **익일 눌림 타점 원칙 (종가·시초가 추격 금지):** 일봉 돌파 마감 종목은 다음 날 장 초반 차익매물로 눌렸다가 다시 추천가(평가일 종가)로 반등하는 패턴이 빈번합니다. 평가일 종가에 바로 매수하지 말고, 표의 **익일 눌림 매수가 (1차: 돌파폭 50% 되돌림·-1.0% / 2차: 20일 기준고점 지지·-2.0%)**에 분할 지정가를 걸어 눌림목 저점만 체결하세요.",
+        "- **관찰·평가 기준 고지 (P1 재검증 대상):** 이 패널은 완료 일봉 기반 규칙 관찰용이며 자동 주문·수익성 확정 안내가 아닙니다. 표의 `익일 눌림 매수가`와 `-5% 참조선`은 참고 기준이며, 전진 원장(`outcomes.json`)은 익일 시가 진입·장중 `-7%` 비상 손절·추세 이탈 기준으로 별도 집계합니다.",
         f'- **보유 종목 (현금화 기준):** {directive["holding"]}',
         f'- **대기 자금:** {directive["cash_plan"]}',
         "",
@@ -1221,7 +1362,8 @@ def main() -> int:
         result = capture(args.data, args.manifest, args.runs)
     except ValueError as exc:
         if str(exc) in {"PRICE_SNAPSHOT_STALE_OR_FUTURE", "SAME_DAY_CLOSE_UNVERIFIED",
-                        "MARKET_BREADTH_COVERAGE_INSUFFICIENT", "INSUFFICIENT_SAME_DAY_COVERAGE"}:
+                        "MARKET_BREADTH_COVERAGE_INSUFFICIENT", "INSUFFICIENT_SAME_DAY_COVERAGE",
+                        "UNIVERSE_FALLBACK_OR_PARTIAL"}:
             print(json.dumps({"status": "SKIPPED", "reason": str(exc)}, ensure_ascii=False))
             return 0
         if str(exc) != "SIGNAL_DATE_ALREADY_SEALED_WITH_DIFFERENT_INPUT":
@@ -1242,8 +1384,28 @@ def main() -> int:
     fresh_codes = finding.get("fresh_codes") or list(finding["universe"])
     eval_universe = {code: finding["universe"][code] for code in fresh_codes if code in finding["universe"]}
     regime_context = compute_regime_context(record, args.runs, eval_universe)
-    gate_funnel = compute_gate_funnel(
-        eval_universe, record["as_of"], market_breadth_pct=record.get("market_breadth_pct")
+    sealed_funnel = record.get("gate_funnel") if isinstance(record.get("gate_funnel"), dict) else None
+    sealed_blocked = bool(
+        isinstance(record.get("blocked_observations"), dict)
+        or (isinstance(record.get("regime_evaluation"), dict) and record["regime_evaluation"].get("blocked"))
+    )
+    same_input_hashes = (
+        not result["reused"]
+        or (record.get("source") or {}).get("price_sha256") == finding.get("hashes")
+    )
+    gate_funnel = (
+        sealed_funnel
+        if sealed_funnel is not None
+        else (
+            compute_gate_funnel(
+                eval_universe,
+                record["as_of"],
+                market_breadth_pct=record.get("market_breadth_pct"),
+                regime_blocked=sealed_blocked,
+            )
+            if same_input_hashes
+            else None
+        )
     )
     regime_observations = compute_regime_observations(
         record,

@@ -337,7 +337,7 @@ def render_panel(record: dict) -> str:
             'ERROR':'조회 실패 · 후보 산출 보류','INSUFFICIENT_COVERAGE':'동일 날짜 자료 부족 · 후보 산출 보류'}
     status=record['status']; result=record.get('result',{})
     lines=['### ETF 상승 초입 · 20일 돌파 확정','',
-           f"> 갱신: `{record['fetched_at']}` · 기준 완료 일봉: `{record.get('as_of') or '미확인'}` · 실행 상태: {labels[status]} (연금저축·DC/IRP 적격 `{record.get('selected_count',0)}`개 중 `{record.get('fresh_count',0)}`개 확인)",'']
+           f"> 갱신: `{record['fetched_at']}` · 기준 완료 일봉: `{record.get('as_of') or '미확인'}` · 실행 상태: {labels[status]} (연금저축·DC/IRP 적격 추정 `{record.get('selected_count',0)}`개 중 `{record.get('fresh_count',0)}`개 확인 · 상품명/분류코드 기반 추정, 실제 편입 가능 여부는 증권사 확인 필요)",'']
     if result.get('breadth_pct') is not None:
         f=result.get('funnel',{})
         q=result.get('qualified_before_top5',{'breakout':0,'watch':0})
