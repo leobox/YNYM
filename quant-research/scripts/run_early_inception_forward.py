@@ -213,7 +213,7 @@ def compute_benchmark_sma120_regime(
     code: str = "069500",
     name: str = "KODEX 200",
 ) -> dict | None:
-    """Compute strictly causal benchmark Close vs SMA120 regime up to `as_of`."""
+    """Compute strictly causal benchmark Close vs SMA120 regime and 1-session gap delta up to `as_of`."""
     if bench_df is None or bench_df.empty:
         return None
     eval_ts = pd.Timestamp(as_of)
@@ -226,6 +226,13 @@ def compute_benchmark_sma120_regime(
     if not (np.isfinite(close_now) and np.isfinite(sma120) and sma120 > 0.0):
         return None
     gap_pct = (close_now / sma120 - 1.0) * 100.0
+    gap_delta_pp: float | None = None
+    if len(closes) >= 121:
+        close_prev = float(closes.iloc[-2])
+        sma120_prev = float(closes.iloc[-121:-1].mean())
+        if np.isfinite(close_prev) and np.isfinite(sma120_prev) and sma120_prev > 0.0:
+            gap_prev = (close_prev / sma120_prev - 1.0) * 100.0
+            gap_delta_pp = round(gap_pct - gap_prev, 2)
     return {
         "code": code,
         "name": name,
@@ -233,6 +240,7 @@ def compute_benchmark_sma120_regime(
         "close": round(close_now, 2),
         "sma120": round(sma120, 2),
         "gap_pct": round(gap_pct, 2),
+        "gap_delta_pp": gap_delta_pp,
         "bullish": bool(close_now >= sma120),
     }
 
@@ -1581,19 +1589,48 @@ def render_panel(
     return "\n".join(lines)
 
 
+def _fmt_delta_pp(val: float | None) -> str:
+    if val is None or not np.isfinite(val):
+        return ""
+    if abs(val) < 0.005:
+        return " (`보합 0.00%p`)"
+    arrow = "▲" if val > 0.0 else "▼"
+    return f" (`{arrow} {val:+.2f}%p`)"
+
+
+def _fmt_delta_1dp(val: float | None) -> str:
+    if val is None or not np.isfinite(val):
+        return ""
+    if abs(val) < 0.05:
+        return " (`보합 0.0%p`)"
+    arrow = "▲" if val > 0.0 else "▼"
+    return f" (`{arrow} {val:+.1f}%p`)"
+
+
 def render_simple_panel(
     record: dict,
     observed_days: dict[tuple[str, str], int],
     *,
+    regime_context: dict | None = None,
+    gate_funnel: dict | None = None,
     live_kodex200_regime: dict | None = None,
     live_us_regime: dict | None = None,
 ) -> str:
-    """Render ultra-simple mobile-first README panel: `1. 레짐` + `2. 일반주` only."""
+    """Render compact directional README panel: `① 시장 상태` + `② 일반주 — 20일 돌파`."""
     strategies = record["strategies"]
     breadth = float(record["market_breadth_pct"])
     sealed_reg = record.get("regime_evaluation") if isinstance(record.get("regime_evaluation"), dict) else {}
     sealed_blk = record.get("blocked_observations") if isinstance(record.get("blocked_observations"), dict) else {}
-    kr_reg = sealed_reg.get("kodex200") if isinstance(sealed_reg.get("kodex200"), dict) else live_kodex200_regime
+    eval_meta = record.get("evaluation_meta") if isinstance(record.get("evaluation_meta"), dict) else {}
+
+    # Prefer benchmark dict that includes `gap_delta_pp` when available
+    sealed_k200 = sealed_reg.get("kodex200") if isinstance(sealed_reg.get("kodex200"), dict) else None
+    if sealed_k200 is not None and sealed_k200.get("gap_delta_pp") is not None:
+        kr_reg = sealed_k200
+    elif isinstance(live_kodex200_regime, dict) and live_kodex200_regime.get("close"):
+        kr_reg = live_kodex200_regime
+    else:
+        kr_reg = sealed_k200
     us_reg = live_us_regime if isinstance(live_us_regime, dict) else None
 
     if isinstance(kr_reg, dict) and kr_reg.get("close"):
@@ -1601,69 +1638,127 @@ def render_simple_panel(
     else:
         kr_blocked = bool(breadth < 40.0 or sealed_reg.get("blocked") or sealed_blk)
 
+    # Strictly causal 1-session market breadth delta (same-universe preferred, fallback to regime_context history)
+    breadth_delta_pp: float | None = None
+    same_4d = sealed_reg.get("same_universe_recent_4d")
+    if isinstance(same_4d, list) and len(same_4d) >= 2:
+        try:
+            breadth_delta_pp = round(float(same_4d[-1]["breadth_pct"]) - float(same_4d[-2]["breadth_pct"]), 1)
+        except (KeyError, TypeError, ValueError):
+            breadth_delta_pp = None
+    if breadth_delta_pp is None and isinstance(regime_context, dict):
+        hist = regime_context.get("history")
+        if isinstance(hist, list) and len(hist) >= 2:
+            try:
+                breadth_delta_pp = round(float(hist[-1]["breadth_pct"]) - float(hist[-2]["breadth_pct"]), 1)
+            except (KeyError, TypeError, ValueError):
+                breadth_delta_pp = None
+
     fetched_kst = datetime.fromisoformat(record["fetched_at"]).astimezone(KST)
     fetched_label = fetched_kst.strftime("%Y-%m-%d %H:%M KST")
 
     lines = [
-        f'### 1. 레짐 (`{record["as_of"]}` 완료 일봉 · 관찰 전용 · 자동 주문 없음)',
+        f'### ① 시장 상태 (`{record["as_of"]}` 완료 일봉 · 관찰 전용 · 자동 주문 없음)',
         "",
-        "| 시장 | 벤치마크 | 종가 | SMA120 (이격) | 판정 |",
-        "|:---|:---|---:|---:|:---|",
+        "| 시장 | 현재가 | SMA120 이격 (전일 대비) | 상태 |",
+        "|:---|---:|---:|:---|",
     ]
     if isinstance(kr_reg, dict) and kr_reg.get("close"):
-        k_c, k_s, k_g = float(kr_reg["close"]), float(kr_reg["sma120"]), float(kr_reg["gap_pct"])
-        k_v = "🟢 신규 허용" if kr_reg.get("bullish") else "🔴 신규 차단"
+        k_c, k_g = float(kr_reg["close"]), float(kr_reg["gap_pct"])
+        k_d = _fmt_delta_pp(kr_reg.get("gap_delta_pp"))
+        k_v = "🟢 상승" if kr_reg.get("bullish") else "🔴 하락"
         lines.append(
-            f"| `KR` | [KODEX 200](https://finance.naver.com/item/main.naver?code=069500) (`069500`) | "
-            f"{k_c:,.0f}원 | {k_s:,.0f}원 ({k_g:+.2f}%) | {k_v} |"
+            f"| 🇰🇷 한국 ([`069500`](https://finance.naver.com/item/main.naver?code=069500)) | "
+            f"{k_c:,.0f}원 | {k_g:+.2f}%{k_d} | {k_v} |"
         )
     else:
-        k_v = "🔴 신규 차단" if kr_blocked else "🟢 신규 허용"
-        lines.append(f"| `KR` | 시장 폭(SMA60) | {breadth:.1f}% | 40.0% 기준 | {k_v} |")
+        k_v = "🔴 하락" if kr_blocked else "🟢 상승"
+        lines.append(f"| 🇰🇷 한국 (시장 폭) | {breadth:.1f}% | 40.0% 기준 | {k_v} |")
 
     if isinstance(us_reg, dict) and us_reg.get("close"):
-        u_c, u_s, u_g = float(us_reg["close"]), float(us_reg["sma120"]), float(us_reg["gap_pct"])
-        u_v = "🟢 신규 허용" if us_reg.get("bullish") else "🔴 신규 차단"
+        u_c, u_g = float(us_reg["close"]), float(us_reg["gap_pct"])
+        u_d = _fmt_delta_pp(us_reg.get("gap_delta_pp"))
+        u_v = "🟢 상승" if us_reg.get("bullish") else "🔴 하락"
         lines.append(
-            f"| `US` | [TIGER 미국S&amp;P500](https://finance.naver.com/item/main.naver?code=360750) (`360750`) | "
-            f"{u_c:,.0f}원 | {u_s:,.0f}원 ({u_g:+.2f}%) | {u_v} |"
+            f"| 🇺🇸 미국 ([`360750`](https://finance.naver.com/item/main.naver?code=360750)) | "
+            f"{u_c:,.0f}원 | {u_g:+.2f}%{u_d} | {u_v} |"
         )
 
     us_blocked = (not bool(us_reg.get("bullish"))) if isinstance(us_reg, dict) else kr_blocked
     if kr_blocked and us_blocked:
-        summary_line = "🔴 **신규 매수 중단 · 현금 대기** *(기존 보유분만 최초 청산 기준 적용)*"
+        status_summary = "🔴 **양시장 신규 진입 차단** *(기존 보유분만 최초 청산 기준 적용)*"
     elif kr_blocked:
-        summary_line = "🟡 **국내 일반주·KR ETF 차단 · US ETF만 관찰 가능**"
+        status_summary = "🟡 **국내 차단 · 미국 ETF만 관찰 가능**"
+    elif us_blocked:
+        status_summary = "🟡 **국내 관찰 가능 · 미국 ETF 차단**"
     else:
-        summary_line = "🟢 **신규 관찰 가능** *(수익성 미확정 · 소액 분할/위험예산 참고)*"
+        status_summary = "🟢 **양시장 신규 관찰 가능** *(수익성 미확정 · 위험예산 참고)*"
 
+    b_delta_str = _fmt_delta_1dp(breadth_delta_pp)
     lines.extend([
         "",
-        f"> {summary_line} · 참고 시장 폭(SMA60) **{breadth:.1f}%**",
+        f"> 시장 폭 **{breadth:.1f}%**{b_delta_str} · {status_summary}",
         "",
-        "### 2. 일반주 (20일 돌파 확정 · 분기 고정 150 · 익일 시초가)",
+        "### ② 일반주 — 20일 돌파 (`분기 고정 150` · 익일 시초가)",
         "",
         f'> 갱신: `{fetched_label}` · 기준 완료 일봉: `{record["as_of"]}`',
         "",
-        "| 순위 | 종목 | 연속 | 종가 | 익일 시초가 · 참고수량 (3,000만원) | 20일 고점 | 비상손절(-7%) / SMA10 |",
-        "|---:|:---|---:|---:|:---|---:|:---|",
     ])
+
     cands = list((strategies.get("early_inception") or {}).get("candidates") or [])
-    for rank, pick in enumerate(cands, 1):
-        name = str(pick["name"]).replace("|", "/").replace("\n", " ")
-        days = observed_days.get(("early_inception", pick["code"]), 1)
-        c_px = float(pick["close"])
-        qty_r1 = int(pick.get("ref_qty_30m_risk1pct") or 0)
-        entry_col = f"**익일 시초가** · `{qty_r1:,}주` (1%위험)" if qty_r1 > 0 else "**익일 시초가**"
-        pivot_col = f'{float(pick["prior_h20"]):,.0f}원' if pick.get("prior_h20") else "-"
-        stop_7 = float(pick.get("emergency_stop_7pct") or (c_px * 0.93))
-        sma10_str = f' / SMA10 {float(pick["sma10"]):,.0f}원' if pick.get("sma10") else ""
-        lines.append(
-            f'| {rank} | {name} (`{pick["code"]}`) | {days}일 | {c_px:,.0f}원 | '
-            f'{entry_col} | {pivot_col} | -7% {stop_7:,.0f}원{sma10_str} |'
-        )
-    if not cands:
-        lines.append("| - | 조건 충족 없음 | - | - | - | - | - |")
+    con_cands = list((strategies.get("early_contraction") or {}).get("candidates") or [])
+    tech_counts = eval_meta.get("technical_pass_counts") if isinstance(eval_meta.get("technical_pass_counts"), dict) else None
+    if tech_counts is not None:
+        tech_breakout = int(tech_counts.get("early_inception", 0) or 0)
+        tech_contraction = int(tech_counts.get("early_contraction", 0) or 0)
+    elif isinstance(gate_funnel, dict) and gate_funnel.get("technical_basic") is not None:
+        tech_breakout = int(gate_funnel.get("technical_basic", 0) or 0)
+        tech_contraction = int(gate_funnel.get("technical_contraction", 0) or 0)
+    elif sealed_blk:
+        tech_breakout = len(sealed_blk.get("early_inception") or [])
+        tech_contraction = len(sealed_blk.get("early_contraction") or [])
+    else:
+        tech_breakout = len(cands)
+        tech_contraction = len(con_cands)
+
+    lines.append(
+        f"> 확정 **{len(cands)}종목** · 기술적 돌파 충족 **{tech_breakout}종목** · 돌파 직전 수축 **{tech_contraction}종목**"
+    )
+
+    if cands:
+        lines.extend([
+            "",
+            "| 순위 | 종목 | 연속 | 종가 | 익일 시초가 · 참고수량 (3,000만원) | 20일 고점 | 비상손절(-7%) / SMA10 |",
+            "|---:|:---|---:|---:|:---|---:|:---|",
+        ])
+        for rank, pick in enumerate(cands, 1):
+            name = str(pick["name"]).replace("|", "/").replace("\n", " ")
+            days = observed_days.get(("early_inception", pick["code"]), 1)
+            c_px = float(pick["close"])
+            qty_r1 = int(pick.get("ref_qty_30m_risk1pct") or 0)
+            entry_col = f"**익일 시초가** · `{qty_r1:,}주` (1%위험)" if qty_r1 > 0 else "**익일 시초가**"
+            pivot_col = f'{float(pick["prior_h20"]):,.0f}원' if pick.get("prior_h20") else "-"
+            stop_7 = float(pick.get("emergency_stop_7pct") or (c_px * 0.93))
+            sma10_str = f' / SMA10 {float(pick["sma10"]):,.0f}원' if pick.get("sma10") else ""
+            lines.append(
+                f'| {rank} | {name} (`{pick["code"]}`) | {days}일 | {c_px:,.0f}원 | '
+                f'{entry_col} | {pivot_col} | -7% {stop_7:,.0f}원{sma10_str} |'
+            )
+    elif kr_blocked and sealed_blk and (sealed_blk.get("early_inception") or []):
+        # Compact watch-only list when technical breakout exists during a regime block (zero buy/stop/qty)
+        lines.extend([
+            "",
+            "| 주목 종목 | 종가 | 상태 |",
+            "|:---|---:|:---|",
+        ])
+        for item in list(sealed_blk.get("early_inception") or [])[:3]:
+            w_name = str(item.get("name") or item.get("code", "")).replace("|", "/").replace("\n", " ")
+            w_code = str(item.get("code") or "")
+            w_close = float(item.get("close") or 0.0)
+            lines.append(f"| **{w_name}** (`{w_code}`) | {w_close:,.0f}원 | 🟡 기술적 돌파 충족 (`시장 차단 제외`) |")
+        lines.append("")
+        lines.append("> *시장 차단으로 제외된 관찰 종목이며 진입 후보가 아닙니다.*")
+
     lines.append("")
     return "\n".join(lines)
 
@@ -1741,6 +1836,8 @@ def main() -> int:
     panel = render_simple_panel(
         record,
         observed_days,
+        regime_context=regime_context,
+        gate_funnel=gate_funnel,
         live_kodex200_regime=live_kodex200,
         live_us_regime=live_us,
     )

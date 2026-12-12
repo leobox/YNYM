@@ -627,10 +627,32 @@ def test_v11_b_drop_2atr_risk1pct_and_defensive_pit_observation() -> None:
             "result": res,
         }
     )
-    assert "### 3. ETF" in simple
+    assert "### ③ ETF — 주간 섹터" in simple
     assert "396500" in simple
     assert "방어자산" not in simple
     assert "미리보기" not in simple
     assert "기본 채택" not in simple
+
+    # Bear-blocked case (0 confirmed) shows compact 3-column notable watch sectors without buy/qty/stop
+    simple_blocked = render_sector_simple_panel(
+        {
+            "status": "OK",
+            "as_of": as_of,
+            "fetched_at": "2026-11-06T17:00:00+09:00",
+            "requested_symbol_count": 22,
+            "fresh_symbol_count": 22,
+            "result": {
+                **res,
+                "weekly_candidates_b": [],
+                "weekly_candidates_b_v11": [],
+                "weekly_candidates_c": [],
+                "weekly_candidates_c_v11": [],
+            },
+        }
+    )
+    assert "확정 **0종목** · 상대강도 개선" in simple_blocked
+    assert "| 주목 섹터 | RS20 (5일 변화) | 상태 |" in simple_blocked
+    assert "시장 차단으로 제외된 관찰 종목이며 진입 후보가 아닙니다." in simple_blocked
+    assert "확인 허용가" not in simple_blocked
 
 

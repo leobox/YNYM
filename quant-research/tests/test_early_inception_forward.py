@@ -244,8 +244,9 @@ def test_main_renders_stock_details_for_both_strategies(tmp_path, monkeypatch):
                                            "--runs", str(runs), "--readme", str(readme)])
     assert forward.main() == 0
     panel = readme.read_text(encoding="utf-8")
-    assert panel.index("### 1. 레짐") < panel.index("### 2. 일반주")
+    assert panel.index("### ① 시장 상태") < panel.index("### ② 일반주 — 20일 돌파")
     assert "갱신: `2026-09-25 18:00 KST` · 기준 완료 일봉: `2026-09-25`" in panel
+    assert "확정 **1종목** · 기술적 돌파 충족 **1종목** · 돌파 직전 수축 **0종목**" in panel
     assert "초입종목 (`000002`) | 1일 | 20,000원 | **익일 시초가**" in panel
     assert "19,800원 | -7% 18,600원 / SMA10 19,500원" in panel
     assert "익일 눌림 매수가" not in panel
@@ -381,7 +382,7 @@ def test_main_reused_record_refreshes_panel_without_rewriting_seal(tmp_path, mon
     assert json.loads(capsys.readouterr().out)["status"] == "REUSED"
     panel = readme.read_text(encoding="utf-8")
     assert panel.startswith(prefix) and panel.endswith(suffix)
-    assert "### 2. 일반주" in panel and "돌파종목 (`000001`)" in panel
+    assert "### ② 일반주 — 20일 돌파" in panel and "돌파종목 (`000001`)" in panel
     assert seal.read_bytes() == sealed_bytes
     assert (runs.parent / "latest.md").read_text(encoding="utf-8") in panel
 
@@ -1046,13 +1047,53 @@ def test_v2_kodex200_sma120_regime_quarterly_universe_and_next_open_rendering(tm
          "Low": np.linspace(119, 79, 140), "Close": np.linspace(120, 80, 140), "Volume": 1_000_000.0},
         index=dates,
     )
-    # Prefix invariance check for compute_kodex200_regime
+    # Prefix invariance check for compute_kodex200_regime (including gap_delta_pp)
     mid_day = dates[125].date().isoformat()
     reg_trunc = forward.compute_kodex200_regime(bull_b.iloc[:126], mid_day)
     bull_mut = bull_b.copy()
     bull_mut.iloc[126:, bull_mut.columns.get_indexer(["Open", "High", "Low", "Close"])] *= 0.2
     reg_mut = forward.compute_kodex200_regime(bull_mut, mid_day)
     assert reg_trunc == reg_mut and reg_trunc["bullish"] is True
+    assert reg_trunc["gap_delta_pp"] is not None
+
+    # Directional simple panel rendering: shows SMA120 gap delta, breadth delta, and contraction pulse
+    simple_bear = forward.render_simple_panel(
+        {
+            "schema_version": 3,
+            "as_of": as_of,
+            "fetched_at": f"{as_of}T17:00:00+09:00",
+            "market_breadth_pct": 35.9,
+            "regime_evaluation": {
+                "regime_mode": "KODEX200_SMA120",
+                "blocked": True,
+                "reason": "KODEX200_BELOW_SMA120",
+                "kodex200": forward.compute_kodex200_regime(bear_b, as_of),
+                "same_universe_recent_4d": [
+                    {"date": "2026-07-14", "breadth_pct": 38.7},
+                    {"date": as_of, "breadth_pct": 35.9},
+                ],
+            },
+            "evaluation_meta": {"technical_pass_counts": {"early_inception": 1, "early_contraction": 4}},
+            "blocked_observations": {
+                "reason": "KODEX200_BELOW_SMA120",
+                "early_inception": [{"code": "005930", "name": "삼성전자", "close": 70000.0}],
+                "early_contraction": [],
+            },
+            "strategies": {
+                "early_inception": {"score_field": "inception_score", "candidates": []},
+                "early_contraction": {"score_field": "contraction_score", "candidates": []},
+            },
+        },
+        {},
+        live_us_regime=forward.compute_benchmark_sma120_regime(bear_b, as_of, code="360750", name="TIGER 미국S&P500"),
+    )
+    assert "### ① 시장 상태" in simple_bear
+    assert "시장 폭 **35.9%** (`▼ -2.8%p`)" in simple_bear
+    assert "확정 **0종목** · 기술적 돌파 충족 **1종목** · 돌파 직전 수축 **4종목**" in simple_bear
+    assert "| 주목 종목 | 종가 | 상태 |" in simple_bear
+    assert "삼성전자" in simple_bear
+    assert "진입 후보가 아닙니다" in simple_bear
+    assert "익일 시초가 · 참고수량" not in simple_bear
 
     reg_bull = forward.compute_kodex200_regime(bull_b, as_of)
     reg_bear = forward.compute_kodex200_regime(bear_b, as_of)

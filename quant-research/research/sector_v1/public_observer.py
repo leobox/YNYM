@@ -1607,7 +1607,7 @@ def render_sector_v1_panel(record: Mapping[str, object]) -> str:
 
 
 def render_sector_simple_panel(record: Mapping[str, object]) -> str:
-    """Render ultra-simple `3. ETF` (+ active KR Sector Leader `C` only when > 0) README panel."""
+    """Render compact directional `③ ETF — 주간 섹터` README panel (with excluded notable watch sectors when 0 confirmed)."""
     status = str(record.get("status", "ERROR"))
     status_labels = {
         "OK": "정상",
@@ -1628,7 +1628,7 @@ def render_sector_simple_panel(record: Mapping[str, object]) -> str:
     const_str = f" · 구성종목 `{const_ok}/{const_req}`" if const_req > 0 else ""
 
     lines = [
-        f"### 3. ETF (주간 섹터 RS20 · 최대 3슬롯 · {cadence} · 관찰 전용)",
+        f"### ③ ETF — 주간 섹터 (`RS20` · 최대 3슬롯 · {cadence} · 관찰 전용)",
         "",
         f"> 갱신: `{fetched_at}` · 기준 완료 일봉: `{as_of}` · 상태: {status_labels.get(status, status)} (ETF `{fresh_cnt}/{total_req}`{const_str}) · 분배금 재투자 총수익·과거 상폐 PIT 미검증 · 수익성 미확정 · 자동 주문 없음",
         "",
@@ -1650,12 +1650,45 @@ def render_sector_simple_panel(record: Mapping[str, object]) -> str:
         if isinstance(result.get("weekly_candidates_c_v11"), list)
         else list(result.get("weekly_candidates_c", []))
     )
+    observations = list(result.get("observations", []))
+    counts = result.get("counts", {}) if isinstance(result.get("counts"), Mapping) else {}
+    eval_cnt = int(counts.get("evaluated_sectors", len(observations)) or len(observations))
+    obs_cnt = int(counts.get("observed_improving_sectors", sum(1 for r in observations if r.get("is_observed"))) or 0)
 
-    lines += [
-        "| 순위 | 지역·섹터 | 대표 ETF | 종가 | RS20 (5일) | 확인 허용가 (`E1`) | 청산 참고 (`2일<SMA20` / `-2ATR` / `지역<SMA120`) · 참고수량 |",
-        "|---:|:---|:---|---:|:---|:---|:---|",
+    # Identify tech-qualified sectors (`RS20>0`, `5d imp>0`, `>SMA60`) and newly transitioning sectors
+    tech_watch = [
+        r for r in observations
+        if isinstance(r, Mapping)
+        and bool(r.get("is_observed"))
+        and float(r.get("close", 0.0) or 0.0) > float(r.get("sma60", 0.0) or 0.0)
     ]
+    tech_watch.sort(key=lambda r: (-float(r.get("rs20", 0.0) or 0.0), str(r.get("code", ""))))
+
+    new_turning = [
+        r for r in observations
+        if isinstance(r, Mapping)
+        and bool(r.get("is_observed"))
+        and str(r.get("rs_transition_label", "")) == "최근 상대강도 전환"
+    ]
+    new_turning.sort(key=lambda r: (-float(r.get("rs20", 0.0) or 0.0), str(r.get("code", ""))))
+
+    new_names = [f"`{_safe_md(r.get('sector', ''))}`" for r in new_turning[:3]]
+    new_suffix = (
+        f" ({', '.join(new_names)}{' 등' if len(new_turning) > 3 else ''})"
+        if new_names
+        else ""
+    )
+    lines.append(
+        f"> 확정 **{len(candidates_b)}종목** · 상대강도 개선 **{obs_cnt}/{eval_cnt}개** · "
+        f"기술 충족 **{len(tech_watch)}개** · 신규 강세 전환 **{len(new_turning)}개**{new_suffix}"
+    )
+
     if candidates_b:
+        lines += [
+            "",
+            "| 순위 | 지역·섹터 | 대표 ETF | 종가 | RS20 (5일) | 확인 허용가 (`E1`) | 청산 참고 (`2일<SMA20` / `-2ATR` / `지역<SMA120`) · 참고수량 |",
+            "|---:|:---|:---|---:|:---|:---|:---|",
+        ]
         for cand in candidates_b:
             rk = int(cand["rank"])
             reg = _safe_md(cand["region"])
@@ -1679,36 +1712,52 @@ def render_sector_simple_panel(record: Mapping[str, object]) -> str:
                 f"`{low_ex:,.0f}~{high_in:,.0f}원` | "
                 f"SMA20 `{sma20_px:,.0f}원` · -2ATR `{stop_px:,.0f}원` · {qty_str} |"
             )
-    else:
-        lines.append("| - | 조건 충족 없음 (현금 대기) | - | - | - | - | - |")
 
-    # Show active KR Sector Leader (`C`) ONLY when KR regime is active and candidates exist (zero bear-market preview clutter!)
-    if candidates_c:
+        if candidates_c:
+            lines += [
+                "",
+                "#### 국내 섹터 대장주 (`C` · 실시간 구성종목 관찰)",
+                "",
+                "| 순위 | 섹터 | 대장주 | 종가 | 섹터대비 RS20 | 확인 허용가 (`E1`) | 청산 참고 · 참고수량 |",
+                "|---:|:---|:---|---:|---:|:---|:---|",
+            ]
+            for c_pick in candidates_c:
+                rk = int(c_pick["rank"])
+                sec = _safe_md(c_pick["sector"])
+                c_code = _safe_md(c_pick["code"])
+                c_name = _safe_md(c_pick["name"])
+                c_close = float(c_pick["signal_close"])
+                c_rs = float(c_pick["rs20_vs_sector"]) * 100.0
+                low_ex = float(c_pick["e1_check_lower_exclusive_sma20"])
+                high_in = float(c_pick["e1_check_upper_inclusive"])
+                sma20_px = float(c_pick["signal_sma20"])
+                stop_px = float(c_pick["reference_stop_close_minus_2atr"])
+                ref_qty = int(c_pick["reference_qty_30m_krw"])
+                qty_str = f"`{ref_qty:,}주`" if ref_qty > 0 else "`0주`"
+                lines.append(
+                    f"| {rk} | **{sec}** | [{c_name}](https://finance.naver.com/item/main.naver?code={c_code}) (`{c_code}`) | "
+                    f"{c_close:,.0f}원 | **{c_rs:+.2f}%** | `{low_ex:,.0f}~{high_in:,.0f}원` | "
+                    f"SMA20 `{sma20_px:,.0f}원` · -2ATR `{stop_px:,.0f}원` · {qty_str} |"
+                )
+    elif tech_watch:
+        # Compact 3-column watch table for tech-qualified sectors excluded by regime (zero buy/qty/stop!)
         lines += [
             "",
-            "#### 국내 섹터 대장주 (`C` · 실시간 구성종목 관찰)",
-            "",
-            "| 순위 | 섹터 | 대장주 | 종가 | 섹터대비 RS20 | 확인 허용가 (`E1`) | 청산 참고 · 참고수량 |",
-            "|---:|:---|:---|---:|---:|:---|:---|",
+            "| 주목 섹터 | RS20 (5일 변화) | 상태 |",
+            "|:---|---:|:---|",
         ]
-        for c_pick in candidates_c:
-            rk = int(c_pick["rank"])
-            sec = _safe_md(c_pick["sector"])
-            c_code = _safe_md(c_pick["code"])
-            c_name = _safe_md(c_pick["name"])
-            c_close = float(c_pick["signal_close"])
-            c_rs = float(c_pick["rs20_vs_sector"]) * 100.0
-            low_ex = float(c_pick["e1_check_lower_exclusive_sma20"])
-            high_in = float(c_pick["e1_check_upper_inclusive"])
-            sma20_px = float(c_pick["signal_sma20"])
-            stop_px = float(c_pick["reference_stop_close_minus_2atr"])
-            ref_qty = int(c_pick["reference_qty_30m_krw"])
-            qty_str = f"`{ref_qty:,}주`" if ref_qty > 0 else "`0주`"
-            lines.append(
-                f"| {rk} | **{sec}** | [{c_name}](https://finance.naver.com/item/main.naver?code={c_code}) (`{c_code}`) | "
-                f"{c_close:,.0f}원 | **{c_rs:+.2f}%** | `{low_ex:,.0f}~{high_in:,.0f}원` | "
-                f"SMA20 `{sma20_px:,.0f}원` · -2ATR `{stop_px:,.0f}원` · {qty_str} |"
-            )
+        for row in tech_watch[:5]:
+            reg = _safe_md(row.get("region", ""))
+            sec = _safe_md(row.get("sector", ""))
+            rs_p = float(row.get("rs20", 0.0) or 0.0) * 100.0
+            imp_p = float(row.get("rs20_improvement_5d", 0.0) or 0.0) * 100.0
+            lbl = _safe_md(row.get("rs_transition_label") or "관찰")
+            icon = "🆕" if str(row.get("rs_transition_label", "")) == "최근 상대강도 전환" else "🟡"
+            lines.append(f"| `{reg}` · **{sec}** | {rs_p:+.2f}% (`{imp_p:+.1f}%p`) | {icon} {lbl} (`>SMA60`) |")
+        lines += [
+            "",
+            "> *시장 차단으로 제외된 관찰 종목이며 진입 후보가 아닙니다.*",
+        ]
 
     lines.append("")
     return "\n".join(lines)
