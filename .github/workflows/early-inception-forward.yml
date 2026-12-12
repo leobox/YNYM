@@ -82,17 +82,6 @@ jobs:
           # 봉인된 신호 JSON은 계속 보존한다. 20거래일 후 성과 확정 및
           # 이후 성과 재계산의 입력이므로 화면의 최근 추이와 별개로 유지한다.
 
-      - name: Update ETF 20d Breakout Panel
-        id: etf_panel
-        continue-on-error: true
-        env:
-          TZ: Asia/Seoul
-        run: |
-          python quant-research/scripts/run_etf_observation.py \
-            --out-dir /tmp/etf_observation \
-            --history-dir quant-research/data/etf_observation/history \
-            --readme README.md
-
       - name: Update Sector RS v1.0 Observation Panel
         id: sector_panel
         continue-on-error: true
@@ -119,9 +108,6 @@ jobs:
           git clean -fd quant-research/data/research/T-063 quant-research/data/daily_3y 2>/dev/null || true
 
           git add README.md quant-research/data/research/T-110/runs quant-research/data/research/T-150/runs
-          if [ -d quant-research/data/etf_observation/history ]; then
-            git add quant-research/data/etf_observation/history
-          fi
           # 데이터 검증 보류 시에는 outcomes.json 등이 아직 없을 수 있다.
           for output in quant-research/data/research/T-110/outcomes.json quant-research/data/research/T-110/latest.md quant-research/data/research/T-150/latest.md; do
             if [ -f "$output" ]; then
@@ -134,7 +120,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "data: update daily breakout, ETF & Sector RS README [skip ci]"
+          git commit -m "data: update daily regime, stock & ETF README [skip ci]"
           for attempt in 1 2 3; do
             if git pull --rebase origin "${GITHUB_REF_NAME:-main}" && git push origin "HEAD:${GITHUB_REF_NAME:-main}"; then
               echo "README 및 전진 기록 게시 완료"
@@ -153,7 +139,6 @@ jobs:
         if: always()
         env:
           STOCK_OUTCOME: ${{ steps.stock_panel.outcome }}
-          ETF_OUTCOME: ${{ steps.etf_panel.outcome }}
           SECTOR_OUTCOME: ${{ steps.sector_panel.outcome }}
           PUBLISH_OUTCOME: ${{ steps.publish_step.outcome }}
         run: |
@@ -162,12 +147,11 @@ jobs:
             echo "### Daily Observation Workflow Summary"
             echo "| Panel | Outcome |"
             echo "|:---|:---|"
-            echo "| Stock (`DUAL_FORWARD`) | \`${STOCK_OUTCOME}\` |"
-            echo "| ETF (`ETF_OBSERVATION`) | \`${ETF_OUTCOME}\` |"
-            echo "| Sector RS (`SECTOR_V1`) | \`${SECTOR_OUTCOME}\` |"
+            echo "| Regime & Stock (`DUAL_FORWARD`) | \`${STOCK_OUTCOME}\` |"
+            echo "| ETF (`SECTOR_V1`) | \`${SECTOR_OUTCOME}\` |"
             echo "| Publish (`README.md`) | \`${PUBLISH_OUTCOME}\` |"
           } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
-          if [ "${STOCK_OUTCOME}" != "success" ] && [ "${ETF_OUTCOME}" != "success" ] && [ "${SECTOR_OUTCOME}" != "success" ]; then
-            echo "::error::All 3 observation panels failed."
+          if [ "${STOCK_OUTCOME}" != "success" ] && [ "${SECTOR_OUTCOME}" != "success" ]; then
+            echo "::error::All observation panels failed."
             exit 1
           fi

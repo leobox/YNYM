@@ -113,29 +113,22 @@ sleep() { printf 'sleep %s\n' "$*" >> git-calls.txt; }
         self.assertIn('push origin HEAD:test-branch', calls)
         self.assertIn('add quant-research/data/vcp_snapshots/universe_quarterly_2026Q4.csv', calls)
         self.assertIn('add README.md quant-research/data/research/T-110/runs quant-research/data/research/T-150/runs', calls)
-        self.assertIn('add quant-research/data/etf_observation/history', calls)
         self.assertIn('add quant-research/data/research/T-110/outcomes.json', calls)
         self.assertIn('add quant-research/data/research/T-110/latest.md', calls)
         self.assertIn('add quant-research/data/research/T-150/latest.md', calls)
         self.assertFalse(any(c.startswith('sleep ') for c in calls))
 
-    def test_sector_v1_and_etf_steps_invoke_expected_cli_flags(self):
+    def test_sector_v1_step_invokes_expected_cli_flags(self):
         prelude = r'''
 python() {
   printf '%s\n' "$*" >> py-calls.txt
 }
 '''
-        res_etf = self.run_shell('Update ETF 20d Breakout Panel', prelude)
-        self.assertEqual(0, res_etf.returncode, res_etf.stderr)
         res_sec = self.run_shell('Update Sector RS v1.0 Observation Panel', prelude)
         self.assertEqual(0, res_sec.returncode, res_sec.stderr)
         py_calls = (self.root / 'py-calls.txt').read_text(encoding='utf-8').splitlines()
-        self.assertEqual(2, len(py_calls))
-        self.assertIn(
-            'quant-research/scripts/run_etf_observation.py --out-dir /tmp/etf_observation --history-dir quant-research/data/etf_observation/history --readme README.md',
-            py_calls[0],
-        )
-        self.assertIn('quant-research/scripts/run_sector_v1_observation.py --output quant-research/data/research/T-150 --raw-dir /tmp/sector_v1_raw --readme README.md', py_calls[1])
+        self.assertEqual(1, len(py_calls))
+        self.assertIn('quant-research/scripts/run_sector_v1_observation.py --output quant-research/data/research/T-150 --raw-dir /tmp/sector_v1_raw --readme README.md', py_calls[0])
 
     def test_exhausted_push_failure_is_nonzero(self):
         result, calls = self.publish('push_fails')
@@ -167,19 +160,19 @@ python() {
         source = WORKFLOW.read_text(encoding='utf-8')
         self.assertIn('workflow_dispatch:', source)
         self.assertIn('--universe-cadence quarterly', source)
-        self.assertEqual(3, source.count('continue-on-error: true'))
+        self.assertEqual(2, source.count('continue-on-error: true'))
         self.assertIn('id: stock_panel', source)
-        self.assertIn('id: etf_panel', source)
         self.assertIn('id: sector_panel', source)
-        # Summary step succeeds if at least one panel succeeded, fails if all 3 failed
+        self.assertNotIn('run_etf_observation.py', source)
+        # Summary step succeeds if at least one panel succeeded, fails if all failed
         res_ok = self.run_shell(
             'Summarize panel outcomes', '',
-            STOCK_OUTCOME='failure', ETF_OUTCOME='success', SECTOR_OUTCOME='success', PUBLISH_OUTCOME='success',
+            STOCK_OUTCOME='failure', SECTOR_OUTCOME='success', PUBLISH_OUTCOME='success',
         )
         self.assertEqual(0, res_ok.returncode, res_ok.stderr)
         res_fail = self.run_shell(
             'Summarize panel outcomes', '',
-            STOCK_OUTCOME='failure', ETF_OUTCOME='failure', SECTOR_OUTCOME='failure', PUBLISH_OUTCOME='success',
+            STOCK_OUTCOME='failure', SECTOR_OUTCOME='failure', PUBLISH_OUTCOME='success',
         )
         self.assertNotEqual(0, res_fail.returncode)
         self.assertIn('::error::', res_fail.stdout)

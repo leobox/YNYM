@@ -244,12 +244,12 @@ def test_main_renders_stock_details_for_both_strategies(tmp_path, monkeypatch):
                                            "--runs", str(runs), "--readme", str(readme)])
     assert forward.main() == 0
     panel = readme.read_text(encoding="utf-8")
-    assert panel.index("### 🌐 시장 상황") < panel.index("### 모드 2 · 과거 봉인 기록") < panel.index("### 상승 초입 · 20일 돌파 확정")
-    assert "🟢 관찰 가능 · 시장 폭(SMA60) **55.0%** · 기준 완료 일봉 `2026-09-25`" in panel
-    assert panel.count("갱신: `2026-09-25 18:00 KST`") == 2
-    assert "모드종목 (`000001`) | 1거래일째 | 10,000원 | - | - | -5% 9,500원 |" in panel
-    assert "**19,800원** / 19,600원 | 19,800원 (+1.0%) | -5% 19,000원 · SMA10 19,500원 |" in panel
-    assert "수축비 0.52 (변동폭 18.0%) · 5일 1.50x (당일 2.00x) · CMF20 +0.20" in panel
+    assert panel.index("### 1. 레짐") < panel.index("### 2. 일반주")
+    assert "갱신: `2026-09-25 18:00 KST` · 기준 완료 일봉: `2026-09-25`" in panel
+    assert "초입종목 (`000002`) | 1일 | 20,000원 | **익일 시초가**" in panel
+    assert "19,800원 | -7% 18,600원 / SMA10 19,500원" in panel
+    assert "익일 눌림 매수가" not in panel
+    assert "약세장 관찰 기록" not in panel
 
 
 def test_backfill_missing_recovers_unsealed_interim_sessions(tmp_path):
@@ -381,7 +381,7 @@ def test_main_reused_record_refreshes_panel_without_rewriting_seal(tmp_path, mon
     assert json.loads(capsys.readouterr().out)["status"] == "REUSED"
     panel = readme.read_text(encoding="utf-8")
     assert panel.startswith(prefix) and panel.endswith(suffix)
-    assert "### 상승 초입 · 20일 돌파 확정" in panel and "돌파종목 (`000001`)" in panel
+    assert "### 2. 일반주" in panel and "돌파종목 (`000001`)" in panel
     assert seal.read_bytes() == sealed_bytes
     assert (runs.parent / "latest.md").read_text(encoding="utf-8") in panel
 

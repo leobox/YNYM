@@ -1277,7 +1277,7 @@ def render_sector_v1_panel(record: Mapping[str, object]) -> str:
     kr_status = str((benchmarks.get("KR") or {}).get("region_status", "UNKNOWN"))
     us_status = str((benchmarks.get("US") or {}).get("region_status", "UNKNOWN"))
     active_regions = [r for r, st in (("KR", kr_status), ("US", us_status)) if st == "ACTIVE"]
-    ver_label = "`T-189 v1.1` 코어 · `T-145 v1.0` 동결 호환" if has_v11 else "`T-145 v1.0` 관찰"
+    ver_label = "`T-189 v1.1` 관찰 · `T-145 v1.0` 동결 호환" if has_v11 else "`T-145 v1.0` 관찰"
     lines += [
         f"#### 📋 주간 섹터·대장주 규칙 요약 ({ver_label} · 수익성 미확정)",
         "",
@@ -1560,9 +1560,9 @@ def render_sector_v1_panel(record: Mapping[str, object]) -> str:
         )
         lines += [
             "",
-            "#### 🛡️ 유휴현금 상시 파킹 (`153130`) · 방어자산 5종 모멘텀 관찰 (`T-189` · 자동 승격 보류)",
+            "#### 🛡️ 유휴현금 파킹 (`153130`) · 방어자산 5종 모멘텀 관찰 (`T-189/T-191` · 연구·관찰 전용)",
             "",
-            f"> {bear_badge} · **기본 채택:** `153130 KODEX 단기채권` 상시 파킹 (`T-189` 통합 MDD `-14.87%` · Sharpe `1.094`) · **적극 방어 모멘텀(`DEF_TOP1/TOP2`)**: 금현물 변동성(단독 MDD `-44.1%`) 및 파킹 대비 통계적 우위 미확정으로 **관찰 전용** (연금저축 적격 추정 · 최종 편입 가능 여부는 증권사 확인 필요).",
+            f"> {bear_badge} · **관찰 전용 (운영 승격 보류):** `153130 KODEX 단기채권` 및 방어자산 5종 모멘텀(`DEF_TOP1/TOP2`)은 단일 통합 원장 회계 및 통계적 우위 미확정으로 **참고 관찰 전용**입니다 (연금저축 적격 추정 · 최종 편입 가능 여부는 증권사 확인 필요).",
             "",
             "| 방어 ETF (연금 적격 추정) | 역할 | 완료일 종가 | 60일 수익률 | 단기채 대비 초과 | 관찰 상태 (`TOP1`: `" + _safe_md(d_top1) + "` · `TOP2`: `" + _safe_md(", ".join(d_top2)) + "`) |",
             "|:---|:---|---:|---:|---:|:---|",
@@ -1601,6 +1601,114 @@ def render_sector_v1_panel(record: Mapping[str, object]) -> str:
             for b in blocked
         )
         lines.append(f"> 비적격·결측 대표 자동 대체 금지 보존: {blocked_desc}")
+
+    lines.append("")
+    return "\n".join(lines)
+
+
+def render_sector_simple_panel(record: Mapping[str, object]) -> str:
+    """Render ultra-simple `3. ETF` (+ active KR Sector Leader `C` only when > 0) README panel."""
+    status = str(record.get("status", "ERROR"))
+    status_labels = {
+        "OK": "정상",
+        "PARTIAL": "일부 조회 실패",
+        "STALE": "기준 일봉 지연 · 보류",
+        "INSUFFICIENT_COVERAGE": "수신율 미달 · 보류",
+        "ERROR": "조회 오류 · 보류",
+    }
+    as_of = record.get("as_of") or "미확인"
+    fetched_at = record.get("fetched_at") or "미확인"
+    total_req = int(record.get("requested_symbol_count", 0) or 0)
+    fresh_cnt = int(record.get("fresh_symbol_count", 0) or 0)
+    const_req = int(record.get("requested_constituent_stock_count", 0) or 0)
+    const_ok = int(record.get("fetched_constituent_stock_count", 0) or 0)
+    result = record.get("result") if isinstance(record.get("result"), Mapping) else {}
+    weekly_confirmed = bool(result.get("weekly_rebalance_confirmed", False))
+    cadence = "주간 확정" if weekly_confirmed else "주중 관찰"
+    const_str = f" · 구성종목 `{const_ok}/{const_req}`" if const_req > 0 else ""
+
+    lines = [
+        f"### 3. ETF (주간 섹터 RS20 · 최대 3슬롯 · {cadence} · 관찰 전용)",
+        "",
+        f"> 갱신: `{fetched_at}` · 기준 완료 일봉: `{as_of}` · 상태: {status_labels.get(status, status)} (ETF `{fresh_cnt}/{total_req}`{const_str}) · 분배금 재투자 총수익·과거 상폐 PIT 미검증 · 수익성 미확정 · 자동 주문 없음",
+        "",
+    ]
+
+    if status not in ("OK", "PARTIAL") or not result:
+        lines += [
+            "| 구분 | 상태 | 비고 |",
+            "|:---|:---|:---|",
+            "| ETF 패널 | 자료 확인 후 산출 | 완료 일봉 수신율 또는 최신성 기준 미충족으로 보류합니다. |",
+            "",
+        ]
+        return "\n".join(lines)
+
+    has_v11 = isinstance(result.get("weekly_candidates_b_v11"), list)
+    candidates_b = list(result.get("weekly_candidates_b_v11", [])) if has_v11 else list(result.get("weekly_candidates_b", []))
+    candidates_c = (
+        list(result.get("weekly_candidates_c_v11", []))
+        if isinstance(result.get("weekly_candidates_c_v11"), list)
+        else list(result.get("weekly_candidates_c", []))
+    )
+
+    lines += [
+        "| 순위 | 지역·섹터 | 대표 ETF | 종가 | RS20 (5일) | 확인 허용가 (`E1`) | 청산 참고 (`2일<SMA20` / `-2ATR` / `지역<SMA120`) · 참고수량 |",
+        "|---:|:---|:---|---:|:---|:---|:---|",
+    ]
+    if candidates_b:
+        for cand in candidates_b:
+            rk = int(cand["rank"])
+            reg = _safe_md(cand["region"])
+            sec = _safe_md(cand["sector"])
+            code = _safe_md(cand["code"])
+            name = _safe_md(cand["name"])
+            c_px = float(cand["signal_close"])
+            rs20_pct = float(cand["rs20"]) * 100.0
+            imp_pct = float(cand["rs20_improvement_5d"]) * 100.0
+            low_ex = float(cand["e1_check_lower_exclusive_sma20"])
+            high_in = float(cand["e1_check_upper_inclusive"])
+            sma20_px = float(cand["signal_sma20"])
+            stop_px = float(cand["reference_stop_close_minus_2atr"])
+            ref_qty = int(cand["reference_qty_30m_krw"])
+            v10_tag = " · `>2ATR`" if (has_v11 and cand.get("within_v10_2atr") is False) else ""
+            qty_str = f"`{ref_qty:,}주` (3,000만원)" if ref_qty > 0 else "`0주`"
+            lines.append(
+                f"| {rk} | `{reg}` · **{sec}** | "
+                f"[{name}](https://finance.naver.com/item/main.naver?code={code}) (`{code}`) | "
+                f"{c_px:,.0f}원 | **{rs20_pct:+.2f}%** ({imp_pct:+.1f}%p{v10_tag}) | "
+                f"`{low_ex:,.0f}~{high_in:,.0f}원` | "
+                f"SMA20 `{sma20_px:,.0f}원` · -2ATR `{stop_px:,.0f}원` · {qty_str} |"
+            )
+    else:
+        lines.append("| - | 조건 충족 없음 (현금 대기) | - | - | - | - | - |")
+
+    # Show active KR Sector Leader (`C`) ONLY when KR regime is active and candidates exist (zero bear-market preview clutter!)
+    if candidates_c:
+        lines += [
+            "",
+            "#### 국내 섹터 대장주 (`C` · 실시간 구성종목 관찰)",
+            "",
+            "| 순위 | 섹터 | 대장주 | 종가 | 섹터대비 RS20 | 확인 허용가 (`E1`) | 청산 참고 · 참고수량 |",
+            "|---:|:---|:---|---:|---:|:---|:---|",
+        ]
+        for c_pick in candidates_c:
+            rk = int(c_pick["rank"])
+            sec = _safe_md(c_pick["sector"])
+            c_code = _safe_md(c_pick["code"])
+            c_name = _safe_md(c_pick["name"])
+            c_close = float(c_pick["signal_close"])
+            c_rs = float(c_pick["rs20_vs_sector"]) * 100.0
+            low_ex = float(c_pick["e1_check_lower_exclusive_sma20"])
+            high_in = float(c_pick["e1_check_upper_inclusive"])
+            sma20_px = float(c_pick["signal_sma20"])
+            stop_px = float(c_pick["reference_stop_close_minus_2atr"])
+            ref_qty = int(c_pick["reference_qty_30m_krw"])
+            qty_str = f"`{ref_qty:,}주`" if ref_qty > 0 else "`0주`"
+            lines.append(
+                f"| {rk} | **{sec}** | [{c_name}](https://finance.naver.com/item/main.naver?code={c_code}) (`{c_code}`) | "
+                f"{c_close:,.0f}원 | **{c_rs:+.2f}%** | `{low_ex:,.0f}~{high_in:,.0f}원` | "
+                f"SMA20 `{sma20_px:,.0f}원` · -2ATR `{stop_px:,.0f}원` · {qty_str} |"
+            )
 
     lines.append("")
     return "\n".join(lines)

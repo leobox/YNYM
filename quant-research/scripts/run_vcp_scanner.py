@@ -61,7 +61,7 @@ def get_json(url: str, params: dict | None = None, max_retries: int = 3, timeout
     raise RuntimeError(f"HTTP 실패: {url} | {str(last_err)[:100]}")
 
 
-def get_universe_with_meta() -> tuple[list[dict], dict]:
+def get_universe_with_meta(limit: int = SCAN_LIMIT) -> tuple[list[dict], dict]:
     """Fetch complete KOSPI+KOSDAQ common-stock universe with explicit completeness audit.
 
     Uses Naver marketValue API (`stockEndType == 'stock'`) directly so overseas CI runners
@@ -155,15 +155,17 @@ def get_universe_with_meta() -> tuple[list[dict], dict]:
             "eligible_rows": market_rows,
         }
 
+    eff_limit = max(1, int(limit))
     df = (
         pd.DataFrame(rows)
         .dropna(subset=["amount"])
         .sort_values(["amount", "code"], ascending=[False, True])
         .drop_duplicates("code")
-        .head(SCAN_LIMIT)
+        .head(eff_limit)
     )
-    if len(df) < SCAN_LIMIT:
-        raise RuntimeError(f"PARTIAL_UNIVERSE_FETCH:SELECTED_TOO_SMALL:{len(df)}<{SCAN_LIMIT}")
+    min_required = min(SCAN_LIMIT, eff_limit)
+    if len(df) < min_required:
+        raise RuntimeError(f"PARTIAL_UNIVERSE_FETCH:SELECTED_TOO_SMALL:{len(df)}<{min_required}")
     audit = {
         "fetched_at": fetched_at,
         "source": "Naver m.stock.naver.com marketValue API (KOSPI+KOSDAQ, stockEndType=stock)",

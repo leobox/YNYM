@@ -34,11 +34,11 @@ from research.sector_v1 import SPEC_TASK_ID, SPEC_VERSION  # noqa: E402
 from research.sector_v1.public_observer import (  # noqa: E402
     KST,
     OBSERVATION_SCHEMA_VERSION,
-    PENSION_DEFENSIVE_ETFS,
     PUBLIC_MAPPING_VERSION,
     build_frozen_public_sector_mapping,
     evaluate_public_sector_snapshot,
     is_eligible_kr_common_constituent,
+    render_sector_simple_panel,
     render_sector_v1_panel,
     update_sector_v1_readme,
 )
@@ -298,40 +298,14 @@ def collect_sector_v1_observation(
                     except Exception as exc:
                         errors.append({"code": code, "error": f"{type(exc).__name__}:{str(exc)[:120]}"})
 
-            defensive_frames: dict[str, pd.DataFrame] = {}
-            defensive_quality: dict[str, dict] = {}
-            with ThreadPoolExecutor(max_workers=4) as pool:
-                def_futures = {
-                    pool.submit(fetch_one, {"code": d_code, "name": d_name, "role": f"DEFENSIVE:{d_role}"}): d_code
-                    for d_code, d_name, d_role in PENSION_DEFENSIVE_ETFS
-                }
-                for fut in as_completed(def_futures):
-                    d_code = def_futures[fut]
-                    try:
-                        c_out, frame, q, meta, err = fut.result()
-                        inputs_meta.append(meta)
-                        if err:
-                            errors.append({"code": f"defensive:{c_out}", "error": err})
-                        elif frame is not None and q is not None and len(frame) > 0:
-                            defensive_frames[c_out] = frame
-                            defensive_quality[c_out] = q
-                    except Exception as exc:
-                        errors.append({"code": f"defensive:{d_code}", "error": f"{type(exc).__name__}:{str(exc)[:120]}"})
-
             record.update(
                 requested_constituent_stock_count=len(stock_codes),
                 fetched_constituent_stock_count=len(stock_frames),
-                requested_defensive_etf_count=len(PENSION_DEFENSIVE_ETFS),
-                fetched_defensive_etf_count=len(defensive_frames),
-                defensive_data_quality=defensive_quality,
                 constituent_snapshot={
                     f"{reg}:{sec}": members for (reg, sec), members in sorted(sector_constituents.items())
                 },
             )
             fresh_frames = {code: frames[code] for code in fresh}
-            fresh_frames.update(
-                {c: f for c, f in defensive_frames.items() if c not in fresh_frames}
-            )
             fresh_frames.update(
                 {c: f for c, f in stock_frames.items() if c not in fresh_frames}
             )
@@ -410,12 +384,12 @@ def collect_sector_v1_observation(
             if existing.get("status") == "OK" and (schema_match or record["status"] != "OK"):
                 existing["idempotent_reused"] = True
                 (output_dir / "latest.md").write_text(
-                    render_sector_v1_panel(existing), encoding="utf-8"
+                    render_sector_simple_panel(existing), encoding="utf-8"
                 )
                 return existing
         atomic_dump_json(daily_seal_path, record)
 
-    (output_dir / "latest.md").write_text(render_sector_v1_panel(record), encoding="utf-8")
+    (output_dir / "latest.md").write_text(render_sector_simple_panel(record), encoding="utf-8")
     return record
 
 
@@ -450,7 +424,7 @@ def main(argv: list[str] | None = None) -> int:
             bar_count=args.bar_count,
         )
 
-    panel_md = render_sector_v1_panel(record)
+    panel_md = render_sector_simple_panel(record)
     if args.readme is not None:
         update_sector_v1_readme(args.readme, panel_md)
 

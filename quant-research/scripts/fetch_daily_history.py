@@ -220,8 +220,33 @@ def main() -> int:
             }
         else:
             try:
-                records, raw_audit = get_universe_with_meta()
-                universe = pd.DataFrame(records)
+                # T-191 §7: rank quarterly top-150 by 60-day median trading value (`med_amt60`)
+                # using a wider 220-stock common-stock candidate pool (`stockEndType == 'stock'`).
+                records, raw_audit = get_universe_with_meta(limit=220)
+                scored_rows = []
+                for rec in records:
+                    med60 = None
+                    try:
+                        b80 = fetch_naver_daily(str(rec["code"]), count=80, fetched_at=fetched_at)
+                        if len(b80) >= 20:
+                            amt_s = b80["Close"].astype(float) * b80["Volume"].astype(float)
+                            win = amt_s.iloc[-60:] if len(amt_s) >= 60 else amt_s
+                            med_val = float(win.median())
+                            if pd.notna(med_val) and med_val > 0.0:
+                                med60 = med_val
+                    except Exception:
+                        med60 = None
+                    scored_rows.append({**rec, "med_amt60": med60})
+                    time.sleep(0.02)
+                df_q = pd.DataFrame(scored_rows)
+                df_q["_rank_val"] = df_q["med_amt60"].fillna(df_q["amount"].fillna(0.0))
+                df_q = (
+                    df_q.sort_values(["_rank_val", "code"], ascending=[False, True])
+                    .drop(columns=["_rank_val"])
+                    .head(150)
+                    .reset_index(drop=True)
+                )
+                universe = df_q
                 universe.to_csv(q_path, index=False, encoding="utf-8-sig")
                 universe_path = q_path
                 universe_status = "QUARTERLY_REFRESHED"
@@ -229,6 +254,8 @@ def main() -> int:
                     **raw_audit,
                     "cadence": "quarterly",
                     "quarter": universe_quarter,
+                    "rank_metric": "med_amt60",
+                    "selected_count": int(len(universe)),
                     "reused": False,
                 }
             except Exception as e:
@@ -304,40 +331,41 @@ def main() -> int:
         if stale_csv.stem not in valid_stems:
             stale_csv.unlink(missing_ok=True)
 
-    # T-189 v2 단일 시장 레짐 기준선: KODEX 200 (069500) 일봉을 별도 하위 폴더(benchmarks/)에 봉인 수신
-    benchmark_meta = None
-    try:
-        bench_dir = RAW_DIR / "benchmarks"
-        bench_dir.mkdir(parents=True, exist_ok=True)
-        b_count = 2500 if period == "10y" else 800
-        b_provider = "naver"
+    # 단일 시장 레짐 기준선: KR KODEX 200 (069500) + US TIGER 미국S&P500 (360750) 일봉을 benchmarks/에 봉인 수신
+    bench_metas: dict[str, dict | None] = {"069500": None, "360750": None}
+    bench_dir = RAW_DIR / "benchmarks"
+    bench_dir.mkdir(parents=True, exist_ok=True)
+    b_count = 2500 if period == "10y" else 800
+    for b_code, b_name in (("069500", "KODEX 200"), ("360750", "TIGER 미국S&P500")):
         try:
-            b_df = fetch_naver_daily("069500", count=b_count, fetched_at=fetched_at)
-        except Exception:
-            b_provider = "yahoo"
-            b_payload = get_json(
-                "https://query1.finance.yahoo.com/v8/finance/chart/069500.KS",
-                {"range": period, "interval": "1d"},
-                timeout=10,
-            )["chart"]
-            if not b_payload.get("result"):
-                raise ValueError("069500 result 없음")
-            b_df = to_frame(b_payload["result"][0], fetched_at=fetched_at)
-        if not b_df.empty:
-            b_path = bench_dir / "069500.csv"
-            b_df.to_csv(b_path)
-            benchmark_meta = {
-                "code": "069500",
-                "name": "KODEX 200",
-                "file": "benchmarks/069500.csv",
-                "provider": b_provider,
-                "rows": int(len(b_df)),
-                "first": str(b_df.index.min().date()),
-                "last": str(b_df.index.max().date()),
-                "sha256": hashlib.sha256(b_path.read_bytes()).hexdigest(),
-            }
-    except Exception as exc:
-        print(f"경고: 벤치마크 069500(KODEX 200) 수신 실패 ({exc})", flush=True)
+            b_provider = "naver"
+            try:
+                b_df = fetch_naver_daily(b_code, count=b_count, fetched_at=fetched_at)
+            except Exception:
+                b_provider = "yahoo"
+                b_payload = get_json(
+                    f"https://query1.finance.yahoo.com/v8/finance/chart/{b_code}.KS",
+                    {"range": period, "interval": "1d"},
+                    timeout=10,
+                )["chart"]
+                if not b_payload.get("result"):
+                    raise ValueError(f"{b_code} result 없음")
+                b_df = to_frame(b_payload["result"][0], fetched_at=fetched_at)
+            if not b_df.empty:
+                b_path = bench_dir / f"{b_code}.csv"
+                b_df.to_csv(b_path)
+                bench_metas[b_code] = {
+                    "code": b_code,
+                    "name": b_name,
+                    "file": f"benchmarks/{b_code}.csv",
+                    "provider": b_provider,
+                    "rows": int(len(b_df)),
+                    "first": str(b_df.index.min().date()),
+                    "last": str(b_df.index.max().date()),
+                    "sha256": hashlib.sha256(b_path.read_bytes()).hexdigest(),
+                }
+        except Exception as exc:
+            print(f"경고: 벤치마크 {b_code}({b_name}) 수신 실패 ({exc})", flush=True)
 
     manifest = {
         "task": "T-063",
@@ -351,7 +379,8 @@ def main() -> int:
         "universe_file": universe_path.name,
         "universe_sha256": hashlib.sha256(universe_path.read_bytes()).hexdigest(),
         "universe_fallback": universe_fallback,
-        "benchmark_069500": benchmark_meta,
+        "benchmark_069500": bench_metas["069500"],
+        "benchmark_360750": bench_metas["360750"],
         "primary_codes": primary_codes,
         "carryover_codes": carryover_codes,
         "universe_note": (

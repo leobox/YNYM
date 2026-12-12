@@ -611,7 +611,26 @@ def test_v11_b_drop_2atr_risk1pct_and_defensive_pit_observation() -> None:
     assert "T-189 v1.1" in panel
     assert "v1.1전용(>2ATR)" in panel
     assert "1.0% 위험·상한33% 참고" in panel
-    assert "유휴현금 상시 파킹 (`153130`)" in panel
+    assert "유휴현금 파킹 (`153130`)" in panel
+    assert "기본 채택" not in panel
+    assert "Sharpe `1.094`" not in panel
     assert "#### 3)" not in panel
+
+    from research.sector_v1.public_observer import render_sector_simple_panel
+    simple = render_sector_simple_panel(
+        {
+            "status": "OK",
+            "as_of": as_of,
+            "fetched_at": "2026-11-06T17:00:00+09:00",
+            "requested_symbol_count": 22,
+            "fresh_symbol_count": 22,
+            "result": res,
+        }
+    )
+    assert "### 3. ETF" in simple
+    assert "396500" in simple
+    assert "방어자산" not in simple
+    assert "미리보기" not in simple
+    assert "기본 채택" not in simple
 
 

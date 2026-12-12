@@ -159,19 +159,19 @@ def inspect(data_dir: Path, manifest_path: Path, now: datetime | None = None) ->
     if manifest_last != as_of:
         raise ValueError("MANIFEST_DATE_MISMATCH")
     excluded_primary = sorted(code for code in primary_codes if code not in set(fresh_codes))
-    benchmark_frame = None
-    benchmark_sha256 = None
-    bench_meta = manifest.get("benchmark_069500")
-    if isinstance(bench_meta, dict) and bench_meta.get("file"):
-        bench_path = data_dir / str(bench_meta["file"])
-        if not bench_path.is_file():
-            raise ValueError("BENCHMARK_FILE_MISSING")
-        actual_bsha = _sha(bench_path)
-        if bench_meta.get("sha256") and actual_bsha != bench_meta["sha256"]:
-            raise ValueError("BENCHMARK_HASH_MISMATCH")
-        b_df = pd.read_csv(bench_path, parse_dates=["Date"], index_col="Date").sort_index()
+    def _load_bench(meta_key: str) -> tuple[pd.DataFrame | None, str | None]:
+        b_meta = manifest.get(meta_key)
+        if not (isinstance(b_meta, dict) and b_meta.get("file")):
+            return None, None
+        b_path = data_dir / str(b_meta["file"])
+        if not b_path.is_file():
+            raise ValueError(f"BENCHMARK_FILE_MISSING:{meta_key}")
+        actual_sha = _sha(b_path)
+        if b_meta.get("sha256") and actual_sha != b_meta["sha256"]:
+            raise ValueError(f"BENCHMARK_HASH_MISMATCH:{meta_key}")
+        b_df = pd.read_csv(b_path, parse_dates=["Date"], index_col="Date").sort_index()
         if b_df.index.has_duplicates:
-            raise ValueError("DUPLICATE_DATES:benchmark_069500")
+            raise ValueError(f"DUPLICATE_DATES:{meta_key}")
         b_req = b_df[["Open", "High", "Low", "Close", "Volume"]]
         b_bad = (
             b_req.isna().any(axis=1)
@@ -181,8 +181,11 @@ def inspect(data_dir: Path, manifest_path: Path, now: datetime | None = None) ->
         )
         b_df = b_df.loc[~b_bad].copy()
         if len(b_df) >= 120:
-            benchmark_frame = b_df
-            benchmark_sha256 = actual_bsha
+            return b_df, actual_sha
+        return None, None
+
+    benchmark_frame, benchmark_sha256 = _load_bench("benchmark_069500")
+    benchmark_us_frame, benchmark_us_sha256 = _load_bench("benchmark_360750")
 
     return {"as_of": as_of.isoformat(), "fresh_codes": fresh_codes,
             "universe": universe, "hashes": hashes, "rejected": rejected,
@@ -198,14 +201,19 @@ def inspect(data_dir: Path, manifest_path: Path, now: datetime | None = None) ->
             "source_label": manifest.get("source"),
             "benchmark_069500": benchmark_frame,
             "benchmark_069500_sha256": benchmark_sha256,
+            "benchmark_360750": benchmark_us_frame,
+            "benchmark_360750_sha256": benchmark_us_sha256,
             "symbol_by_code": symbol_by_code, "name_by_code": name_by_code}
 
 
-def compute_kodex200_regime(
+def compute_benchmark_sma120_regime(
     bench_df: pd.DataFrame | None,
     as_of: pd.Timestamp | str,
+    *,
+    code: str = "069500",
+    name: str = "KODEX 200",
 ) -> dict | None:
-    """Compute strictly causal KODEX 200 (069500) Close vs SMA120 regime up to `as_of`."""
+    """Compute strictly causal benchmark Close vs SMA120 regime up to `as_of`."""
     if bench_df is None or bench_df.empty:
         return None
     eval_ts = pd.Timestamp(as_of)
@@ -219,14 +227,21 @@ def compute_kodex200_regime(
         return None
     gap_pct = (close_now / sma120 - 1.0) * 100.0
     return {
-        "code": "069500",
-        "name": "KODEX 200",
+        "code": code,
+        "name": name,
         "as_of": eval_ts.date().isoformat(),
         "close": round(close_now, 2),
         "sma120": round(sma120, 2),
         "gap_pct": round(gap_pct, 2),
         "bullish": bool(close_now >= sma120),
     }
+
+
+def compute_kodex200_regime(
+    bench_df: pd.DataFrame | None,
+    as_of: pd.Timestamp | str,
+) -> dict | None:
+    return compute_benchmark_sma120_regime(bench_df, as_of, code="069500", name="KODEX 200")
 
 
 def _compute_stock_atr20_and_risk1pct_qty(
@@ -1566,6 +1581,93 @@ def render_panel(
     return "\n".join(lines)
 
 
+def render_simple_panel(
+    record: dict,
+    observed_days: dict[tuple[str, str], int],
+    *,
+    live_kodex200_regime: dict | None = None,
+    live_us_regime: dict | None = None,
+) -> str:
+    """Render ultra-simple mobile-first README panel: `1. 레짐` + `2. 일반주` only."""
+    strategies = record["strategies"]
+    breadth = float(record["market_breadth_pct"])
+    sealed_reg = record.get("regime_evaluation") if isinstance(record.get("regime_evaluation"), dict) else {}
+    sealed_blk = record.get("blocked_observations") if isinstance(record.get("blocked_observations"), dict) else {}
+    kr_reg = sealed_reg.get("kodex200") if isinstance(sealed_reg.get("kodex200"), dict) else live_kodex200_regime
+    us_reg = live_us_regime if isinstance(live_us_regime, dict) else None
+
+    if isinstance(kr_reg, dict) and kr_reg.get("close"):
+        kr_blocked = not bool(kr_reg.get("bullish"))
+    else:
+        kr_blocked = bool(breadth < 40.0 or sealed_reg.get("blocked") or sealed_blk)
+
+    fetched_kst = datetime.fromisoformat(record["fetched_at"]).astimezone(KST)
+    fetched_label = fetched_kst.strftime("%Y-%m-%d %H:%M KST")
+
+    lines = [
+        f'### 1. 레짐 (`{record["as_of"]}` 완료 일봉 · 관찰 전용 · 자동 주문 없음)',
+        "",
+        "| 시장 | 벤치마크 | 종가 | SMA120 (이격) | 판정 |",
+        "|:---|:---|---:|---:|:---|",
+    ]
+    if isinstance(kr_reg, dict) and kr_reg.get("close"):
+        k_c, k_s, k_g = float(kr_reg["close"]), float(kr_reg["sma120"]), float(kr_reg["gap_pct"])
+        k_v = "🟢 신규 허용" if kr_reg.get("bullish") else "🔴 신규 차단"
+        lines.append(
+            f"| `KR` | [KODEX 200](https://finance.naver.com/item/main.naver?code=069500) (`069500`) | "
+            f"{k_c:,.0f}원 | {k_s:,.0f}원 ({k_g:+.2f}%) | {k_v} |"
+        )
+    else:
+        k_v = "🔴 신규 차단" if kr_blocked else "🟢 신규 허용"
+        lines.append(f"| `KR` | 시장 폭(SMA60) | {breadth:.1f}% | 40.0% 기준 | {k_v} |")
+
+    if isinstance(us_reg, dict) and us_reg.get("close"):
+        u_c, u_s, u_g = float(us_reg["close"]), float(us_reg["sma120"]), float(us_reg["gap_pct"])
+        u_v = "🟢 신규 허용" if us_reg.get("bullish") else "🔴 신규 차단"
+        lines.append(
+            f"| `US` | [TIGER 미국S&amp;P500](https://finance.naver.com/item/main.naver?code=360750) (`360750`) | "
+            f"{u_c:,.0f}원 | {u_s:,.0f}원 ({u_g:+.2f}%) | {u_v} |"
+        )
+
+    us_blocked = (not bool(us_reg.get("bullish"))) if isinstance(us_reg, dict) else kr_blocked
+    if kr_blocked and us_blocked:
+        summary_line = "🔴 **신규 매수 중단 · 현금 대기** *(기존 보유분만 최초 청산 기준 적용)*"
+    elif kr_blocked:
+        summary_line = "🟡 **국내 일반주·KR ETF 차단 · US ETF만 관찰 가능**"
+    else:
+        summary_line = "🟢 **신규 관찰 가능** *(수익성 미확정 · 소액 분할/위험예산 참고)*"
+
+    lines.extend([
+        "",
+        f"> {summary_line} · 참고 시장 폭(SMA60) **{breadth:.1f}%**",
+        "",
+        "### 2. 일반주 (20일 돌파 확정 · 분기 고정 150 · 익일 시초가)",
+        "",
+        f'> 갱신: `{fetched_label}` · 기준 완료 일봉: `{record["as_of"]}`',
+        "",
+        "| 순위 | 종목 | 연속 | 종가 | 익일 시초가 · 참고수량 (3,000만원) | 20일 고점 | 비상손절(-7%) / SMA10 |",
+        "|---:|:---|---:|---:|:---|---:|:---|",
+    ])
+    cands = list((strategies.get("early_inception") or {}).get("candidates") or [])
+    for rank, pick in enumerate(cands, 1):
+        name = str(pick["name"]).replace("|", "/").replace("\n", " ")
+        days = observed_days.get(("early_inception", pick["code"]), 1)
+        c_px = float(pick["close"])
+        qty_r1 = int(pick.get("ref_qty_30m_risk1pct") or 0)
+        entry_col = f"**익일 시초가** · `{qty_r1:,}주` (1%위험)" if qty_r1 > 0 else "**익일 시초가**"
+        pivot_col = f'{float(pick["prior_h20"]):,.0f}원' if pick.get("prior_h20") else "-"
+        stop_7 = float(pick.get("emergency_stop_7pct") or (c_px * 0.93))
+        sma10_str = f' / SMA10 {float(pick["sma10"]):,.0f}원' if pick.get("sma10") else ""
+        lines.append(
+            f'| {rank} | {name} (`{pick["code"]}`) | {days}일 | {c_px:,.0f}원 | '
+            f'{entry_col} | {pivot_col} | -7% {stop_7:,.0f}원{sma10_str} |'
+        )
+    if not cands:
+        lines.append("| - | 조건 충족 없음 | - | - | - | - | - |")
+    lines.append("")
+    return "\n".join(lines)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=DEFAULT_DATA)
@@ -1630,13 +1732,17 @@ def main() -> int:
         regime_context=regime_context,
     )
     live_kodex200 = compute_kodex200_regime(finding.get("benchmark_069500"), record["as_of"])
-    panel = render_panel(
+    live_us = compute_benchmark_sma120_regime(
+        finding.get("benchmark_360750"),
+        record["as_of"],
+        code="360750",
+        name="TIGER 미국S&P500",
+    )
+    panel = render_simple_panel(
         record,
         observed_days,
-        regime_context=regime_context,
-        gate_funnel=gate_funnel,
-        regime_observations=regime_observations,
         live_kodex200_regime=live_kodex200,
+        live_us_regime=live_us,
     )
     (args.runs.parent / "latest.md").write_text(panel, encoding="utf-8")
     if args.readme:
