@@ -46,7 +46,7 @@ jobs:
           rm -rf quant-research/data/daily_3y
           if ! python quant-research/scripts/fetch_daily_history.py \
             --range 3y \
-            --refresh-universe \
+            --universe-cadence quarterly \
             --carryover-runs quant-research/data/research/T-110/runs; then
             python quant-research/scripts/refresh_forward_status.py \
               --readme README.md \
@@ -108,9 +108,15 @@ jobs:
         id: publish_step
         run: |
           set -euo pipefail
-          # 임시 수집 자료를 정리하고 README와 누적 신호·평가 기록을 커밋한다.
-          git checkout -- quant-research/data/vcp_snapshots quant-research/data/research/T-063 2>/dev/null || true
-          git clean -fd quant-research/data/vcp_snapshots quant-research/data/research/T-063 quant-research/data/daily_3y 2>/dev/null || true
+          # 분기 고정 종목군 스냅샷은 보존하고 임시 수집 자료만 정리한다.
+          for qf in quant-research/data/vcp_snapshots/universe_quarterly_*.csv; do
+            if [ -f "$qf" ]; then
+              git add "$qf"
+            fi
+          done
+          git checkout -- quant-research/data/research/T-063 2>/dev/null || true
+          git clean -fd -e 'universe_quarterly_*.csv' quant-research/data/vcp_snapshots 2>/dev/null || true
+          git clean -fd quant-research/data/research/T-063 quant-research/data/daily_3y 2>/dev/null || true
 
           git add README.md quant-research/data/research/T-110/runs quant-research/data/research/T-150/runs
           if [ -d quant-research/data/etf_observation/history ]; then

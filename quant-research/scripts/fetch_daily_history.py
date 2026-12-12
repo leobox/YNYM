@@ -156,11 +156,37 @@ def include_unresolved(universe: pd.DataFrame, runs_dir: Path | None) -> tuple[p
     return universe.drop_duplicates("code"), codes
 
 
+def quarterly_universe_path(dt: datetime) -> tuple[str, Path]:
+    quarter = f"{dt.year}Q{(dt.month - 1) // 3 + 1}"
+    return quarter, SNAP_DIR / f"universe_quarterly_{quarter}.csv"
+
+
+def is_valid_quarterly_snapshot(path: Path) -> tuple[bool, pd.DataFrame | None]:
+    if not path.is_file():
+        return False, None
+    try:
+        df = pd.read_csv(path, dtype={"code": str}, encoding="utf-8-sig")
+    except Exception:
+        return False, None
+    if len(df) < 140 or not {"code", "name", "market"}.issubset(df.columns):
+        return False, None
+    markets = set(df["market"].astype(str))
+    if not {"KOSPI", "KOSDAQ"}.issubset(markets):
+        return False, None
+    return True, df
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--range", default="3y", choices=sorted(MIN_ROWS), help="수신 기간(원본은 data/daily_<range>/)")
     ap.add_argument("--universe", type=Path, help="재현 가능한 고정 종목군 CSV (미지정 시 최신 스냅샷)")
     ap.add_argument("--refresh-universe", action="store_true", help="현재 거래대금 상위 감시 종목군을 다시 조회")
+    ap.add_argument(
+        "--universe-cadence",
+        default="daily",
+        choices=("daily", "quarterly"),
+        help="유니버스 갱신 주기 (quarterly: 분기 1회 고정 스냅샷 universe_quarterly_YYYYQn.csv 재사용)",
+    )
     ap.add_argument("--carryover-runs", type=Path, help="이전 전진 신호의 종목을 후속 평가까지 추가 수신")
     args = ap.parse_args()
     if args.universe and args.refresh_universe:
@@ -173,7 +199,52 @@ def main() -> int:
     universe_fallback = None
     universe_audit = None
     universe_status = "FIXED_SNAPSHOT"
-    if args.refresh_universe:
+    universe_quarter = None
+    if args.universe:
+        universe_path = args.universe.resolve()
+        universe = pd.read_csv(universe_path, dtype={"code": str}, encoding="utf-8-sig")
+    elif args.universe_cadence == "quarterly":
+        SNAP_DIR.mkdir(parents=True, exist_ok=True)
+        universe_quarter, q_path = quarterly_universe_path(fetched_at)
+        ok_q, q_df = is_valid_quarterly_snapshot(q_path)
+        if ok_q and q_df is not None:
+            universe_path = q_path
+            universe = q_df
+            universe_status = "QUARTERLY_LOCKED"
+            universe_audit = {
+                "complete": True,
+                "cadence": "quarterly",
+                "quarter": universe_quarter,
+                "reused": True,
+                "selected_count": int(len(universe)),
+            }
+        else:
+            try:
+                records, raw_audit = get_universe_with_meta()
+                universe = pd.DataFrame(records)
+                universe.to_csv(q_path, index=False, encoding="utf-8-sig")
+                universe_path = q_path
+                universe_status = "QUARTERLY_REFRESHED"
+                universe_audit = {
+                    **raw_audit,
+                    "cadence": "quarterly",
+                    "quarter": universe_quarter,
+                    "reused": False,
+                }
+            except Exception as e:
+                universe_path, universe = latest_universe()
+                universe_fallback = {"reason": str(e)[:200], "used": universe_path.name}
+                universe_audit = {
+                    "complete": False,
+                    "fallback": True,
+                    "cadence": "quarterly",
+                    "quarter": universe_quarter,
+                    "reason": str(e)[:200],
+                    "used": universe_path.name,
+                }
+                universe_status = "FALLBACK_STALE_SNAPSHOT"
+                print(f"경고: 분기 종목군 갱신 실패 → 직전 스냅샷 {universe_path.name} 폴백(자료 보류 대상) ({e})", flush=True)
+    elif args.refresh_universe:
         SNAP_DIR.mkdir(parents=True, exist_ok=True)
         stamp = fetched_at.strftime("%Y%m%d_%H%M%S")
         try:
@@ -190,9 +261,6 @@ def main() -> int:
             universe_audit = {"complete": False, "fallback": True, "reason": str(e)[:200], "used": universe_path.name}
             universe_status = "FALLBACK_STALE_SNAPSHOT"
             print(f"경고: 종목군 갱신 실패 → 직전 스냅샷 {universe_path.name} 폴백(자료 보류 대상) ({e})", flush=True)
-    elif args.universe:
-        universe_path = args.universe.resolve()
-        universe = pd.read_csv(universe_path, dtype={"code": str}, encoding="utf-8-sig")
     else:
         universe_path, universe = latest_universe()
     primary_codes = universe["code"].astype(str).tolist()
@@ -236,19 +304,61 @@ def main() -> int:
         if stale_csv.stem not in valid_stems:
             stale_csv.unlink(missing_ok=True)
 
+    # T-189 v2 단일 시장 레짐 기준선: KODEX 200 (069500) 일봉을 별도 하위 폴더(benchmarks/)에 봉인 수신
+    benchmark_meta = None
+    try:
+        bench_dir = RAW_DIR / "benchmarks"
+        bench_dir.mkdir(parents=True, exist_ok=True)
+        b_count = 2500 if period == "10y" else 800
+        b_provider = "naver"
+        try:
+            b_df = fetch_naver_daily("069500", count=b_count, fetched_at=fetched_at)
+        except Exception:
+            b_provider = "yahoo"
+            b_payload = get_json(
+                "https://query1.finance.yahoo.com/v8/finance/chart/069500.KS",
+                {"range": period, "interval": "1d"},
+                timeout=10,
+            )["chart"]
+            if not b_payload.get("result"):
+                raise ValueError("069500 result 없음")
+            b_df = to_frame(b_payload["result"][0], fetched_at=fetched_at)
+        if not b_df.empty:
+            b_path = bench_dir / "069500.csv"
+            b_df.to_csv(b_path)
+            benchmark_meta = {
+                "code": "069500",
+                "name": "KODEX 200",
+                "file": "benchmarks/069500.csv",
+                "provider": b_provider,
+                "rows": int(len(b_df)),
+                "first": str(b_df.index.min().date()),
+                "last": str(b_df.index.max().date()),
+                "sha256": hashlib.sha256(b_path.read_bytes()).hexdigest(),
+            }
+    except Exception as exc:
+        print(f"경고: 벤치마크 069500(KODEX 200) 수신 실패 ({exc})", flush=True)
+
     manifest = {
         "task": "T-063",
         "fetched_at": fetched_at.isoformat(),
         "source": f"Naver fchart 일봉 우선 (실패 시 Yahoo Finance chart API 폴백, range={period} interval=1d)",
         "provider_counts": provider_counts,
+        "universe_cadence": args.universe_cadence,
+        "universe_quarter": universe_quarter,
         "universe_status": universe_status,
         "universe_audit": universe_audit,
         "universe_file": universe_path.name,
         "universe_sha256": hashlib.sha256(universe_path.read_bytes()).hexdigest(),
         "universe_fallback": universe_fallback,
+        "benchmark_069500": benchmark_meta,
         "primary_codes": primary_codes,
         "carryover_codes": carryover_codes,
-        "universe_note": "실행 시점 상위 150 — 생존편향, 상폐 종목 누락",
+        "universe_note": (
+            f"분기 고정 상위 150 ({universe_quarter}) — 생존편향, 상폐 종목 누락"
+            if args.universe_cadence == "quarterly"
+            else "실행 시점 상위 150 — 생존편향, 상폐 종목 누락"
+        ),
         "price_note": "Naver 원가격 일봉 우선(AdjClose=Close), Yahoo 폴백 시 AdjClose 포함. 배당 재투자 총수익 미보정",
         "requested": int(len(universe)),
         "succeeded": len(files),

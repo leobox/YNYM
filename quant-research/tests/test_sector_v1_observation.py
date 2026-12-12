@@ -540,3 +540,78 @@ def test_high_winrate_hybrid_routing_and_action_summary_table() -> None:
     assert "지역<SMA120" in panel
     assert "최근 상대강도 전환" in panel
 
+
+def test_v11_b_drop_2atr_risk1pct_and_defensive_pit_observation() -> None:
+    """T-190: v1.1 B_DROP_2ATR admits >2ATR strong leaders with Risk 1.0%/Cap 33% while keeping v1.0 frozen,
+    and defensive_observation enforces PIT 120-bar gate + 153130 parking baseline."""
+    def _make_bars(idx: pd.DatetimeIndex, close_arr: np.ndarray) -> pd.DataFrame:
+        c = np.asarray(close_arr, dtype=float)
+        return pd.DataFrame(
+            {"Open": c * 0.999, "High": c * 1.005, "Low": c * 0.995, "Close": c, "Volume": np.full(len(c), 300_000.0)},
+            index=idx,
+        )
+
+    mapping = build_frozen_public_sector_mapping()
+    dates = pd.bdate_range("2026-04-01", periods=158)  # ends on Friday 2026-11-06
+    as_of = dates[-1].strftime("%Y-%m-%d")
+
+    raw_frames: dict[str, pd.DataFrame] = {}
+    # Bullish KR & US benchmarks
+    raw_frames["069500"] = _make_bars(dates, np.linspace(100.0, 120.0, len(dates)))
+    raw_frames["360750"] = _make_bars(dates, np.linspace(100.0, 118.0, len(dates)))
+    for (region, sector), spec in mapping.representatives.items():
+        if spec.code == "396500":
+            # Sharp recent surge: >SMA60, RS20>0, 5d imp>0, AND > SMA20 + 2*ATR20!
+            base = np.linspace(100.0, 115.0, len(dates))
+            base[-6:] = np.array([118.0, 122.0, 127.0, 134.0, 142.0, 152.0])
+            raw_frames[spec.code] = _make_bars(dates, base)
+        else:
+            raw_frames[spec.code] = _make_bars(dates, np.linspace(100.0, 108.0, len(dates)))
+
+    # Defensive ETFs: 153130 (+0.5%), 148070 (+4%), 411060 only 60 bars (MUST fail PIT 120-bar gate!)
+    raw_frames["153130"] = _make_bars(dates, np.linspace(100_000.0, 101_000.0, len(dates)))
+    raw_frames["114260"] = _make_bars(dates, np.linspace(100_000.0, 100_200.0, len(dates)))
+    raw_frames["148070"] = _make_bars(dates, np.linspace(100_000.0, 108_000.0, len(dates)))
+    raw_frames["329750"] = _make_bars(dates, np.linspace(10_000.0, 10_300.0, len(dates)))
+    raw_frames["411060"] = _make_bars(dates[-60:], np.linspace(10_000.0, 20_000.0, 60))
+
+    res = evaluate_public_sector_snapshot(
+        raw_frames=raw_frames,
+        as_of=as_of,
+        fetched_at=datetime(2026, 11, 6, 17, 0, tzinfo=KST),
+        mapping=mapping,
+    )
+    v10_codes = [c["code"] for c in res["weekly_candidates_b"]]
+    v11_codes = [c["code"] for c in res["weekly_candidates_b_v11"]]
+    assert "396500" not in v10_codes  # frozen v1.0 still enforces <= 2ATR cap
+    assert "396500" in v11_codes      # v1.1 B_DROP_2ATR admits strong >2ATR leader
+
+    v11_pick = next(c for c in res["weekly_candidates_b_v11"] if c["code"] == "396500")
+    assert v11_pick["within_v10_2atr"] is False
+    assert v11_pick["reference_qty_30m_krw"] >= v11_pick["reference_qty_30m_v10_05pct"]
+
+    def_obs = res["defensive_observation"]
+    assert def_obs["parking_code"] == "153130"
+    assert def_obs["evaluated_count"] == 4  # 411060 blocked by PIT 120-bar gate!
+    assert def_obs["shadow_top1_code"] == "148070"
+    gold_row = next(a for a in def_obs["assets"] if a["code"] == "411060")
+    assert gold_row["eligible"] is False
+    assert "INSUFFICIENT_BARS" in gold_row["reason"]
+
+    panel = render_sector_v1_panel(
+        {
+            "status": "OK",
+            "as_of": as_of,
+            "fetched_at": "2026-11-06T17:00:00+09:00",
+            "requested_symbol_count": 22,
+            "fresh_symbol_count": 22,
+            "result": res,
+        }
+    )
+    assert "T-189 v1.1" in panel
+    assert "v1.1전용(>2ATR)" in panel
+    assert "1.0% 위험·상한33% 참고" in panel
+    assert "유휴현금 상시 파킹 (`153130`)" in panel
+    assert "#### 3)" not in panel
+
+

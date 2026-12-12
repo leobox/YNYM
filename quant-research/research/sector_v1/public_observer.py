@@ -54,8 +54,21 @@ PUBLIC_MAPPING_VERSION = "v1.0-public-obs-2026H2"
 PUBLIC_MAPPING_FREEZE_DATE = "2026-11-06"
 PUBLIC_MAPPING_VALID_FROM = "2026-11-06"
 PUBLIC_MAPPING_VALID_UNTIL = "2027-05-07"
-OBSERVATION_SCHEMA_VERSION = "1.2"
+OBSERVATION_SCHEMA_VERSION = "1.3"
 HIGH_WINRATE_MAX_STOCK_EXT_ATR = 0.8
+V11_SLOT_RISK_BUDGET = 0.010
+V11_MAX_SLOT_WEIGHT = 1.0 / 3.0
+
+# Pension-eligible spot/bond defensive ETFs (zero futures, zero synthetic swap, zero leverage;
+# exact account eligibility should still be verified with the brokerage).
+PENSION_DEFENSIVE_ETFS: tuple[tuple[str, str, str], ...] = (
+    ("153130", "KODEX 단기채권", "PARKING_SHORT_BOND"),
+    ("114260", "KODEX 국고채3년", "KR_BOND_3Y"),
+    ("148070", "KIWOOM 국고채10년", "KR_BOND_10Y"),
+    ("329750", "TIGER 미국달러단기채권액티브", "US_USD_SHORT_BOND"),
+    ("411060", "ACE KRX금현물", "KRX_GOLD_SPOT"),
+)
+PARKING_ETF_CODE = "153130"
 
 SECTOR_V1_START = "<!-- SECTOR_V1:START -->"
 SECTOR_V1_END = "<!-- SECTOR_V1:END -->"
@@ -660,6 +673,123 @@ def _derive_high_winrate_recommendations(
     return recommendations
 
 
+def evaluate_defensive_observation(
+    *,
+    cleaned_bars: Mapping[str, pd.DataFrame],
+    eval_ts: pd.Timestamp,
+    benchmarks: Mapping[str, Mapping[str, object]],
+) -> dict:
+    """Evaluate pension-eligible defensive ETFs strictly causally up to `eval_ts` (PIT >= 120 bars).
+
+    T-189 operational rule:
+    - Idle cash baseline (`PRACTICAL ADOPT`): `153130` (KODEX 단기채권) continuous parking.
+    - Active defensive momentum (`DEF_TOP1`/`DEF_TOP2`): shadow observation only (`WITHHOLD` automatic promotion).
+    """
+    rows: list[dict] = []
+    park_ret60: float | None = None
+
+    for code, name, role in PENSION_DEFENSIVE_ETFS:
+        df = cleaned_bars.get(code)
+        if df is None or df.empty:
+            rows.append(
+                {
+                    "code": code,
+                    "name": name,
+                    "role": role,
+                    "eligible": False,
+                    "reason": "DATA_MISSING",
+                    "close": None,
+                    "ret60_pct": None,
+                    "excess_vs_parking_pct": None,
+                    "bars_count": 0,
+                }
+            )
+            continue
+        comp = _completed_traded_bars_up_to(df, eval_ts)
+        bars_n = len(comp)
+        if bars_n < MIN_HISTORY_BARS or comp.index[-1] != eval_ts:
+            rows.append(
+                {
+                    "code": code,
+                    "name": name,
+                    "role": role,
+                    "eligible": False,
+                    "reason": (
+                        f"INSUFFICIENT_BARS({bars_n}<{MIN_HISTORY_BARS})"
+                        if bars_n < MIN_HISTORY_BARS
+                        else "STALE_DATE"
+                    ),
+                    "close": round(float(comp["Close"].iloc[-1]), 2) if bars_n > 0 else None,
+                    "ret60_pct": None,
+                    "excess_vs_parking_pct": None,
+                    "bars_count": bars_n,
+                }
+            )
+            continue
+        adj = pit_split_adjusted_ohlc(comp)
+        c_ser = adj["Close"].astype(float)
+        c_now = float(c_ser.iloc[-1])
+        c_60 = float(c_ser.iloc[-61]) if len(c_ser) >= 61 else float("nan")
+        r60 = ((c_now / c_60) - 1.0) * 100.0 if (np.isfinite(c_60) and c_60 > 0.0) else float("nan")
+        if code == PARKING_ETF_CODE and np.isfinite(r60):
+            park_ret60 = r60
+        rows.append(
+            {
+                "code": code,
+                "name": name,
+                "role": role,
+                "eligible": bool(np.isfinite(r60)),
+                "reason": "OK" if np.isfinite(r60) else "NON_FINITE_RET60",
+                "close": round(c_now, 2),
+                "ret60_pct": round(r60, 2) if np.isfinite(r60) else None,
+                "excess_vs_parking_pct": None,
+                "bars_count": bars_n,
+            }
+        )
+
+    outperforming: list[dict] = []
+    for row in rows:
+        if row["eligible"] and row["ret60_pct"] is not None and park_ret60 is not None:
+            ex = round(float(row["ret60_pct"]) - park_ret60, 2)
+            row["excess_vs_parking_pct"] = ex
+            if row["code"] != PARKING_ETF_CODE and ex > 0.0:
+                outperforming.append(row)
+
+    outperforming.sort(key=lambda r: (-float(r["ret60_pct"]), str(r["code"])))
+    top1_code = outperforming[0]["code"] if outperforming else PARKING_ETF_CODE
+    if len(outperforming) >= 2:
+        top2_codes = [outperforming[0]["code"], outperforming[1]["code"]]
+    elif len(outperforming) == 1:
+        top2_codes = [outperforming[0]["code"], PARKING_ETF_CODE]
+    else:
+        top2_codes = [PARKING_ETF_CODE]
+
+    kr_bull = bool((benchmarks.get("KR") or {}).get("regime_bullish", False))
+    us_bull = bool((benchmarks.get("US") or {}).get("regime_bullish", False))
+    both_bear = (not kr_bull) and (not us_bull)
+
+    for row in rows:
+        tags: list[str] = []
+        if row["code"] == PARKING_ETF_CODE:
+            tags.append("기본 상시파킹")
+        if row["code"] == top1_code:
+            tags.append("관찰 TOP1")
+        if row["code"] in top2_codes:
+            tags.append("관찰 TOP2")
+        row["shadow_tags"] = tags
+
+    return {
+        "parking_code": PARKING_ETF_CODE,
+        "parking_name": "KODEX 단기채권",
+        "both_regions_bear": both_bear,
+        "shadow_top1_code": top1_code,
+        "shadow_top2_codes": top2_codes,
+        "evaluated_count": sum(1 for r in rows if r["eligible"]),
+        "requested_count": len(PENSION_DEFENSIVE_ETFS),
+        "assets": rows,
+    }
+
+
 def evaluate_public_sector_snapshot(
     raw_frames: Mapping[str, pd.DataFrame],
     as_of: str,
@@ -698,7 +828,7 @@ def evaluate_public_sector_snapshot(
     snapshot: DailySignalSnapshot = evaluate_daily_snapshot(eval_ts, eff_mapping, cleaned_bars)
     weekly_confirmed = is_confirmed_weekly_rebalance_close(eval_ts, fetched_at)
 
-    # Weekly `B` candidates (Representative Sector ETFs, max 3 slots)
+    # Weekly `B` candidates (`T-145 v1.0` frozen: includes 2ATR distance cap, 0.5% risk / 25% cap)
     raw_candidates_b = select_weekly_etf_candidates_b(
         snapshot=snapshot,
         free_slots=3,
@@ -706,46 +836,95 @@ def evaluate_public_sector_snapshot(
         max_total_picks=3,
     )
 
-    enriched_candidates_b: list[dict] = []
-    for rank, cand in enumerate(raw_candidates_b, start=1):
-        c_val = float(cand["signal_close"])
-        s20_val = float(cand["signal_sma20"])
-        a20_val = float(cand["signal_atr20"])
-        band = compute_e1_entry_check_band(
-            signal_sma20=s20_val,
-            signal_close=c_val,
-            signal_atr20=a20_val,
-        )
-        ref_qty = compute_target_qty(
-            nav_t=reference_capital,
-            signal_close=c_val,
-            signal_atr20=a20_val,
-        )
-        stop_ref = c_val - 2.0 * a20_val
-        ext_atr = (c_val - s20_val) / a20_val if a20_val > 0 else 0.0
-        is_hw_sector = bool(
-            str(cand["rs_transition_label"]) == "강세 지속" and c_val >= s20_val
-        )
-        enriched_candidates_b.append(
-            {
-                "rank": rank,
-                **cand,
-                "ext_atr20": round(ext_atr, 4),
-                "is_above_sma20": bool(c_val >= s20_val),
-                "is_high_winrate_sector": is_hw_sector,
-                "e1_check_lower_exclusive_sma20": band["lower_exclusive_sma20"],
-                "e1_check_upper_inclusive": band["upper_inclusive_close_plus_half_atr"],
-                "target_price_plus_10pct": round(c_val * 1.10, 2),
-                "stop_price_minus_5pct": round(c_val * 0.95, 2),
-                "reference_stop_close_minus_2atr": round(stop_ref, 2),
-                "reference_qty_30m_krw": int(ref_qty),
-                "weekly_action_status": (
-                    "WEEKEND_CANDIDATE_CONFIRMED"
-                    if weekly_confirmed
-                    else "MIDWEEK_PREVIEW_WAIT_FOR_WEEKEND_CLOSE"
-                ),
-            }
-        )
+    def _enrich_b_list(raw_list: Sequence[Mapping[str, object]], *, risk_budget: float, max_slot_weight: float) -> list[dict]:
+        enriched: list[dict] = []
+        for rank, cand in enumerate(raw_list, start=1):
+            c_val = float(cand["signal_close"])
+            s20_val = float(cand["signal_sma20"])
+            a20_val = float(cand["signal_atr20"])
+            band = compute_e1_entry_check_band(
+                signal_sma20=s20_val,
+                signal_close=c_val,
+                signal_atr20=a20_val,
+            )
+            ref_qty = compute_target_qty(
+                nav_t=reference_capital,
+                signal_close=c_val,
+                signal_atr20=a20_val,
+                max_slot_weight=max_slot_weight,
+                slot_risk_budget=risk_budget,
+            )
+            ref_qty_v10 = compute_target_qty(
+                nav_t=reference_capital,
+                signal_close=c_val,
+                signal_atr20=a20_val,
+            )
+            stop_ref = c_val - 2.0 * a20_val
+            ext_atr = (c_val - s20_val) / a20_val if a20_val > 0 else 0.0
+            is_hw_sector = bool(
+                str(cand["rs_transition_label"]) == "강세 지속" and c_val >= s20_val
+            )
+            enriched.append(
+                {
+                    "rank": rank,
+                    **cand,
+                    "ext_atr20": round(ext_atr, 4),
+                    "within_v10_2atr": bool((c_val - s20_val) <= 2.0 * a20_val),
+                    "is_above_sma20": bool(c_val >= s20_val),
+                    "is_high_winrate_sector": is_hw_sector,
+                    "e1_check_lower_exclusive_sma20": band["lower_exclusive_sma20"],
+                    "e1_check_upper_inclusive": band["upper_inclusive_close_plus_half_atr"],
+                    "target_price_plus_10pct": round(c_val * 1.10, 2),
+                    "stop_price_minus_5pct": round(c_val * 0.95, 2),
+                    "reference_stop_close_minus_2atr": round(stop_ref, 2),
+                    "reference_qty_30m_krw": int(ref_qty),
+                    "reference_qty_30m_v10_05pct": int(ref_qty_v10),
+                    "weekly_action_status": (
+                        "WEEKEND_CANDIDATE_CONFIRMED"
+                        if weekly_confirmed
+                        else "MIDWEEK_PREVIEW_WAIT_FOR_WEEKEND_CLOSE"
+                    ),
+                }
+            )
+        return enriched
+
+    enriched_candidates_b = _enrich_b_list(raw_candidates_b, risk_budget=0.005, max_slot_weight=0.25)
+
+    # Weekly `B v1.1` candidates (`T-189 B_DROP_2ATR`: removes 2ATR distance cap, keeps SMA120 & SMA60 & RS20>0 & 5d>0,
+    # sizes with Risk 1.0% / Cap 33.3%)
+    v11_eligible_obs = [
+        obs
+        for obs in snapshot.observations
+        if obs.region_coverage_ok
+        and obs.regime_bullish
+        and obs.rs20 > 0.0
+        and obs.rs20_improvement_5d > 0.0
+        and obs.close > obs.sma60
+    ]
+    v11_eligible_obs.sort(key=lambda r: (-r.rs20, r.code))
+    raw_candidates_b_v11 = [
+        {
+            "code": obs.code,
+            "name": obs.name,
+            "region": obs.region,
+            "sector": obs.sector,
+            "instrument_kind": "EQUITY_ETF",
+            "score": float(obs.rs20),
+            "rs20": float(obs.rs20),
+            "rs20_improvement_5d": float(obs.rs20_improvement_5d),
+            "rs_transition_label": obs.rs_transition_label,
+            "signal_close": float(obs.close),
+            "signal_sma20": float(obs.sma20),
+            "signal_sma60": float(obs.sma60),
+            "signal_atr20": float(obs.atr20),
+        }
+        for obs in v11_eligible_obs[:3]
+    ]
+    enriched_candidates_b_v11 = _enrich_b_list(
+        raw_candidates_b_v11,
+        risk_budget=V11_SLOT_RISK_BUDGET,
+        max_slot_weight=V11_MAX_SLOT_WEIGHT,
+    )
 
     # Evaluate per-sector leader pools for ALL observed sectors (including Bear Regime sectors, §7)
     leader_by_sector_key: dict[tuple[str, str], dict] = {}
@@ -769,6 +948,81 @@ def evaluate_public_sector_snapshot(
     else:
         c_region_notes["KR"] = "CONTEMPORANEOUS_PUBLIC_ETF_CONSTITUENTS_NOT_HISTORICAL_PIT"
 
+    def _build_candidates_c(
+        sector_obs_pool: Sequence[SectorObservationRow],
+        *,
+        risk_budget: float,
+        max_slot_weight: float,
+    ) -> list[dict]:
+        out_c: list[dict] = []
+        used_stock_codes: set[str] = set()
+        for obs in sector_obs_pool[:3]:
+            if len(out_c) >= 3:
+                break
+            qual_members = qualifying_c_by_sector_key.get((obs.region, obs.sector), [])
+            winner = next((m for m in qual_members if m["code"] not in used_stock_codes), None)
+            if winner is None:
+                continue
+            used_stock_codes.add(winner["code"])
+            w_close = float(winner["close"])
+            w_sma20 = float(winner["sma20"])
+            w_atr20 = float(winner["atr20"])
+            band = compute_e1_entry_check_band(
+                signal_sma20=w_sma20,
+                signal_close=w_close,
+                signal_atr20=w_atr20,
+            )
+            ref_qty = compute_target_qty(
+                nav_t=reference_capital,
+                signal_close=w_close,
+                signal_atr20=w_atr20,
+                max_slot_weight=max_slot_weight,
+                slot_risk_budget=risk_budget,
+            )
+            stop_ref = w_close - 2.0 * w_atr20
+            w_ext = (w_close - w_sma20) / w_atr20 if w_atr20 > 0 else 0.0
+            out_c.append(
+                {
+                    "rank": len(out_c) + 1,
+                    "code": winner["code"],
+                    "name": winner["name"],
+                    "region": obs.region,
+                    "sector": obs.sector,
+                    "sector_etf_code": obs.code,
+                    "sector_etf_name": obs.name,
+                    "sector_rs20": round(float(obs.rs20), 6),
+                    "sector_rs_transition_label": obs.rs_transition_label,
+                    "signal_close": round(w_close, 2),
+                    "signal_sma20": round(w_sma20, 2),
+                    "signal_sma60": round(float(winner["sma60"]), 2),
+                    "signal_atr20": round(w_atr20, 2),
+                    "ext_atr20": round(w_ext, 4),
+                    "is_non_overheated_08atr": bool(winner.get("is_non_overheated_08atr", False)),
+                    "is_pullback_5d": bool(winner.get("is_pullback_5d", False)),
+                    "is_high_winrate_leader": bool(winner.get("is_high_winrate_leader", False)),
+                    "score": round(float(winner["rs20_vs_sector"]), 6),
+                    "rs20_vs_sector": round(float(winner["rs20_vs_sector"]), 6),
+                    "rs20_vs_sector_improvement_5d": (
+                        round(float(winner["rs20_vs_sector_imp_5d"]), 6)
+                        if winner["rs20_vs_sector_imp_5d"] is not None
+                        else None
+                    ),
+                    "turnover20": round(float(winner["turnover20"]), 2),
+                    "e1_check_lower_exclusive_sma20": band["lower_exclusive_sma20"],
+                    "e1_check_upper_inclusive": band["upper_inclusive_close_plus_half_atr"],
+                    "target_price_plus_10pct": round(w_close * 1.10, 2),
+                    "stop_price_minus_5pct": round(w_close * 0.95, 2),
+                    "reference_stop_close_minus_2atr": round(stop_ref, 2),
+                    "reference_qty_30m_krw": int(ref_qty),
+                    "weekly_action_status": (
+                        "WEEKEND_CANDIDATE_CONFIRMED"
+                        if weekly_confirmed
+                        else "MIDWEEK_PREVIEW_WAIT_FOR_WEEKEND_CLOSE"
+                    ),
+                }
+            )
+        return out_c
+
     eligible_kr_sector_obs = [
         obs
         for obs in snapshot.observations
@@ -780,73 +1034,21 @@ def evaluate_public_sector_snapshot(
         and (obs.region, obs.sector) in sector_constituents
     ]
     eligible_kr_sector_obs.sort(key=lambda r: (-r.rs20, r.code))
-    target_kr_sector_obs = eligible_kr_sector_obs[:3]
+    enriched_candidates_c = _build_candidates_c(eligible_kr_sector_obs, risk_budget=0.005, max_slot_weight=0.25)
 
-    enriched_candidates_c: list[dict] = []
-    used_stock_codes: set[str] = set()
-    for obs in target_kr_sector_obs:
-        if len(enriched_candidates_c) >= 3:
-            break
-        qual_members = qualifying_c_by_sector_key.get((obs.region, obs.sector), [])
-        winner = next((m for m in qual_members if m["code"] not in used_stock_codes), None)
-        if winner is None:
-            continue
-        used_stock_codes.add(winner["code"])
-        w_close = float(winner["close"])
-        w_sma20 = float(winner["sma20"])
-        w_atr20 = float(winner["atr20"])
-        band = compute_e1_entry_check_band(
-            signal_sma20=w_sma20,
-            signal_close=w_close,
-            signal_atr20=w_atr20,
-        )
-        ref_qty = compute_target_qty(
-            nav_t=reference_capital,
-            signal_close=w_close,
-            signal_atr20=w_atr20,
-        )
-        stop_ref = w_close - 2.0 * w_atr20
-        w_ext = (w_close - w_sma20) / w_atr20 if w_atr20 > 0 else 0.0
-        enriched_candidates_c.append(
-            {
-                "rank": len(enriched_candidates_c) + 1,
-                "code": winner["code"],
-                "name": winner["name"],
-                "region": obs.region,
-                "sector": obs.sector,
-                "sector_etf_code": obs.code,
-                "sector_etf_name": obs.name,
-                "sector_rs20": round(float(obs.rs20), 6),
-                "sector_rs_transition_label": obs.rs_transition_label,
-                "signal_close": round(w_close, 2),
-                "signal_sma20": round(w_sma20, 2),
-                "signal_sma60": round(float(winner["sma60"]), 2),
-                "signal_atr20": round(w_atr20, 2),
-                "ext_atr20": round(w_ext, 4),
-                "is_non_overheated_08atr": bool(winner.get("is_non_overheated_08atr", False)),
-                "is_pullback_5d": bool(winner.get("is_pullback_5d", False)),
-                "is_high_winrate_leader": bool(winner.get("is_high_winrate_leader", False)),
-                "score": round(float(winner["rs20_vs_sector"]), 6),
-                "rs20_vs_sector": round(float(winner["rs20_vs_sector"]), 6),
-                "rs20_vs_sector_improvement_5d": (
-                    round(float(winner["rs20_vs_sector_imp_5d"]), 6)
-                    if winner["rs20_vs_sector_imp_5d"] is not None
-                    else None
-                ),
-                "turnover20": round(float(winner["turnover20"]), 2),
-                "e1_check_lower_exclusive_sma20": band["lower_exclusive_sma20"],
-                "e1_check_upper_inclusive": band["upper_inclusive_close_plus_half_atr"],
-                "target_price_plus_10pct": round(w_close * 1.10, 2),
-                "stop_price_minus_5pct": round(w_close * 0.95, 2),
-                "reference_stop_close_minus_2atr": round(stop_ref, 2),
-                "reference_qty_30m_krw": int(ref_qty),
-                "weekly_action_status": (
-                    "WEEKEND_CANDIDATE_CONFIRMED"
-                    if weekly_confirmed
-                    else "MIDWEEK_PREVIEW_WAIT_FOR_WEEKEND_CLOSE"
-                ),
-            }
-        )
+    eligible_kr_sector_obs_v11 = [
+        obs
+        for obs in v11_eligible_obs
+        if obs.region == "KR"
+        and sector_constituents is not None
+        and (obs.region, obs.sector) in sector_constituents
+    ]
+    eligible_kr_sector_obs_v11.sort(key=lambda r: (-r.rs20, r.code))
+    enriched_candidates_c_v11 = _build_candidates_c(
+        eligible_kr_sector_obs_v11,
+        risk_budget=V11_SLOT_RISK_BUDGET,
+        max_slot_weight=V11_MAX_SLOT_WEIGHT,
+    )
 
     obs_sorted = sorted(
         snapshot.observations,
@@ -931,9 +1133,16 @@ def evaluate_public_sector_snapshot(
         if r["leader_observation"].get("status") == "QUALIFIED_STOCK_GATE"
     )
 
+    defensive_observation = evaluate_defensive_observation(
+        cleaned_bars=cleaned_bars,
+        eval_ts=eval_ts,
+        benchmarks=benchmarks_out,
+    )
+
     return {
         "spec_task_id": SPEC_TASK_ID,
         "spec_version": SPEC_VERSION,
+        "v11_research_task_id": "T-189",
         "observation_schema_version": OBSERVATION_SCHEMA_VERSION,
         "mapping_version": eff_mapping.mapping_version,
         "mapping_valid_from": eff_mapping.valid_from.strftime("%Y-%m-%d"),
@@ -947,7 +1156,10 @@ def evaluate_public_sector_snapshot(
         "region_status": dict(snapshot.region_status),
         "benchmarks": benchmarks_out,
         "weekly_candidates_b": enriched_candidates_b,
+        "weekly_candidates_b_v11": enriched_candidates_b_v11,
         "weekly_candidates_c": enriched_candidates_c,
+        "weekly_candidates_c_v11": enriched_candidates_c_v11,
+        "defensive_observation": defensive_observation,
         "high_winrate_recommendations": high_winrate_recommendations,
         "c_region_notes": c_region_notes,
         "observations": observations_serialized,
@@ -959,13 +1171,20 @@ def evaluate_public_sector_snapshot(
             "entry_qualified_before_regime": sum(
                 1 for r in observations_serialized if r["is_entry_qualified"]
             ),
+            "v11_qualified_before_regime": sum(
+                1 for r in observations_serialized if r["is_observed"] and float(r["close"]) > float(r["sma60"])
+            ),
             "weekly_actionable_candidates": len(enriched_candidates_b) if weekly_confirmed else 0,
             "weekly_preview_candidates": len(enriched_candidates_b),
+            "weekly_actionable_candidates_b_v11": len(enriched_candidates_b_v11) if weekly_confirmed else 0,
+            "weekly_preview_candidates_b_v11": len(enriched_candidates_b_v11),
             "kr_sectors_evaluated": len(kr_obs),
             "kr_sectors_with_outperforming_leader": kr_with_leader,
             "kr_sectors_with_stock_gate_leader": kr_with_stock_qualified_leader,
             "weekly_actionable_candidates_c": len(enriched_candidates_c) if weekly_confirmed else 0,
             "weekly_preview_candidates_c": len(enriched_candidates_c),
+            "weekly_actionable_candidates_c_v11": len(enriched_candidates_c_v11) if weekly_confirmed else 0,
+            "weekly_preview_candidates_c_v11": len(enriched_candidates_c_v11),
             "high_winrate_actionable_candidates": (
                 len(high_winrate_recommendations) if weekly_confirmed else 0
             ),
@@ -1039,49 +1258,54 @@ def render_sector_v1_panel(record: Mapping[str, object]) -> str:
         return "\n".join(lines)
 
     benchmarks = result.get("benchmarks", {}) if isinstance(result.get("benchmarks"), Mapping) else {}
-    candidates_b = list(result.get("weekly_candidates_b", []))
-    candidates_c = list(result.get("weekly_candidates_c", []))
+    has_v11 = isinstance(result.get("weekly_candidates_b_v11"), list)
+    candidates_b_v10 = list(result.get("weekly_candidates_b", []))
+    candidates_b = list(result.get("weekly_candidates_b_v11", [])) if has_v11 else candidates_b_v10
+    candidates_c = (
+        list(result.get("weekly_candidates_c_v11", []))
+        if isinstance(result.get("weekly_candidates_c_v11"), list)
+        else list(result.get("weekly_candidates_c", []))
+    )
+    defensive_obs = (
+        result.get("defensive_observation")
+        if isinstance(result.get("defensive_observation"), Mapping)
+        else None
+    )
     observations = list(result.get("observations", []))
-    hw_recs = result.get("high_winrate_recommendations")
-    if not isinstance(hw_recs, list):
-        hw_recs = _derive_high_winrate_recommendations(
-            candidates_b=candidates_b,
-            observations=observations,
-            benchmarks=benchmarks,
-            weekly_confirmed=weekly_confirmed,
-        )
 
-    # 0. Honest T-145 v1.0 Rule Summary (P0: remove unverified "고승률" / +10% TP / -5% SL execution table)
+    # 0. Honest T-189 v1.1 + T-145 v1.0 Rule Summary
     kr_status = str((benchmarks.get("KR") or {}).get("region_status", "UNKNOWN"))
     us_status = str((benchmarks.get("US") or {}).get("region_status", "UNKNOWN"))
     active_regions = [r for r, st in (("KR", kr_status), ("US", us_status)) if st == "ACTIVE"]
+    ver_label = "`T-189 v1.1` 코어 · `T-145 v1.0` 동결 호환" if has_v11 else "`T-145 v1.0` 관찰"
     lines += [
-        "#### 📋 주간 섹터·대장주 규칙 요약 (`T-145 v1.0` 관찰 · 수익성 미확정)",
+        f"#### 📋 주간 섹터·대장주 규칙 요약 ({ver_label} · 수익성 미확정)",
         "",
     ]
     if candidates_b and weekly_confirmed:
         lines.append(
-            f"> **🟢 [주간 관찰 후보: 대표 ETF `{len(candidates_b)}`건 · 국내 대장주 `{len(candidates_c)}`건]** "
-            f"활성 지역(`{', '.join(active_regions) or '없음'}`)에서 `T-145 v1.0` 자격(`RS20>0`, `5일 개선>0`, `>SMA60`, `≤SMA20+2ATR20`)을 충족한 참고 후보입니다. "
-            "**과거 검증 기준(§9) 미통과·관찰 단계이므로 확정 매수·고승률 보장이 아닙니다.**"
+            f"> **🟢 [주간 관찰 후보: 대표 ETF `{len(candidates_b)}`건 (`v1.0` 기준 `{len(candidates_b_v10)}`건) · 국내 대장주 `{len(candidates_c)}`건]** "
+            f"활성 지역(`{', '.join(active_regions) or '없음'}`)에서 `v1.1 B_DROP_2ATR`(`RS20>0`, `5일 개선>0`, `>SMA60`, `2ATR` 제한 해제) 자격을 충족한 참고 후보입니다. "
+            "**과거 검증 통계 기준(§9 Random p95/MBB CI) 미충족·관찰 단계이므로 확정 수익 보장이 아닙니다.**"
         )
     elif candidates_b and not weekly_confirmed:
         lines.append(
-            f"> **🕒 [주중 예비 관찰: 대표 ETF `{len(candidates_b)}`건 · 국내 대장주 `{len(candidates_c)}`건]** "
+            f"> **🕒 [주중 예비 관찰: 대표 ETF `{len(candidates_b)}`건 (`v1.0` 기준 `{len(candidates_b_v10)}`건) · 국내 대장주 `{len(candidates_c)}`건]** "
             "주간 정기 편입 판정은 주간 마지막 거래일 마감 1회만 확정합니다."
         )
     else:
         lines.append(
-            "> **🛑 [이번 주 신규 편입 후보 없음 (`0`건 · 현금 유지)]** "
+            "> **🛑 [이번 주 신규 편입 후보 없음 (`0`건 · 유휴현금 `153130` 단기채 파킹 유지)]** "
             "지역 레짐 차단(`종가 < SMA120`) 또는 섹터 진입 자격 충족 대상이 없습니다. "
             "**기존 보유 포지션이 있다면 최초 진입 시점의 규칙 버전을 그대로 유지하며, 본 표의 기준을 과거 보유에 소급 통합하지 않습니다.**"
         )
     lines += [
         "",
-        "- **📌 `T-145 v1.0` 동결 기준 안내 (§3·§6·§7):** "
-        "① **신규 자격**: 지역 벤치마크 `종가 ≥ SMA120` 및 주간 마감 1회 확정 · "
-        "② **E1 확인 참고 범위**: 다음 거래일 1회 확인 시 `전일 SMA20 초과 ~ 전일 종가 + 0.5×ATR20 이하` (범위 밖 미진입) · "
-        "③ **청산 기준 (§7)**: 완료 종가 기준 `2일 연속 < SMA20`, `진입가 − 2×진입 전 ATR20` 하회, 또는 `해당 지역 벤치마크 종가 < SMA120` 중 하나 충족 시 익일 시가/다음 확인 시점 청산 *(고정 +10% 익절·-5% 손절 규칙 없음 · 아래 표의 `-2ATR` 금액은 진입 전 `신호일 종가` 기준 참고선이며 실제 체결가 기준과 다름)*.",
+        "- **📌 운용 기준 안내 (`T-189 v1.1` 코어 + `T-145 §3·§6·§7` 청산):** "
+        "① **신규 자격 (`B_DROP_2ATR`)**: 지역 벤치마크 `종가 ≥ SMA120` + `RS20>0` + `5일 개선>0` + `종가>SMA60` (주간 마감 1회 확정 · `2ATR` 과열 상한 해제) · "
+        "② **비중·유휴현금**: 슬롯당 **1.0% 위험예산(상한 33%, 최대 3슬롯)**, 미투입 현금은 **`153130 KODEX 단기채권` 상시 파킹** · "
+        "③ **E1 확인 참고 범위**: 다음 거래일 1회 확인 시 `전일 SMA20 초과 ~ 전일 종가 + 0.5×ATR20 이하` · "
+        "④ **청산 기준 (§7)**: 완료 종가 기준 `2일 연속 < SMA20`, `진입가 − 2×진입 전 ATR20` 하회, 또는 `해당 지역 벤치마크 종가 < SMA120` 중 하나 충족 시 익일 시가/다음 확인 시점 청산 *(고정 +10% 익절·-5% 손절 규칙 없음)*.",
         "",
     ]
 
@@ -1136,19 +1360,26 @@ def render_sector_v1_panel(record: Mapping[str, object]) -> str:
         )
     lines.append("")
 
-    # 2. Weekly Sector ETF Candidates (`B`) & E1 Manual Check Price Band
+    # 2. Weekly Sector ETF Candidates (`B v1.1`: B_DROP_2ATR + Risk 1.0%/Cap 33%) & E1 Manual Check Band
     counts = result.get("counts", {}) if isinstance(result.get("counts"), Mapping) else {}
     obs_cnt = int(counts.get("observed_improving_sectors", 0) or 0)
     qual_cnt = int(counts.get("entry_qualified_before_regime", 0) or 0)
+    v11_qual_cnt = int(counts.get("v11_qualified_before_regime", qual_cnt) or 0)
     eval_cnt = int(counts.get("evaluated_sectors", 0) or 0)
 
     cand_title_suffix = (
         "주간 확정 후보" if weekly_confirmed else "주중 예비 후보 (주말 마감 전 신규 매수 보류)"
     )
+    gate_line = (
+        f"> **섹터 게이트 요약 (`{eval_cnt}`개 섹터 평가):** 관찰 강세(`RS20>0` & `5일 개선>0`) `{obs_cnt}`개 → "
+        f"`v1.1` 추세 자격(`>SMA60`) `{v11_qual_cnt}`개 (`v1.0 ≤2ATR` `{qual_cnt}`개) → 지역 레짐(`≥SMA120`) 통과 상위 최대 3개 **`{len(candidates_b)}`건**"
+        if has_v11
+        else f"> **섹터 게이트 요약 (`{eval_cnt}`개 섹터 평가):** 관찰 강세(`RS20>0` & `5일 개선>0`) `{obs_cnt}`개 → 추세·비과열 자격(`>SMA60` & `≤SMA20+2ATR20`) `{qual_cnt}`개 → 지역 레짐(`≥SMA120`) 통과 상위 최대 3개 **`{len(candidates_b)}`건**"
+    )
     lines += [
-        f"#### 2) 대표 섹터 ETF 주간 후보 (`B`, 최대 3슬롯) — {cand_title_suffix}",
+        f"#### 2) 대표 섹터 ETF 주간 후보 (`B` {'v1.1 코어' if has_v11 else ''}, 최대 3슬롯) — {cand_title_suffix}",
         "",
-        f"> **섹터 게이트 요약 (`{eval_cnt}`개 섹터 평가):** 관찰 강세(`RS20>0` & `5일 개선>0`) `{obs_cnt}`개 → 추세·비과열 자격(`>SMA60` & `≤SMA20+2ATR20`) `{qual_cnt}`개 → 지역 레짐(`≥SMA120`) 통과 상위 최대 3개 **`{len(candidates_b)}`건**",
+        gate_line,
         "",
         "| 순위 | 지역·섹터 | 대표 ETF | 완료일 종가 | RS20 (5일 변화 · 상태) | E1 다음 거래일 1회 확인 허용가 | 이탈 참고선 (`T-145 §7`) / 3,000만원 참고수량 |",
         "|---:|:---|:---|---:|:---|:---|:---|",
@@ -1173,16 +1404,20 @@ def render_sector_v1_panel(record: Mapping[str, object]) -> str:
             ref_qty = int(cand["reference_qty_30m_krw"])
             mode_tag = "" if weekly_confirmed else " *(주중 예비)*"
             sma20_note = " · `SMA20 하회 참고`" if c_px < sma20_px else ""
-            qty_str = f"`{ref_qty:,}주` (0.5% 위험예산 참고)" if ref_qty > 0 else "`0주 (미진입)`"
+            v10_tag = ""
+            if has_v11 and cand.get("within_v10_2atr") is False:
+                v10_tag = " · `v1.1전용(>2ATR)`"
+            risk_label = "1.0% 위험·상한33% 참고" if has_v11 else "0.5% 위험예산 참고"
+            qty_str = f"`{ref_qty:,}주` ({risk_label})" if ref_qty > 0 else "`0주 (미진입)`"
             lines.append(
                 f"| {rk} | `{reg}` · **{sec}**{mode_tag} | "
                 f"[{name}](https://finance.naver.com/item/main.naver?code={code}) (`{code}`) | "
-                f"{c_px:,.0f}원 | **{rs20_pct:+.2f}%** ({imp_pct:+.2f}%p · `{label}`{sma20_note}) | "
+                f"{c_px:,.0f}원 | **{rs20_pct:+.2f}%** ({imp_pct:+.2f}%p · `{label}`{sma20_note}{v10_tag}) | "
                 f"`{low_ex:,.0f}원 초과 ~ {high_in:,.0f}원 이하` | "
                 f"2일<SMA20(`{sma20_px:,.0f}원`) · 신호종가−2ATR(`{stop_px:,.0f}원` 참고) · 지역<SMA120 · {qty_str} |"
             )
     else:
-        lines.append("| - | 조건 충족 섹터 없음 (억지 대체 편입 금지 · 현금 유지) | - | - | - | - | - |")
+        lines.append("| - | 조건 충족 섹터 없음 (억지 대체 편입 금지 · `153130` 단기채 파킹 유지) | - | - | - | - | - |")
     lines.append("")
 
     # 2-1. Leading stocks of the sectors in section 2 (`C`: top-5 turnover, highest RS20 vs sector ETF)
@@ -1206,7 +1441,9 @@ def render_sector_v1_panel(record: Mapping[str, object]) -> str:
                 seen_keys.add(key)
                 leader_rows.append((obs_by_key[key], False))
         lines += [
-            "#### 2-1) 위 섹터의 대장주 (`C` · 섹터 ETF 구성종목 중 20일 거래대금 상위 5개 → 섹터 대비 RS20 1위)",
+            "#### 2-1) 위 섹터의 대장주 (`C` · 실시간 ETF 구성종목 중 거래대금 상위 5개 → 섹터 대비 RS20 1위 · 일반주 위성 Forward 관찰)",
+            "",
+            "> **일반주 위성 트랙 고지 (`T-189` 감사 반영):** 과거 백테스트의 비-PIT 구성종목 편향을 배제하기 위해 **당일 실제 조회된 ETF 구성종목 기반 실시간 전진 관찰(소액 위성)** 전용으로 운영합니다.",
             "",
         ]
     else:
@@ -1279,7 +1516,8 @@ def render_sector_v1_panel(record: Mapping[str, object]) -> str:
             stop_px = float(c_pick["reference_stop_close_minus_2atr"])
             sma20_px = float(c_pick["signal_sma20"])
             ref_qty = int(c_pick["reference_qty_30m_krw"])
-            qty_str = f"`{ref_qty:,}주` (0.5% 위험예산 참고)" if ref_qty > 0 else "`0주 (미진입)`"
+            c_risk_label = "1.0% 위험·상한33% 참고" if has_v11 else "0.5% 위험예산 참고"
+            qty_str = f"`{ref_qty:,}주` ({c_risk_label})" if ref_qty > 0 else "`0주 (미진입)`"
             verdict = (
                 "✅ 대장주 후보"
                 + ("" if weekly_confirmed else " *(주중 예비)*")
@@ -1309,6 +1547,51 @@ def render_sector_v1_panel(record: Mapping[str, object]) -> str:
         lines.append(
             f"| {sec_cell} | {stock_cell} | {l_close:,.0f}원 | **{l_rs_pct:+.2f}%** | {verdict} | - | - |"
         )
+
+    if defensive_obs and isinstance(defensive_obs.get("assets"), list) and int(defensive_obs.get("evaluated_count", 0) or 0) > 0:
+        d_assets = defensive_obs["assets"]
+        d_both_bear = bool(defensive_obs.get("both_regions_bear", False))
+        d_top1 = str(defensive_obs.get("shadow_top1_code") or PARKING_ETF_CODE)
+        d_top2 = list(defensive_obs.get("shadow_top2_codes") or [PARKING_ETF_CODE])
+        bear_badge = (
+            "🔴 양시장(KR·US) 동시 `< SMA120` — 주식 신규 중단 · **유휴현금 `153130` 상시 파킹 구간**"
+            if d_both_bear
+            else "🟢 일부/전 지역 활성 — **미투입 잔여현금 `153130` 상시 파킹 권장**"
+        )
+        lines += [
+            "",
+            "#### 🛡️ 유휴현금 상시 파킹 (`153130`) · 방어자산 5종 모멘텀 관찰 (`T-189` · 자동 승격 보류)",
+            "",
+            f"> {bear_badge} · **기본 채택:** `153130 KODEX 단기채권` 상시 파킹 (`T-189` 통합 MDD `-14.87%` · Sharpe `1.094`) · **적극 방어 모멘텀(`DEF_TOP1/TOP2`)**: 금현물 변동성(단독 MDD `-44.1%`) 및 파킹 대비 통계적 우위 미확정으로 **관찰 전용** (연금저축 적격 추정 · 최종 편입 가능 여부는 증권사 확인 필요).",
+            "",
+            "| 방어 ETF (연금 적격 추정) | 역할 | 완료일 종가 | 60일 수익률 | 단기채 대비 초과 | 관찰 상태 (`TOP1`: `" + _safe_md(d_top1) + "` · `TOP2`: `" + _safe_md(", ".join(d_top2)) + "`) |",
+            "|:---|:---|---:|---:|---:|:---|",
+        ]
+        for da in d_assets:
+            dc = _safe_md(da.get("code", "-"))
+            dn = _safe_md(da.get("name", "-"))
+            drole = _safe_md(da.get("role", "-"))
+            d_close = da.get("close")
+            d_r60 = da.get("ret60_pct")
+            d_ex = da.get("excess_vs_parking_pct")
+            tags = [str(t) for t in (da.get("shadow_tags") or [])]
+            if not da.get("eligible"):
+                c_str = f"{float(d_close):,.0f}원" if isinstance(d_close, (int, float)) else "-"
+                r_str = "-"
+                ex_str = "-"
+                st_str = f"⚪ 보류 (`{_safe_md(da.get('reason', 'UNAVAILABLE'))}`)"
+            else:
+                c_str = f"{float(d_close):,.0f}원"
+                r_str = f"{float(d_r60):+.2f}%"
+                if isinstance(d_ex, (int, float)):
+                    ex_val = 0.0 if abs(float(d_ex)) < 0.005 else float(d_ex)
+                    ex_str = f"{ex_val:+.2f}%p" if ex_val != 0.0 else "0.00%p"
+                else:
+                    ex_str = "0.00%p"
+                st_str = " · ".join(f"`{_safe_md(t)}`" for t in tags) if tags else "관찰"
+            lines.append(
+                f"| [{dn}](https://finance.naver.com/item/main.naver?code={dc}) (`{dc}`) | `{drole}` | {c_str} | {r_str} | {ex_str} | {st_str} |"
+            )
 
     blocked = list(result.get("blocked_representatives", []))
     if blocked:

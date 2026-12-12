@@ -1028,4 +1028,126 @@ def test_reused_legacy_record_with_different_inputs_does_not_mix_new_funnel(
     assert "게이트별 생존" not in readme.read_text(encoding="utf-8")
 
 
+def test_v2_kodex200_sma120_regime_quarterly_universe_and_next_open_rendering(tmp_path):
+    """T-190: v2 stock forward uses KODEX 200 >= SMA120 single regime, quarterly snapshot helper,
+    and NEXT_OPEN + 1% risk budget rendering with prefix invariance."""
+    import scripts.fetch_daily_history as fdh
+
+    dates = pd.bdate_range("2026-01-02", periods=140)
+    as_of = dates[-1].date().isoformat()
+    # Bullish KODEX 200 (>= SMA120) vs Bearish KODEX 200 (< SMA120)
+    bull_b = pd.DataFrame(
+        {"Open": np.linspace(90, 120, 140), "High": np.linspace(91, 121, 140),
+         "Low": np.linspace(89, 119, 140), "Close": np.linspace(90, 120, 140), "Volume": 1_000_000.0},
+        index=dates,
+    )
+    bear_b = pd.DataFrame(
+        {"Open": np.linspace(120, 80, 140), "High": np.linspace(121, 81, 140),
+         "Low": np.linspace(119, 79, 140), "Close": np.linspace(120, 80, 140), "Volume": 1_000_000.0},
+        index=dates,
+    )
+    # Prefix invariance check for compute_kodex200_regime
+    mid_day = dates[125].date().isoformat()
+    reg_trunc = forward.compute_kodex200_regime(bull_b.iloc[:126], mid_day)
+    bull_mut = bull_b.copy()
+    bull_mut.iloc[126:, bull_mut.columns.get_indexer(["Open", "High", "Low", "Close"])] *= 0.2
+    reg_mut = forward.compute_kodex200_regime(bull_mut, mid_day)
+    assert reg_trunc == reg_mut and reg_trunc["bullish"] is True
+
+    reg_bull = forward.compute_kodex200_regime(bull_b, as_of)
+    reg_bear = forward.compute_kodex200_regime(bear_b, as_of)
+    assert reg_bull is not None and reg_bull["bullish"] is True
+    assert reg_bear is not None and reg_bear["bullish"] is False
+
+    # Case 1: KODEX 200 bullish overrides low breadth (35%) -> STABLE_BUY_READY with NEXT_OPEN table
+    v2_bull_rec = {
+        "schema_version": 3,
+        "as_of": as_of,
+        "fetched_at": f"{as_of}T17:00:00+09:00",
+        "market_breadth_pct": 35.0,
+        "regime_evaluation": {
+            "regime_mode": "KODEX200_SMA120",
+            "blocked": False,
+            "reason": None,
+            "kodex200": reg_bull,
+            "breadth_pct": 35.0,
+        },
+        "evaluation_meta": {
+            "universe_status": "QUARTERLY_LOCKED",
+            "universe_quarter": "2026Q4",
+            "universe_file": "universe_quarterly_2026Q4.csv",
+            "execution_mode": "NEXT_OPEN_RISK1PCT",
+        },
+        "strategies": {
+            "early_inception": {
+                "score_field": "inception_score",
+                "candidates": [
+                    {
+                        "code": "005930",
+                        "name": "삼성전자",
+                        "close": 70_000.0,
+                        "prior_h20": 69_000.0,
+                        "breakout_ext_pct": 1.45,
+                        "sma10": 68_500.0,
+                        "range_width_ratio": 0.10,
+                        "contraction_ratio": 0.65,
+                        "vol_ratio": 1.5,
+                        "vol_spike_1d": 1.8,
+                        "cmf20": 0.12,
+                        "atr20": 1_500.0,
+                        "ref_qty_30m_risk1pct": 100,
+                        "emergency_stop_7pct": 65_100.0,
+                    }
+                ],
+            },
+            "early_contraction": {"score_field": "contraction_score", "candidates": []},
+        },
+    }
+    d_bull = forward.compute_action_directive(v2_bull_rec)
+    assert d_bull["code"] == "STABLE_BUY_READY"
+    assert "NEXT_OPEN" in d_bull["new_buy"]
+    panel_bull = forward.render_panel(v2_bull_rec, {("early_inception", "005930"): 1})
+    assert "KODEX 200 ≥ SMA120" in panel_bull
+    assert "QUARTERLY_LOCKED/2026Q4" in panel_bull
+    assert "**익일 시초가** · `100주`" in panel_bull
+    assert "-7% 65,100원" in panel_bull
+    assert "익일 눌림 매수가" not in panel_bull
+
+    # Case 2: KODEX 200 bearish blocks even when breadth is high (65%) -> HALTED_CASH
+    v2_bear_rec = {
+        **v2_bull_rec,
+        "market_breadth_pct": 65.0,
+        "regime_evaluation": {
+            "regime_mode": "KODEX200_SMA120",
+            "blocked": True,
+            "reason": "KODEX200_BELOW_SMA120",
+            "kodex200": reg_bear,
+            "breadth_pct": 65.0,
+        },
+        "strategies": {
+            "early_inception": {"score_field": "inception_score", "candidates": []},
+            "early_contraction": {"score_field": "contraction_score", "candidates": []},
+        },
+    }
+    d_bear = forward.compute_action_directive(v2_bear_rec)
+    assert d_bear["code"] == "HALTED_CASH"
+    assert "153130" in d_bear["cash_plan"]
+    panel_bear = forward.render_panel(v2_bear_rec, {})
+    assert "🔴 후보 선별 중단 (KODEX 200 < SMA120)" in panel_bear
+
+    # Case 3: Quarterly snapshot validation helper
+    q_csv = tmp_path / "universe_quarterly_2026Q4.csv"
+    rows = [{"code": f"{i:05d}0", "name": f"S{i}", "market": "KOSPI" if i < 75 else "KOSDAQ"} for i in range(150)]
+    pd.DataFrame(rows).to_csv(q_csv, index=False, encoding="utf-8-sig")
+    ok_q, q_df = fdh.is_valid_quarterly_snapshot(q_csv)
+    assert ok_q is True and q_df is not None and len(q_df) == 150
+    # KOSPI-only snapshot must fail validation
+    pd.DataFrame([{"code": f"{i:05d}0", "name": f"S{i}", "market": "KOSPI"} for i in range(150)]).to_csv(
+        q_csv, index=False, encoding="utf-8-sig"
+    )
+    ok_kospi_only, _ = fdh.is_valid_quarterly_snapshot(q_csv)
+    assert ok_kospi_only is False
+
+
+
 
