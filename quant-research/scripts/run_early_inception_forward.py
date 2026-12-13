@@ -10,6 +10,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import sys
 import tempfile
 from datetime import datetime, timedelta, timezone
@@ -1744,20 +1745,37 @@ def render_simple_panel(
                 f'| {rank} | {name} (`{pick["code"]}`) | {days}일 | {c_px:,.0f}원 | '
                 f'{entry_col} | {pivot_col} | -7% {stop_7:,.0f}원{sma10_str} |'
             )
-    elif kr_blocked and sealed_blk and (sealed_blk.get("early_inception") or []):
-        # Compact watch-only list when technical breakout exists during a regime block (zero buy/stop/qty)
+
+    # Use only the sealed day's ranked rows. A contraction has not broken out yet.
+    watches = []
+    shown = {p["code"] for p in cands}
+    groups = (
+        ("기술적 돌파 충족", sealed_blk.get("early_inception") or []),
+        ("수축 · 돌파 전", (sealed_blk.get("early_contraction") or []) if sealed_blk else con_cands),
+    )
+    for label, items in groups:
+        for item in items:
+            code = str(item.get("code") or "")
+            price = item.get("close")
+            if (code in shown or not re.fullmatch(r"[0-9A-Z]{6}", code)
+                    or not isinstance(price, (int, float)) or not math.isfinite(price) or price <= 0):
+                continue
+            shown.add(code)
+            name = str(item.get("name") or code).replace("|", "/").replace("\n", " ")
+            link = f"[{name}](https://finance.naver.com/item/main.naver?code={code})"
+            high = item.get("prior_h20")
+            pivot = f" · 20일 고점 {high:,.0f}원" if isinstance(high, (int, float)) and math.isfinite(high) and high > 0 else ""
+            watches.append(f"| {link} (`{code}`) | {price:,.0f}원 | 🟡 {label}{pivot} |")
+    if watches:
+        note = "시장 차단으로 제외된 관찰 종목" if sealed_blk or kr_blocked else "돌파 전 수축 관찰 종목"
         lines.extend([
             "",
             "| 주목 종목 | 종가 | 상태 |",
             "|:---|---:|:---|",
+            *watches[:TOP_N],
+            "",
+            f"> *{note}이며 진입 후보가 아닙니다.*",
         ])
-        for item in list(sealed_blk.get("early_inception") or [])[:3]:
-            w_name = str(item.get("name") or item.get("code", "")).replace("|", "/").replace("\n", " ")
-            w_code = str(item.get("code") or "")
-            w_close = float(item.get("close") or 0.0)
-            lines.append(f"| **{w_name}** (`{w_code}`) | {w_close:,.0f}원 | 🟡 기술적 돌파 충족 (`시장 차단 제외`) |")
-        lines.append("")
-        lines.append("> *시장 차단으로 제외된 관찰 종목이며 진입 후보가 아닙니다.*")
 
     lines.append("")
     return "\n".join(lines)

@@ -1606,7 +1606,77 @@ def render_sector_v1_panel(record: Mapping[str, object]) -> str:
     return "\n".join(lines)
 
 
-def render_sector_simple_panel(record: Mapping[str, object]) -> str:
+def _stock_review_lines(record: Mapping, excluded: set[str]) -> list[str]:
+    """Read-only shortlist from same-session KR constituent observations, independent of weekly C."""
+    result = record["result"]
+    day = record.get("as_of")
+    quality = record.get("constituent_data_quality") or {}
+    if not day or result.get("eval_date") != day or not quality:
+        return []
+    ranked = []
+    for row in result.get("observations", []):
+        if (row.get("region") != "KR" or row.get("eval_date") != day
+                or row.get("region_coverage_ok") is not True):
+            continue
+        pool = row.get("leader_observation") or {}
+        leader = pool.get("leader") or {}
+        code = str(leader.get("code") or "")
+        if (pool.get("status") != "QUALIFIED_STOCK_GATE"
+                or leader.get("is_stock_qualified") is not True or leader.get("stock_gate_failures")
+                or not is_eligible_kr_common_constituent(code, leader.get("name"))
+                or (quality.get(code) or {}).get("last_date") != day):
+            continue
+        try:
+            sector_rs, sector_close, sector_ma = (float(row[k]) for k in ("rs20", "close", "sma60"))
+            rs, close, ma, sma20, atr = (
+                float(leader[k]) for k in ("rs20_vs_sector", "close", "sma60", "sma20", "atr20")
+            )
+        except (KeyError, TypeError, ValueError):
+            continue
+        if (not np.isfinite([sector_rs, sector_close, sector_ma, rs, close, ma, sma20, atr]).all()
+                or min(sector_rs, sector_close, sector_ma, rs, ma, sma20, atr) <= 0
+                or close <= ma or close > sma20 + 2 * atr):
+            continue
+        # The stock screen only requires a benchmark-beating sector. Show the
+        # stricter weekly ETF conditions separately, even when the market is blocked.
+        missing = []
+        if not row.get("is_observed"):
+            missing.append("RS 개선 대기")
+        if sector_close <= sector_ma:
+            missing.append("60일선 이하")
+        key = (len(missing), -sector_rs, code, row["code"])
+        ranked.append((key, row, leader, close, rs, " · ".join(missing) or "기술 충족"))
+
+    lines = []
+    seen = set(excluded)
+    for _, row, leader, close, rs, reason in sorted(ranked, key=lambda item: item[0]):
+        code = leader["code"]
+        if code in seen:
+            continue
+        seen.add(code)
+        name = _safe_md(leader["name"])
+        lines.append(
+            f"| [{name}](https://finance.naver.com/item/main.naver?code={code}) (`{code}`) "
+            f"| {close:,.0f}원 | {_safe_md(row['sector'])} · **{rs:+.2%}** | {reason} |"
+        )
+        if len(lines) == 5:
+            break
+    if not lines:
+        return []
+    label = "관찰 전용" if (result.get("region_status") or {}).get("KR") == "ACTIVE" else "시장 차단 중"
+    return [
+        f"**🔎 국내 검토 종목 {len(lines)}개 · {label}** · 확정 신호와 별도",
+        "",
+        "| 종목 | 종가 | 섹터 대비 RS20 | 섹터 ETF 상태 |",
+        "|:---|---:|:---|:---|",
+        *lines,
+        "",
+        "> KODEX 200보다 강한 섹터에서 거래대금 상위 5개 중 RS20 1위를 골랐습니다. 종가는 60일선 위, 20일선 + 2ATR 이하입니다. 섹터 미충족 조건이 적고 섹터 RS20이 높은 순입니다.",
+        "",
+    ]
+
+
+def render_sector_simple_panel(record: Mapping[str, object], *, stock_codes: Sequence[str] = ()) -> str:
     """Render compact directional `③ ETF — 주간 섹터` README panel (with excluded notable watch sectors when 0 confirmed)."""
     status = str(record.get("status", "ERROR"))
     status_labels = {
@@ -1628,7 +1698,7 @@ def render_sector_simple_panel(record: Mapping[str, object]) -> str:
     const_str = f" · 구성종목 `{const_ok}/{const_req}`" if const_req > 0 else ""
 
     lines = [
-        f"### ③ ETF — 주간 섹터 (`RS20` · 최대 3슬롯 · {cadence} · 관찰 전용)",
+        f"### ③ ETF — 주간 섹터 · 국내 주도주 ({cadence} · 관찰 전용)",
         "",
         f"> 갱신: `{fetched_at}` · 기준 완료 일봉: `{as_of}` · 상태: {status_labels.get(status, status)} (ETF `{fresh_cnt}/{total_req}`{const_str}) · 분배금 재투자 총수익·과거 상폐 PIT 미검증 · 수익성 미확정 · 자동 주문 없음",
         "",
@@ -1651,6 +1721,8 @@ def render_sector_simple_panel(record: Mapping[str, object]) -> str:
         else list(result.get("weekly_candidates_c", []))
     )
     observations = list(result.get("observations", []))
+    excluded = set(stock_codes) | {str(c["code"]) for c in candidates_c}
+    lines.extend(_stock_review_lines(record, excluded))
     counts = result.get("counts", {}) if isinstance(result.get("counts"), Mapping) else {}
     eval_cnt = int(counts.get("evaluated_sectors", len(observations)) or len(observations))
     obs_cnt = int(counts.get("observed_improving_sectors", sum(1 for r in observations if r.get("is_observed"))) or 0)
@@ -1678,8 +1750,9 @@ def render_sector_simple_panel(record: Mapping[str, object]) -> str:
         if new_names
         else ""
     )
+    count_label = "확정" if weekly_confirmed else "주중 예비"
     lines.append(
-        f"> 확정 **{len(candidates_b)}종목** · 상대강도 개선 **{obs_cnt}/{eval_cnt}개** · "
+        f"> ETF {count_label} **{len(candidates_b)}종목** · 상대강도 개선 **{obs_cnt}/{eval_cnt}개** · "
         f"기술 충족 **{len(tech_watch)}개** · 신규 강세 전환 **{len(new_turning)}개**{new_suffix}"
     )
 
@@ -1753,7 +1826,9 @@ def render_sector_simple_panel(record: Mapping[str, object]) -> str:
             imp_p = float(row.get("rs20_improvement_5d", 0.0) or 0.0) * 100.0
             lbl = _safe_md(row.get("rs_transition_label") or "관찰")
             icon = "🆕" if str(row.get("rs_transition_label", "")) == "최근 상대강도 전환" else "🟡"
-            lines.append(f"| `{reg}` · **{sec}** | {rs_p:+.2f}% (`{imp_p:+.1f}%p`) | {icon} {lbl} (`>SMA60`) |")
+            etf = _safe_md(row["name"])
+            link = f"[{etf}](https://finance.naver.com/item/main.naver?code={_safe_md(row['code'])})"
+            lines.append(f"| `{reg}` · **{sec}** · {link} | {rs_p:+.2f}% (`{imp_p:+.1f}%p`) | {icon} {lbl} (`>SMA60`) |")
         lines += [
             "",
             "> *시장 차단으로 제외된 관찰 종목이며 진입 후보가 아닙니다.*",

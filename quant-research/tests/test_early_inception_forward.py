@@ -216,6 +216,23 @@ def test_consecutive_observation_days_uses_sealed_market_sessions(tmp_path):
     assert consecutive_observation_days(current, tmp_path, universe)[("mode2", "A")] == 1
 
 
+def test_contraction_review_is_separate_from_breakouts_and_deduplicated():
+    pick = dict(code="005930", name="관찰주", close=70000, prior_h20=71000)
+    record = {"as_of": "2026-12-11", "fetched_at": "2026-12-11T18:00:00+09:00",
+              "market_breadth_pct": 35, "blocked_observations": {"early_contraction": [pick, pick]},
+              "strategies": {"early_inception": {"candidates": []}}}
+    panel = forward.render_simple_panel(record, {})
+    assert "확정 **0종목**" in panel and panel.count("code=005930") == 1
+    assert "수축 · 돌파 전 · 20일 고점 71,000원" in panel
+    assert "참고수량" not in panel and "손절" not in panel
+    record.pop("blocked_observations")
+    record["market_breadth_pct"] = 55
+    record["strategies"]["early_contraction"] = {"candidates": [pick]}
+    assert "돌파 전 수축 관찰 종목" in forward.render_simple_panel(record, {})
+    record["strategies"]["early_inception"] = {"candidates": [pick]}
+    assert "주목 종목" not in forward.render_simple_panel(record, {})
+
+
 def test_main_renders_stock_details_for_both_strategies(tmp_path, monkeypatch):
     runs = tmp_path / "runs"
     runs.mkdir()

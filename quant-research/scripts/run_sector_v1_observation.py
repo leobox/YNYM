@@ -48,6 +48,25 @@ CHART_URL = "https://fchart.stock.naver.com/sise.nhn"
 CONSTITUENT_URL_TMPL = "https://m.stock.naver.com/api/stock/{code}/etfAnalysis"
 
 
+def _dashboard_panel(record: dict, output_dir: Path) -> str:
+    """Avoid repeating confirmed breakout names. A missing stock run must not break the ETF panel."""
+    day = record.get("as_of")
+    codes = []
+    if isinstance(day, str) and len(day) == 10 and day.replace("-", "").isdigit():
+        runs = output_dir.parent / "T-110" / "runs"
+        for folder in (runs / "corrections", runs):
+            try:
+                stock = json.loads((folder / f"{day}.json").read_bytes())
+                if stock["as_of"] == day:
+                    codes = [item["code"] for item in stock["strategies"]["early_inception"]["candidates"]]
+            except FileNotFoundError:
+                continue
+            except (OSError, ValueError, KeyError, TypeError):
+                pass
+            break
+    return render_sector_simple_panel(record, stock_codes=codes)
+
+
 def parse_constituent_payload(payload: bytes, excluded_etf_codes: set[str]) -> list[dict[str, str]]:
     """Parse public ETF top constituent JSON into eligible KRX common-stock `{code, name}` rows."""
     doc = json.loads(payload.decode("utf-8"))
@@ -384,12 +403,12 @@ def collect_sector_v1_observation(
             if existing.get("status") == "OK" and (schema_match or record["status"] != "OK"):
                 existing["idempotent_reused"] = True
                 (output_dir / "latest.md").write_text(
-                    render_sector_simple_panel(existing), encoding="utf-8"
+                    _dashboard_panel(existing, output_dir), encoding="utf-8"
                 )
                 return existing
         atomic_dump_json(daily_seal_path, record)
 
-    (output_dir / "latest.md").write_text(render_sector_simple_panel(record), encoding="utf-8")
+    (output_dir / "latest.md").write_text(_dashboard_panel(record, output_dir), encoding="utf-8")
     return record
 
 
@@ -424,7 +443,7 @@ def main(argv: list[str] | None = None) -> int:
             bar_count=args.bar_count,
         )
 
-    panel_md = render_sector_simple_panel(record)
+    panel_md = _dashboard_panel(record, args.output)
     if args.readme is not None:
         update_sector_v1_readme(args.readme, panel_md)
 

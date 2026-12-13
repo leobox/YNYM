@@ -656,3 +656,68 @@ def test_v11_b_drop_2atr_risk1pct_and_defensive_pit_observation() -> None:
     assert "확인 허용가" not in simple_blocked
 
 
+def test_daily_leaders_use_only_qualified_same_day_rows_and_preserve_seal(tmp_path):
+    from research.sector_v1.public_observer import render_sector_simple_panel
+    from scripts.run_sector_v1_observation import _dashboard_panel
+
+    day = "2026-12-11"
+    rows = []
+    quality = {}
+    record = {
+        "status": "OK", "as_of": day, "constituent_data_quality": quality,
+        "result": {"observations": rows, "eval_date": day,
+                   "region_status": {"KR": "HALTED_BEAR_REGIME"}},
+    }
+
+    def add(n, sector_rs=0.1, sector_close=90):
+        code = f"{n:05d}0"
+        quality[code] = {"last_date": day}
+        leader = dict(code=code, name=f"종목{n}", close=120, sma60=105, sma20=110, atr20=5,
+                      rs20_vs_sector=0.2, is_stock_qualified=True, stock_gate_failures=[])
+        rows.append(dict(region="KR", code=f"9{len(rows):05d}", sector=f"섹터{n}", name="ETF",
+                         region_coverage_ok=True, eval_date=day, is_observed=True,
+                         rs20=sector_rs, close=sector_close, sma60=100,
+                         leader_observation=dict(status="QUALIFIED_STOCK_GATE", leader=leader)))
+        return leader
+
+    add(1, 0.3)
+    add(2, 0.01, 110)
+    add(2, 0.4)
+    add(3)["close"] = 120.01
+    add(4)["is_stock_qualified"] = False
+    add(5)["rs20_vs_sector"] = float("nan")
+    add(6)
+    quality["000060"]["last_date"] = "2026-12-10"
+    add(7, 0.0)
+    add(8)
+    rows[-1]["region_coverage_ok"] = False
+    add(9)["close"] = 105
+    before = json.dumps(record)
+    panel = render_sector_simple_panel(record)
+    assert before == json.dumps(record)
+    assert "국내 검토 종목 2개 · 시장 차단 중" in panel
+    assert panel.index("종목2") < panel.index("종목1")
+    assert panel.count("종목2") == 1 and "code=000020" in panel
+    assert "ETF 주중 예비" in panel and "60일선 이하" in panel
+    assert "확인 허용가" not in panel and "참고수량" not in panel
+    assert "국내 검토 종목" not in render_sector_simple_panel(dict(record, status="STALE"))
+    assert "국내 검토 종목" not in render_sector_simple_panel(dict(record, as_of="2026-12-10"))
+    assert "국내 검토 종목" not in render_sector_simple_panel(record, stock_codes=["000010", "000020"])
+
+    # Same-day breakout already visible in the sibling panel.
+    runs = tmp_path / "T-110/runs"
+    runs.mkdir(parents=True)
+    seal = {"as_of": day, "strategies": {"early_inception": {"candidates": [{"code": "000020"}]}}}
+    (runs / f"{day}.json").write_text(json.dumps(seal), encoding="utf-8")
+    assert "종목2" not in _dashboard_panel(record, tmp_path / "T-150")
+    (runs / f"{day}.json").write_text("{", encoding="utf-8")
+    assert "종목2" in _dashboard_panel(record, tmp_path / "T-150")
+
+    for i in range(10, 18):
+        add(i)
+    panel = render_sector_simple_panel(record)
+    assert "국내 검토 종목 5개" in panel
+    assert "종목12" in panel and "종목13" not in panel
+    assert panel == render_sector_simple_panel(record)
+
+
