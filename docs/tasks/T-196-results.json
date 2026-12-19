@@ -1,0 +1,524 @@
+{
+  "status": "EXPLORATORY_NON_PIT_ONLY",
+  "start": "2024-04-01",
+  "end": "2026-12-11",
+  "sessions": 657,
+  "script": "f25224bb906f1f7527095cf25568f299d49b64dd0e4c3c6b3fc811fac4604311",
+  "meta": {
+    "inputs": {
+      "daily.pkl": "8be752a0c00361a28e8b9b4aac4b22310140ade53733f3f14c5f0e2079db2947",
+      "etfs.json": "5c1f190c85ce8d07d87efbb52ec5e206ca5854ed1c98d25d5e6351541c7096a0",
+      "universe_quarterly_2026Q4.csv": "aa13866990839144b43c2c7d7e99266a354579bf3785f2a97cd0de7f069a5e29",
+      "153130.csv": "ce046fb4e4fa2a519af13db50ddd38d811afcfcfbb464c0c2f721e1f2a4b03a5"
+    },
+    "daily": {
+      "000250.csv": "a88c806971996980e22606013731e3777184c87b90cd6bf4601859e3d0602199",
+      "000880.csv": "18e4ad9c2ad75b97cf849c4882d9d472b7a78fc5ec577a290c81f9ec18ab4b6a",
+      "000990.csv": "088151a57b9b24a26276b7c1e76cb2b2f74e1645dcd4e4b5b832afabd9863fdc",
+      "001040.csv": "49dcaaa1260a23baf44150fa653a6c62adf3198f6d165ebe53acac776c6babe6",
+      "001440.csv": "d0f0f1be405deb2dd9e5b6b1e9a0ea5ebbd4d5172ef1068db6354b4c58ee015a",
+      "001450.csv": "8f889ce14b6fea69180eb0719747c3f4c38c8a089716a41b7460d1eebe05fe6e",
+      "001820.csv": "159b3354e3141edc790fc9b081b70dca3c5773768f0a071676175abfa28bd711",
+      "003160.csv": "266245ff5975bafba8df26b053472f69fc0fdc8057fa608bbbe44146aaf37481",
+      "0035S0.csv": "35792d8bfb5e6c2cc4ac66aabbe418e562dc7342f303821f4bf519a34fbc5907",
+      "0039P0.csv": "4fc1153519f7420ecf74d071a662752f7e313d1b9a8870afc453cc4c63a3e76a",
+      "004020.csv": "4faa8ab282ed2199cfe39ad9f42fcc71cc77509e51516fa658664269f9e9fe7b",
+      "004170.csv": "ce51cdd90d614c1b8a37937c764181885a3eccefa5386d93db452d3247f3249f",
+      "004370.csv": "3df00d18d0b07c61ec282e75219a1463c4db0e564cfb4f398b242302113a2b75",
+      "005290.csv": "bce537104a48916076227826a3757350bcbd4a65a4101bc48b9ba3e7ea56da94",
+      "006110.csv": "cdc13e4cc367d95b029d1cbfe643ec9848c22185b827df17ab40c3e0983b7aa1",
+      "006340.csv": "401dd8c4ed94c2613e0d89ccc30056aefd8945bf47d089cacfbd8b3354466875",
+      "006360.csv": "a203cbe4943778f9e7519818faf24c8c6432f7e3b628c2566f0fe82d8e15dde2",
+      "007810.csv": "6132b91a52eb9ee2a0267124e0c4d2202a31b91c5716b2c1f7e8bb39b6b3ec4d",
+      "009420.csv": "f82b7ed86597d58b834879c66479ed77dae735343be40f58f0e254152f4a67a2",
+      "010060.csv": "dc1d7b0f105f9bc77f1cca0fd01fba6decc01c8d2b6782c56ccf27bd649dd309",
+      "010170.csv": "1cf293aa8c4c989decb2d67388b27decda91020eb02ea33df35a53370816ae54",
+      "011790.csv": "fe243acd9f70e39e4fd3741e92d89f16a3806482041743f16f2b80e336df1c29",
+      "012750.csv": "61dc0d3e6dd964f79c732b6844888d74d2778b432e73a0ebd496807398cf9d73",
+      "0158S0.csv": "0eb29261d2444a774d896cdf5fb942cf7fb67bf637b95001d0b6d7f725e31c01",
+      "017800.csv": "2fe07c5b865e9eafd75e5d6851ef4d30b01d05e3eaf5f892a9178f5e410bd6ec",
+      "018880.csv": "9ef255f79b5db4764bde1b6362a94e19d294673a871a003ca3f0d36f315f2626",
+      "020150.csv": "ac45974237b6479d099f594777bb2bc8c44c4eff88f1ff7d46ae46a87ce92077",
+      "023530.csv": "b1230b89d18e04c52e794eda7cf518846bc8ce857a105af88ab2ba6686db0a99",
+      "028300.csv": "501d893b74e33a8345e8f56dec3e946f61358f050fe97546f45c3e24906dad80",
+      "028670.csv": "4f94a8d351b12fefaa51d48f9ffabf3e1f251adc44d62d86fd23fde58e6b5a4c",
+      "030000.csv": "e3e9d6c26891f9148451171e5c677a2d6487555c9fc95e3aed205d73cf8c9c0d",
+      "030530.csv": "a63d936f4281e836daefa3103441f2d6fc0508658c7ae5d1754a104a4f4aacd9",
+      "031980.csv": "12a8544f76c39da34018f4d05e0f69f2b5d4b0fc455a028e1a9fba64e55fc589",
+      "032820.csv": "0b14506ff1d60a31859fb749857f11d51ea4f9a5d216ce10de012891efa74f33",
+      "034220.csv": "801f2024e5938e8215926783819635d8f68d666419e322286f26e6d389ab28aa",
+      "036540.csv": "8dbd337bed896277583a384243aea485942c4c6135bdf0ee385ff1807d6a1c45",
+      "039030.csv": "692d1dace5b9e985ee9e5134ce17f7ff058c4ac74fe49ce7e3ce8d426dd52ec3",
+      "042510.csv": "7a7eef993624b70543f647151caf116a4eeb8b7d20b3f66567288b8635052ab0",
+      "043260.csv": "558132b49e8c70421eb7ccd0406eacc037fa6315a9c3e8ac56a7069f8108748e",
+      "047040.csv": "bfeefed9bc38dea0215cccc1487455bd0d77a19d44bbd841bc850b09de5e70d2",
+      "048410.csv": "32186d1a15b08e1fff635aeb7230e6e92536926b950af4a7a97affb3d6e9f431",
+      "050890.csv": "dbada4b8640c9601250cd99ecaace53cb44ed39feab46e536dcb64186737cfbc",
+      "052690.csv": "1367fd56c442b8ba0bf915377431ec950198106fe772557bf5da2c53e651743a",
+      "053800.csv": "ab620d2ddb47f6ae13052786c0a634e0ef677ba4e23b372586532f425978665c",
+      "058470.csv": "bffbd9fbd2b74c62ffc919d415a4222c6e43bea27a02e268f219d19743c968f3",
+      "058610.csv": "2f440a87f31f3b67eb5684a381b742de0a547e1b72b988aee2cc559bc0ce809c",
+      "062040.csv": "c6484673b5f7b72a942ab2c3336b0bee15a6da8c61a712cab0cbd6bebaf80d74",
+      "064290.csv": "26a26fa25a8500506998883e0fc75ca57615539ec7f0cdbdb071eb90f98c8080",
+      "064760.csv": "ed7f2d4185d43827269f981bfe8e9c0d19baf80710b2505ed20e03803e79877f",
+      "066970.csv": "c89f68c8174701b8b541885357dcdc174435fabcf6f4383fcd78fe82d97bd802",
+      "067310.csv": "8f90bc42366bfcfd9f7547a440afee007339bd32c8c4a9b36f3831bb7d49ded8",
+      "069540.csv": "d3dcb11a4d7dee61645269639139bc6db4a5f4da0553c98977e8467cb5de1662",
+      "078600.csv": "47f9adb1de30ae1b7bdf0fc034459fa350b5e429a947cf788b097011d6fd013a",
+      "080220.csv": "3bb306f3154a001a0ec7e4d80623d1ef94511239670e50d741ed9f5ab2e5daae",
+      "082740.csv": "4622433d17f9edfe502ec8c60f55431885c291235948940d42cc2f7ec9543045",
+      "083450.csv": "66746d64b2fed4410756a183c1f1565e467dd0accee38826adf4c0d288f025b0",
+      "083650.csv": "e7e121690696bb5a95ff6000f13aa0ff0922f079e6b760681c91e182aecfc23d",
+      "084370.csv": "0b3483953b2c0c5941afff35b13ccbe790300548735656012cc44cedabde2dfb",
+      "086450.csv": "deae8dbc48782289e2867c2eb494f88f0d439f0646d2c8a20d3fbcf9ce6f68ec",
+      "087010.csv": "e09b3d699006d0360b6d34f6b57063edfc623c2709faaff75bf44a56262b2b18",
+      "088350.csv": "f7a4dca20af2f0a9bec42204ae3b1f08394ce341283d417c7cfd19dbbd4b42b7",
+      "088980.csv": "823486482df9cd658d7d4fd01a7a986e9cef573c4f30e3bacbfd249d8322d640",
+      "089030.csv": "3ee8e01becba41c7e1b973f47f2eeb5a3a40d9fcd1184f60d5c376d9ea6fc355",
+      "089590.csv": "b5a6d7432de97e3b3dbc54e219d6359780799cfdc74a0b770f9e3057bb6afdd3",
+      "089890.csv": "7d60fc3c42d4440636459d7ab0f73f3ec51c444dbabc2f588f31c89e36552b42",
+      "089970.csv": "6058b9e8cf5a7252bb43b7d818e57409418f9a38fa05361235f948230d778e65",
+      "090710.csv": "8c7cedadf3f911c97097f618d54c2188eb6af380e3cbc9cbea589b8b0e70e6e7",
+      "092870.csv": "a58eb734988787a2aa59f03d6afef128bef45dcb79aec60304f576952c3e59c3",
+      "093370.csv": "4e029d96bce69ccbbbffd1cb8afe42cb524f009a8e13ae1a6f5a8a584b27ccde",
+      "095340.csv": "e80591ffb043bec1edcd1ce11f96bde32dabd0ef0bac8f51ab5b24db93fa0ec4",
+      "095610.csv": "810db2b63ec881acfbe5d9f2ca90d7f7356ebe6951eab92b927bab5eefd84d2d",
+      "098460.csv": "746171d98cdff43e3bf48f9f58909fbc9ab464fd5817de1db022f79f9dfd2aaf",
+      "100790.csv": "cc3f6c36738729042158029c59f0fb56f82d2d632cadf16155712398dde1a89a",
+      "101490.csv": "41fdbaa7d092ca2556818188a52b713dae86f0966ca94312082d301876028d5d",
+      "103590.csv": "5caaf902ba3c47e94e0bf8cc3474127ec184f2dc51d1ecbeeaef6ff8f0d643c1",
+      "108490.csv": "b6a8b276b04abedd4a414fdc640751ad8290a28cb69fa619d5cd75f5c70d6eb2",
+      "121600.csv": "06c18ebce5fc2062a76fa5dbc1e39cf52704df25f14a717059e837909577f2f0",
+      "125490.csv": "41586ee46b3d9d4fa395f892d5501b8d5ec9382f3b92066337737c73046d78dc",
+      "126340.csv": "3bcacdf563ab29a41e415f60b1c719fb797fe613b2a5032e90bfd2fc167d3236",
+      "131290.csv": "d84f570230cc3fa58d844515ae08b9be19c01ad1653824397db2cce298e34acb",
+      "131970.csv": "88cb2af75279725c5f54f943fa8c5112c879ded3808c7693e255b796b6f5862f",
+      "138930.csv": "6fdbd1c1967a76ce0716ddf55d6b51e31287d5212b3819e66453853618dd26dc",
+      "139130.csv": "335dffbcd167c4c0693ae6455896422f38039d535d82933eb38fb4dba8707e6d",
+      "140410.csv": "61906323fafb4a55a8b6e5589665776f99e83c6591ca3a83b23d7cc181c6f1b4",
+      "141080.csv": "29080ca17da363ee85cf4044c7bd568e782012dd17c5ecb21e27868ed0305ac2",
+      "144960.csv": "74ecee6ee234a7ae09618c0708c664cdca4bc703fdb6010207cbf972273e4628",
+      "158430.csv": "c960b3910fdb744ebdb62a899739360f2544beda4aa8c950176dedb00cab4b87",
+      "161890.csv": "ff6435f9840087f566710b20d2f77b53aef978d74785f9af7a7268efdc6dff16",
+      "166090.csv": "6ef46c607e3967f0cb90f4e7397767337cd7c0df99444e6c148e896c52e30280",
+      "170920.csv": "8d85ae542bbf1937b1f06a6816f800085306b3490415aba81d3d7503e881aac7",
+      "175330.csv": "fb5ea97beaeac9c9031e3e37399fe542a0821cbf4e5d19fb402a4f289b674a3b",
+      "178320.csv": "edc1f88da3825af0eccbd8802901bc127622b38053051d84363a1b93bcd40a4b",
+      "181710.csv": "81573e0252a29b33fbbb08d77f9444e0439e06cc381a6eba780be385a4ab6aee",
+      "183300.csv": "1e16af91e5b989a1b599c9790cb810a47fb94c151cba9364a17aafcec3a29947",
+      "192820.csv": "5d2e6f259dfb750ce361f2c158c378b2540a869198bf201eabab753d3527731e",
+      "195870.csv": "c7e74747e06180983c5b4401411c4cfa6b2545c50878b9ccc8cfdc1d2a606f93",
+      "203650.csv": "e26740a179fa668a5d408044825d0892af7a80c925845e00e7128edcdf638207",
+      "204320.csv": "c11e726e4786d4915b23aadabf8e06d1ebb06daf31a635d54553e7f07625b97f",
+      "214450.csv": "18cc1964acd4821df0275637860527d50ac24c28cba1b90949f25b4c1368d3d9",
+      "218410.csv": "0572db68b66165881a3c8c76e2c4c467be9e0266e93d616905a0a9d01bed9d13",
+      "222800.csv": "604e0471d6604d5dd939cba675739c6b1e71c5950b9330a18418aaeb6524defb",
+      "226950.csv": "89e2b37e05dc9566ad48a5dc11524508d0f21dfb2d3c2b934b552b8170474242",
+      "232140.csv": "d21e9a764fb3a19ce6ff095fd63ab3fcc40bdc1ec51f028ac51d1867a9f444bb",
+      "240810.csv": "9f402ad0f16037f91f8c1b220b9cbfe5680d46d860b4a5a4036a0340444904bc",
+      "252990.csv": "6abc70c3e789c820187093ff288c2d2a5d712c5474a31bd41322e012c7d8f60a",
+      "253590.csv": "0719ea0e44df6b8d72698b0c0b976b39f95e995e06b7c574f019aa2776c0baf3",
+      "257720.csv": "a116992d1148d202c2bd99cfd1feb0a52e8de098e4ded536861f2f4f98b5a28e",
+      "263750.csv": "9b2415e261553c62d86bf1f3397fe2b4a3ad125ca452ba54796e195b814c2738",
+      "263860.csv": "7513d93e1db6e7576f77667bd0b3b0590873e280f3625a077244ef7333ecec91",
+      "267270.csv": "d5beb31b1a17ca89f333361f2a3a1f38ad45dc371d1f65ce176b7b4a2b01aee2",
+      "271560.csv": "fc6d61350573dce41ad01e1cc60b1def2b5a2a7e42eeadc51cc384b3989a6b69",
+      "281820.csv": "a10096fa8ff4a8e6137fd450cb735b713b86ede23926280d298c245acb5dc9e3",
+      "290550.csv": "f445b64ef75d8de13135d5b72a7677560fa3d3e43cccbc2b7add7b45a09b4a7e",
+      "295310.csv": "efd48ffed67e7ed55df51b3ee586159e4256770bba79b9ad4636b3a6ed227378",
+      "298380.csv": "75f1e9e085fce283e01308d367a447aed06e69278ea3e27b7d8cea115733b56c",
+      "310210.csv": "4edd410a7b4c007a811caec174f22b2dcbbbfe605ce1c54b4f4d1fe0acc3c530",
+      "319400.csv": "602832112afc9f78ba6b211f43a5e1b9811c421e6a665903f7af35bc8407cd81",
+      "319660.csv": "52d360a5adc9c3b30a54912aff5eef0e5f71d0a8cd2b9151bef3172b146e67c3",
+      "322000.csv": "eaa88bcab207952fb4c5f5c048fa7167764e45843875602a2e2d476aad113092",
+      "323280.csv": "ad794aef7c57af96bdca0b1c220854523e148ea6126a3649b764452fbdc88bd2",
+      "328130.csv": "3f138be81d91e4c8a1ecb1943e732571077ff09d2e33265f6257ca5e9e43336e",
+      "332570.csv": "1d8e9895bffa902e763794e7bf15571a3b9feaadd7f05f0be221dbeb0f220787",
+      "336260.csv": "b404e6008fb3ef9ffa740c513a3eb5a02f258cb8353f25d2adc6ebb57af06819",
+      "347700.csv": "e15a7812e70de56a60e6e5070e262add6b39ed13bcff3b9ea5280348cf91db38",
+      "347850.csv": "74b2c94530d72f8f45fab07b6ecb521fd710ba61ce086ac16f5029cef563a8e5",
+      "353200.csv": "4de49ca8729ae49a99bc311c3f6618b45cba4697e99f4a1fb0be705896e7ac8c",
+      "354320.csv": "f812b4f84d498461cd40078b4d529bd94dc1c304ed99fc80cc8cab48ab95f1b8",
+      "356680.csv": "c053360b6a80741c2aaa895617e5cb7032b8a2100b51ccda1a1361dd2b832ae3",
+      "356860.csv": "5bafcb1b8031ba809ac798d4d1211ff8f34ae77fd8d8250dd656b16843f6bb34",
+      "357780.csv": "d11797c577778a225f768fd23d2b6165b826962810b102872245b23d08f969c0",
+      "375500.csv": "3d31f7cacb317a6303ae75cb5bee0b9b0cc1ef24fcaf2588a224f73f2bb1e90f",
+      "396300.csv": "b3c47f0dcb1f6ac1b01b93662254fcdaba78d5d35894cb8ad4390e808c2c3a82",
+      "403870.csv": "8d603c9221618af38a4a6ee0a2a2a7710f5a2e18e1ef480e212a28183dd31837",
+      "420610.csv": "942dbbcb5d37949877c9a339470aea52afda5f256718d491bf53ef29116fe244",
+      "420770.csv": "271d94996a699d2cf153eb4b74f062c61d729b93e647e60ca5d87cf20d690102",
+      "425420.csv": "4715ce0e3ff58e0c530f75a3abffb83267a9e8a55b50e4a6e86645398739f6ab",
+      "437730.csv": "aa229f2614bfd715f13e61c6c3dff868679c74115e09db0d2216ad9fdb2aa116",
+      "440110.csv": "129bcae7cfccc3f6b27edf36b2edbff73c4f0161f4861af0d068cef5dad3104e",
+      "443670.csv": "093a9d7cf2016d2df57c4a3c625d6d58f0ed4012cca91d1b4c479405cc5d1908",
+      "454910.csv": "db3528da3a8b6468e5258b416dde9c407e7ffd13d9f6cb2cabd16c1d4a831814",
+      "456010.csv": "25f37e82d58bea2f43429400467ed5c0d168948cd6fe7f96ad36be3cf3608856",
+      "457190.csv": "7d4add0d282f9e0ebd114cfd753364eaed5d9d4bb3df199c96460e7cf3f884d1",
+      "458870.csv": "70c97a232fd5469551adcd0f0a748c5fb570e6f58fd47c967205b0eb6c683433",
+      "468530.csv": "f1edea9daa27c3c23e741e7543ac98cea0bf8932e28c1043033db143da34027c",
+      "468670.csv": "8a3fe34a6fae7c92ff223766527e51480c161123dc538cc24fc7381835c72a7d",
+      "475150.csv": "3125fd2ec21fec7b28bfc3c4d96c18fbdbefc3ce6a369bd31a236d6dde6c8ee2",
+      "476830.csv": "ebed5efd4a19661bf383fc9ea1c8758449d4a937f26586b3271032eab5bb33cf",
+      "483650.csv": "80a4fc97ba8206630f57fa5a693120794e1d6b96af96588456207ce34d8905d2",
+      "489790.csv": "931f5a1b45772f8d71ef934887cd86f95ce031ca48a41da958dde2897c1952a5",
+      "491000.csv": "a282e595fc1134fef837b510fd681684acb4405d7aeb2f987e20fe6ae870d745",
+      "950160.csv": "bdb965011b6c392c991e9f10a7b0520d767eb023fd022e19b5fcc31e9622b6cc",
+      "950260.csv": "17dbd07186a41b1d168fe56f327870f820a9520e3ebc32f2809804620e7afb69"
+    },
+    "stock_count": 144,
+    "invalid": {
+      "missing_ohlcv": 0,
+      "invalid_ohlcv": 0
+    }
+  },
+  "results": {
+    "breakout_daily_cash": {
+      "base": {
+        "trades": 26,
+        "skipped": 0,
+        "parking_fills": 0,
+        "no_signal": 603,
+        "longest_gap": 147,
+        "net_pct": 58.42,
+        "mdd_pct": -13.86
+      },
+      "cost2": {
+        "trades": 26,
+        "skipped": 0,
+        "parking_fills": 0,
+        "no_signal": 603,
+        "longest_gap": 147,
+        "net_pct": 56.09,
+        "mdd_pct": -14.15
+      },
+      "delay": {
+        "trades": 27,
+        "skipped": 0,
+        "parking_fills": 0,
+        "no_signal": 603,
+        "longest_gap": 147,
+        "net_pct": 61.67,
+        "mdd_pct": -13.05
+      }
+    },
+    "contraction_daily_cash": {
+      "base": {
+        "trades": 62,
+        "skipped": 0,
+        "parking_fills": 0,
+        "no_signal": 387,
+        "longest_gap": 125,
+        "net_pct": 100.53,
+        "mdd_pct": -9.64
+      },
+      "cost2": {
+        "trades": 62,
+        "skipped": 0,
+        "parking_fills": 0,
+        "no_signal": 387,
+        "longest_gap": 125,
+        "net_pct": 94.59,
+        "mdd_pct": -9.72
+      },
+      "delay": {
+        "trades": 58,
+        "skipped": 0,
+        "parking_fills": 0,
+        "no_signal": 387,
+        "longest_gap": 125,
+        "net_pct": 74.21,
+        "mdd_pct": -14.43
+      }
+    },
+    "trend_v1_daily_cash": {
+      "base": {
+        "trades": 116,
+        "skipped": 0,
+        "parking_fills": 0,
+        "no_signal": 218,
+        "longest_gap": 125,
+        "net_pct": 128.57,
+        "mdd_pct": -19.53
+      },
+      "cost2": {
+        "trades": 116,
+        "skipped": 0,
+        "parking_fills": 0,
+        "no_signal": 218,
+        "longest_gap": 125,
+        "net_pct": 123.52,
+        "mdd_pct": -20.19
+      },
+      "delay": {
+        "trades": 113,
+        "skipped": 0,
+        "parking_fills": 0,
+        "no_signal": 218,
+        "longest_gap": 125,
+        "net_pct": 11.11,
+        "mdd_pct": -17.15
+      }
+    },
+    "trend_v2_daily_cash": {
+      "base": {
+        "trades": 102,
+        "skipped": 0,
+        "parking_fills": 0,
+        "no_signal": 226,
+        "longest_gap": 125,
+        "net_pct": 31.39,
+        "mdd_pct": -12.34
+      },
+      "cost2": {
+        "trades": 102,
+        "skipped": 0,
+        "parking_fills": 0,
+        "no_signal": 226,
+        "longest_gap": 125,
+        "net_pct": 27.49,
+        "mdd_pct": -13.04
+      },
+      "delay": {
+        "trades": 102,
+        "skipped": 0,
+        "parking_fills": 0,
+        "no_signal": 226,
+        "longest_gap": 125,
+        "net_pct": -2.0,
+        "mdd_pct": -23.37
+      }
+    },
+    "rs_fri_cash": {
+      "base": {
+        "trades": 45,
+        "skipped": 0,
+        "parking_fills": 0,
+        "no_signal": 555,
+        "longest_gap": 80,
+        "net_pct": 45.23,
+        "mdd_pct": -10.99
+      },
+      "cost2": {
+        "trades": 45,
+        "skipped": 0,
+        "parking_fills": 0,
+        "no_signal": 555,
+        "longest_gap": 80,
+        "net_pct": 43.2,
+        "mdd_pct": -11.0
+      },
+      "delay": {
+        "trades": 47,
+        "skipped": 0,
+        "parking_fills": 0,
+        "no_signal": 555,
+        "longest_gap": 80,
+        "net_pct": 29.11,
+        "mdd_pct": -11.01
+      }
+    },
+    "rs_fri_bond": {
+      "base": {
+        "trades": 45,
+        "skipped": 0,
+        "parking_fills": 91,
+        "no_signal": 555,
+        "longest_gap": 80,
+        "net_pct": 50.21,
+        "mdd_pct": -10.97
+      },
+      "cost2": {
+        "trades": 45,
+        "skipped": 0,
+        "parking_fills": 91,
+        "no_signal": 555,
+        "longest_gap": 80,
+        "net_pct": 45.8,
+        "mdd_pct": -10.98
+      },
+      "delay": {
+        "trades": 47,
+        "skipped": 0,
+        "parking_fills": 95,
+        "no_signal": 555,
+        "longest_gap": 80,
+        "net_pct": 33.56,
+        "mdd_pct": -10.99
+      }
+    },
+    "rs_daily_cash": {
+      "base": {
+        "trades": 68,
+        "skipped": 0,
+        "parking_fills": 0,
+        "no_signal": 150,
+        "longest_gap": 53,
+        "net_pct": 16.94,
+        "mdd_pct": -19.11
+      },
+      "cost2": {
+        "trades": 68,
+        "skipped": 0,
+        "parking_fills": 0,
+        "no_signal": 150,
+        "longest_gap": 53,
+        "net_pct": 14.55,
+        "mdd_pct": -19.52
+      },
+      "delay": {
+        "trades": 58,
+        "skipped": 0,
+        "parking_fills": 0,
+        "no_signal": 150,
+        "longest_gap": 53,
+        "net_pct": 19.19,
+        "mdd_pct": -14.94
+      }
+    },
+    "rs_daily_bond": {
+      "base": {
+        "trades": 68,
+        "skipped": 0,
+        "parking_fills": 122,
+        "no_signal": 150,
+        "longest_gap": 53,
+        "net_pct": 19.84,
+        "mdd_pct": -18.54
+      },
+      "cost2": {
+        "trades": 68,
+        "skipped": 0,
+        "parking_fills": 122,
+        "no_signal": 150,
+        "longest_gap": 53,
+        "net_pct": 15.05,
+        "mdd_pct": -19.32
+      },
+      "delay": {
+        "trades": 58,
+        "skipped": 0,
+        "parking_fills": 109,
+        "no_signal": 150,
+        "longest_gap": 53,
+        "net_pct": 22.38,
+        "mdd_pct": -14.2
+      }
+    },
+    "simple_fri_cash": {
+      "base": {
+        "trades": 84,
+        "skipped": 0,
+        "parking_fills": 0,
+        "no_signal": 542,
+        "longest_gap": 76,
+        "net_pct": 20.11,
+        "mdd_pct": -10.19
+      },
+      "cost2": {
+        "trades": 84,
+        "skipped": 0,
+        "parking_fills": 0,
+        "no_signal": 542,
+        "longest_gap": 76,
+        "net_pct": 17.76,
+        "mdd_pct": -10.19
+      },
+      "delay": {
+        "trades": 75,
+        "skipped": 0,
+        "parking_fills": 0,
+        "no_signal": 542,
+        "longest_gap": 76,
+        "net_pct": 15.6,
+        "mdd_pct": -10.21
+      }
+    },
+    "simple_fri_bond": {
+      "base": {
+        "trades": 84,
+        "skipped": 0,
+        "parking_fills": 154,
+        "no_signal": 542,
+        "longest_gap": 76,
+        "net_pct": 24.24,
+        "mdd_pct": -10.17
+      },
+      "cost2": {
+        "trades": 84,
+        "skipped": 0,
+        "parking_fills": 154,
+        "no_signal": 542,
+        "longest_gap": 76,
+        "net_pct": 19.4,
+        "mdd_pct": -10.17
+      },
+      "delay": {
+        "trades": 75,
+        "skipped": 0,
+        "parking_fills": 140,
+        "no_signal": 542,
+        "longest_gap": 76,
+        "net_pct": 19.61,
+        "mdd_pct": -10.19
+      }
+    },
+    "simple_daily_cash": {
+      "base": {
+        "trades": 109,
+        "skipped": 0,
+        "parking_fills": 0,
+        "no_signal": 88,
+        "longest_gap": 53,
+        "net_pct": 27.93,
+        "mdd_pct": -11.11
+      },
+      "cost2": {
+        "trades": 109,
+        "skipped": 0,
+        "parking_fills": 0,
+        "no_signal": 88,
+        "longest_gap": 53,
+        "net_pct": 24.38,
+        "mdd_pct": -12.56
+      },
+      "delay": {
+        "trades": 78,
+        "skipped": 0,
+        "parking_fills": 0,
+        "no_signal": 88,
+        "longest_gap": 53,
+        "net_pct": 18.77,
+        "mdd_pct": -11.51
+      }
+    },
+    "simple_daily_bond": {
+      "base": {
+        "trades": 109,
+        "skipped": 0,
+        "parking_fills": 183,
+        "no_signal": 88,
+        "longest_gap": 53,
+        "net_pct": 30.68,
+        "mdd_pct": -11.28
+      },
+      "cost2": {
+        "trades": 109,
+        "skipped": 0,
+        "parking_fills": 183,
+        "no_signal": 88,
+        "longest_gap": 53,
+        "net_pct": 23.89,
+        "mdd_pct": -13.88
+      },
+      "delay": {
+        "trades": 78,
+        "skipped": 0,
+        "parking_fills": 138,
+        "no_signal": 88,
+        "longest_gap": 53,
+        "net_pct": 22.24,
+        "mdd_pct": -11.38
+      }
+    }
+  }
+}

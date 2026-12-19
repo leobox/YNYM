@@ -1,4 +1,4 @@
-name: Daily Breakout, ETF & Sector RS README Update
+name: Daily Stock & Pension ETF Brief
 
 on:
   schedule:
@@ -78,6 +78,7 @@ jobs:
             --latest quant-research/data/research/T-110/latest.md \
             --status "$STATUS" \
             --reason "$REASON"
+          printf '%s\n' "$OUT" > "${RUNNER_TEMP:-.}/stock-receipt.json"
 
           # 봉인된 신호 JSON은 계속 보존한다. 20거래일 후 성과 확정 및
           # 이후 성과 재계산의 입력이므로 화면의 최근 추이와 별개로 유지한다.
@@ -88,10 +89,23 @@ jobs:
         env:
           TZ: Asia/Seoul
         run: |
+          set -euo pipefail
           python quant-research/scripts/run_sector_v1_observation.py \
             --output quant-research/data/research/T-150 \
             --raw-dir /tmp/sector_v1_raw \
-            --readme README.md
+            --readme README.md | tee "${RUNNER_TEMP:-.}/etf-receipt.json"
+
+      - name: Build next session watchlists
+        id: brief
+        run: |
+          set -euo pipefail
+          python quant-research/scripts/next_session_brief.py \
+            "$RUNNER_TEMP/stock-receipt.json" "$RUNNER_TEMP/etf-receipt.json" || {
+            result=$?
+            if [ "$result" -ne 2 ]; then exit "$result"; fi
+            echo "::warning::익일 목록 일부 또는 전체 검증 보류"
+            echo "degraded=true" >> "$GITHUB_OUTPUT"
+          }
 
       - name: Commit and push README update
         id: publish_step
@@ -108,6 +122,9 @@ jobs:
           git clean -fd quant-research/data/research/T-063 quant-research/data/daily_3y 2>/dev/null || true
 
           git add README.md quant-research/data/research/T-110/runs quant-research/data/research/T-150/runs
+          if [ -d quant-research/data/research/T-196/runs_v2 ]; then
+            git add quant-research/data/research/T-196/runs_v2
+          fi
           # 데이터 검증 보류 시에는 outcomes.json 등이 아직 없을 수 있다.
           for output in quant-research/data/research/T-110/outcomes.json quant-research/data/research/T-110/latest.md quant-research/data/research/T-150/latest.md; do
             if [ -f "$output" ]; then
@@ -141,6 +158,7 @@ jobs:
           STOCK_OUTCOME: ${{ steps.stock_panel.outcome }}
           SECTOR_OUTCOME: ${{ steps.sector_panel.outcome }}
           PUBLISH_OUTCOME: ${{ steps.publish_step.outcome }}
+          BRIEF_DEGRADED: ${{ steps.brief.outputs.degraded }}
         run: |
           set -euo pipefail
           {
@@ -149,8 +167,13 @@ jobs:
             echo "|:---|:---|"
             echo "| Regime & Stock (`DUAL_FORWARD`) | \`${STOCK_OUTCOME}\` |"
             echo "| ETF (`SECTOR_V1`) | \`${SECTOR_OUTCOME}\` |"
+            echo "| Next session degraded | ${BRIEF_DEGRADED:-false} |"
             echo "| Publish (`README.md`) | \`${PUBLISH_OUTCOME}\` |"
           } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+          if [ "${BRIEF_DEGRADED:-}" = "true" ]; then
+            echo "::error::Next session brief incomplete"
+            exit 1
+          fi
           if [ "${STOCK_OUTCOME}" != "success" ] && [ "${SECTOR_OUTCOME}" != "success" ]; then
             echo "::error::All observation panels failed."
             exit 1

@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "quant-research") not in sys.path:
     sys.path.insert(0, str(ROOT / "quant-research"))
 
-from research.etf_observer import parse_daily  # noqa: E402
+from research.etf_observer import parse_daily, select_universe  # noqa: E402
 from research.sector_v1 import SPEC_TASK_ID, SPEC_VERSION  # noqa: E402
 from research.sector_v1.public_observer import (  # noqa: E402
     KST,
@@ -85,6 +85,25 @@ def parse_constituent_payload(payload: bytes, excluded_etf_codes: set[str]) -> l
         seen.add(code)
         out.append({"code": code, "name": name})
     return out
+
+
+def constituent_weights(payload: bytes, code: str, received_at: str) -> dict:
+    """Keep the original percentage, never date holdings using the NAV return date."""
+    doc = json.loads(payload.decode("utf-8"))
+    if doc.get("itemCode", code) != code:
+        raise ValueError("CONSTITUENT_CODE_MISMATCH")
+    rows = []
+    for item in doc.get("etfTop10MajorConstituentAssets", []):
+        if not isinstance(item, dict):
+            continue
+        raw = str(item.get("etfWeight") or "").strip()
+        try:
+            value = float(raw[:-1]) if raw.endswith("%") else None
+        except ValueError:
+            value = None
+        rows.append({"code": str(item.get("itemCode") or ""), "name": str(item.get("itemName") or ""),
+                     "weight_raw": raw, "weight_pct": value if value is not None and 0 <= value <= 100 else None})
+    return {"received_at": received_at, "holdings_as_of": None, "top10": rows}
 
 
 def fetch_public_bytes(url: str, params: dict | None = None) -> bytes:
@@ -217,6 +236,16 @@ def collect_sector_v1_observation(
             for item in (list_doc.get("result", {}).get("etfItemList") or [])
         }
         unlisted_frozen = sorted(s["code"] for s in symbols if s["code"] not in listed_codes)
+        # Screen the entire frozen set, independent of the top-100 ETF panel.
+        frozen = {s["code"] for s in symbols}
+        items = [x for x in list_doc["result"]["etfItemList"] if x.get("itemcode") in frozen]
+        try:
+            screened, _ = select_universe({"resultCode": list_doc.get("resultCode"),
+                                           "result": {"etfItemList": items}})
+            record["pension_screen_codes"] = sorted(x["code"] for x in screened if x["pension_eligible"])
+        except ValueError:
+            record["pension_screen_codes"] = []
+        record["constituent_weights"] = {}
 
         def fetch_one(sym: dict[str, str]):
             code = sym["code"]
@@ -280,6 +309,9 @@ def collect_sector_v1_observation(
                                 "received_at": datetime.now(KST).isoformat(timespec="seconds"),
                             },
                         )
+                    )
+                    record["constituent_weights"][spec.code] = constituent_weights(
+                        c_payload, spec.code, inputs_meta[-1]["received_at"]
                     )
                     sector_constituents[(region, sector)] = parse_constituent_payload(
                         c_payload, excluded_etf_codes
