@@ -12,6 +12,7 @@ import json
 import time
 import hashlib
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import urllib.request
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
@@ -124,6 +125,14 @@ def include_unresolved(universe: pd.DataFrame, runs_dir: Path | None) -> tuple[p
         resolved = {(row["signal_date"], row["strategy"], row["code"])
                     for row in outcome_data.get("resolved", [])}
     carryover = {}
+    # Keep a price-only tail across quarterly universe changes. These codes are
+    # appended after primary_codes is frozen and cannot enter the new ranking.
+    watches = runs_dir.parent.parent / "T-198" / "stock"
+    for path in sorted(watches.glob("????-??-??.json"))[-20:]:
+        for group in json.loads(path.read_bytes())["groups"].values():
+            for row in group:
+                if row["code"] not in primary and row.get("market") in ("KOSPI", "KOSDAQ"):
+                    carryover[row["code"]] = row["market"]
     run_paths = sorted(runs_dir.glob("????-??-??.json"))
     corr_dir = runs_dir / "corrections"
     if corr_dir.is_dir():
@@ -188,6 +197,7 @@ def main() -> int:
         help="유니버스 갱신 주기 (quarterly: 분기 1회 고정 스냅샷 universe_quarterly_YYYYQn.csv 재사용)",
     )
     ap.add_argument("--carryover-runs", type=Path, help="이전 전진 신호의 종목을 후속 평가까지 추가 수신")
+    ap.add_argument("--workers", type=int, default=1, choices=range(1,5))
     args = ap.parse_args()
     if args.universe and args.refresh_universe:
         ap.error("--universe and --refresh-universe cannot be combined")
@@ -295,7 +305,7 @@ def main() -> int:
     files, failed = [], []
     provider_counts = {"naver": 0, "yahoo": 0}
 
-    for i, row in enumerate(universe.itertuples(index=False), 1):
+    def receive(row):
         code, market = row.code, row.market
         symbol = code + (".KQ" if market == "KOSDAQ" else ".KS")
         try:
@@ -312,18 +322,29 @@ def main() -> int:
                 df = to_frame(payload["result"][0], fetched_at=fetched_at)
             if df.empty:
                 raise ValueError("유효 일봉 없음")
-            provider_counts[provider] = provider_counts.get(provider, 0) + 1
             path = RAW_DIR / f"{code}.csv"
             df.to_csv(path)
-            files.append({"code": code, "symbol": symbol, "provider": provider, "rows": int(len(df)),
-                          "first": str(df.index.min().date()), "last": str(df.index.max().date()),
-                          "null_close": int(df["Close"].isna().sum()),
-                          "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
+            return {"code": code, "symbol": symbol, "provider": provider, "rows": int(len(df)),
+                    "first": str(df.index.min().date()), "last": str(df.index.max().date()),
+                    "null_close": int(df["Close"].isna().sum()),
+                    "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
         except Exception as e:
-            failed.append({"code": code, "symbol": symbol, "error": str(e)[:120]})
-        if i % 25 == 0:
-            print(f"{i}/{len(universe)} 수신 (성공 {len(files)}, 실패 {len(failed)})", flush=True)
-        time.sleep(CALL_DELAY_SEC)
+            return {"code": code, "symbol": symbol, "error": str(e)[:120]}
+        finally:
+            time.sleep(CALL_DELAY_SEC)
+
+    if universe["code"].duplicated().any():
+        raise ValueError("DUPLICATE_UNIVERSE_CODE")
+    # map preserves the original manifest order; only the main thread mutates shared counts.
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        for i, item in enumerate(pool.map(receive, universe.itertuples(index=False)), 1):
+            if "error" in item:
+                failed.append(item)
+            else:
+                files.append(item)
+                provider_counts[item["provider"]] += 1
+            if i % 25 == 0:
+                print(f"{i}/{len(universe)} 수신 (성공 {len(files)}, 실패 {len(failed)})", flush=True)
 
     # 재시도 또는 유니버스 변동 시 이전 시도의 잔여 CSV가 남아 UNDECLARED_SOURCE_FILES를 유발하지 않도록 정리
     valid_stems = {f["code"] for f in files}

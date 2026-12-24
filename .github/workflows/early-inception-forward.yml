@@ -2,9 +2,9 @@ name: Daily Stock & Pension ETF Brief
 
 on:
   schedule:
-    # 평일 KRX 정규장 마감 이후 1차 실행 (16:35 KST) 및 2차 백업 실행 (20:00 KST)
-    - cron: '35 7 * * 1-5'
-    - cron: '0 11 * * 1-5'
+    # KST weekdays 16:17 and 19:43. Avoid top-of-hour traffic. Dispatch remains available.
+    - cron: '17 7 * * 1-5'
+    - cron: '43 10 * * 1-5'
   workflow_dispatch:
 
 concurrency:
@@ -46,6 +46,7 @@ jobs:
           rm -rf quant-research/data/daily_3y
           if ! python quant-research/scripts/fetch_daily_history.py \
             --range 3y \
+            --workers 4 \
             --universe-cadence quarterly \
             --carryover-runs quant-research/data/research/T-110/runs; then
             python quant-research/scripts/refresh_forward_status.py \
@@ -124,6 +125,9 @@ jobs:
           git add README.md quant-research/data/research/T-110/runs quant-research/data/research/T-150/runs
           if [ -d quant-research/data/research/T-196/runs_v2 ]; then
             git add quant-research/data/research/T-196/runs_v2
+          fi
+          if [ -d quant-research/data/research/T-198 ]; then
+            git add quant-research/data/research/T-198
           fi
           # 데이터 검증 보류 시에는 outcomes.json 등이 아직 없을 수 있다.
           for output in quant-research/data/research/T-110/outcomes.json quant-research/data/research/T-110/latest.md quant-research/data/research/T-150/latest.md; do

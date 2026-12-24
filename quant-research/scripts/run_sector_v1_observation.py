@@ -290,6 +290,13 @@ def collect_sector_v1_observation(
             unlisted_frozen_codes=unlisted_frozen,
         )
         if status in ("OK", "PARTIAL") and as_of is not None:
+            # Auxiliary observations only. Do not feed the follow-up ledger into selection.
+            if "069500" in fresh:
+                record["session_dates"] = frames["069500"].loc[:as_of].index[-30:].strftime("%Y-%m-%d").tolist()
+                record["followup_bars"] = {
+                    code: [float(frames[code].loc[as_of, col]) for col in ("Open", "Close", "Volume")]
+                    for code in sorted(fresh)
+                }
             # KR sector constituents (`C`): contemporaneous public ETF top holdings snapshot.
             # Failures degrade per sector (never fabricated) and never block the ETF panel.
             excluded_etf_codes = set(listed_codes) | {s["code"] for s in symbols}
