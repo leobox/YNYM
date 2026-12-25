@@ -11,6 +11,7 @@ import pandas as pd
 
 QR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(QR))
+from research import weak_swing
 from research.memory_watch import features, metrics, outcome
 from scripts import watch_sources as source
 from scripts.next_session_brief import DATA, HISTORY, KST, read, receipt, load_effective_record
@@ -134,7 +135,7 @@ def commits(folder):
     return stamps
 
 
-def ledger(files, stamps):
+def ledger(files, stamps, *, swing=False):
     books = {p.stem:read(p) for p in files}
     days = sorted({d for b in books.values() for d in b['calendar']})
     rows = []
@@ -159,11 +160,40 @@ def ledger(files, stamps):
                     result = dict(status='late' if published else 'unverified')
                 else:
                     bars = [books.get(d,{}).get('bars',{}).get(c) for d in after]
-                    result = outcome(book['bars'][c][3], bars, s['track']=='장후')
+                    result = (weak_swing.evaluate(s,bars) if swing else
+                              outcome(book['bars'][c][3], bars, s['track']=='장후'))
             rows.append(dict(s,day=day,name=book['names'][c],
                              published=published.isoformat() if published else None, **result))
     return dict(rows=rows, stats={t:metrics([x for x in rows if x['track']==t])
-                                  for t in ['지지','재돌파','장후']})
+                                  for t in (['약세장 단기'] if swing else ['지지','재돌파','장후'])})
+
+
+def swing_journal(folder, book, stock, sector, carry):
+    """Independent review ledger. The T-205 run is never edited or backfilled."""
+    day = book['as_of']
+    target = folder/'runs'/(day+'.json')
+    files = sorted(target.parent.glob('*.json'))
+    if files and files[-1].stem > day:
+        raise ValueError('stale swing session')
+    if not target.exists():
+        state, pick = weak_swing.decide(book,stock,sector)
+        codes = set(carry)
+        if pick:
+            codes.add(pick['code'])
+        write(target, dict(as_of=day, state=state, signals=[pick] if pick else [],
+                           names={c:book['names'][c] for c in codes if c in book['names']},
+                           bars={c:book['bars'][c] for c in codes if c in book['bars']},
+                           hashes={c:book['hashes'][c] for c in codes if c in book['hashes']},
+                           created_at=datetime.now(KST).isoformat(timespec='seconds'),
+                           sources=[stock['run_id'],sector['run_id'],book['created_at']],
+                           calendar=book['calendar']))
+        files.append(target)
+    sealed = read(target)
+    if sealed['sources'] != [stock['run_id'],sector['run_id'],book['created_at']]:
+        raise ValueError('inconsistent swing inputs')
+    results = ledger(files,commits(target.parent),swing=True)
+    write(folder/'outcomes.json',results)
+    return sealed, results['stats']['약세장 단기']
 
 
 def run(stock_path, etf_path, cache=None):
@@ -178,18 +208,23 @@ def run(stock_path, etf_path, cache=None):
     files = sorted(path.parent.glob('*.json'))
     if files and files[-1].stem > day:
         raise ValueError('stale session')
+    swing_folder = ROOT.parent/'T-207'
+    journal = swing_folder/'outcomes.json'
+    prior = read(journal)['rows'] if journal.exists() else []
+    swing_carry = {x['code']:x['name'] for x in prior if x['status'] in ('pending','carry')}
     if not path.exists():
         previous = read(files[-1])['watch'] if files else {}
         rows = read(ROOT/'outcomes.json')['rows'] if files else []
         carry = {x['code']:x['name'] for x in rows if x['status'] in ('pending','carry')}
-        book = capture(day,stock,sector,previous,carry,cache)
+        book = capture(day,stock,sector,previous,{**carry,**swing_carry},cache)
         write(path,book)
         files.append(path)
     else:
         book = read(path)
     results = ledger(files,commits(path.parent))
     write(ROOT/'outcomes.json',results)
-    publish(QR.parent/'README.md',ROOT,book,results,stock,sector)
+    swing = swing_journal(swing_folder,book,stock,sector,swing_carry)
+    publish(QR.parent/'README.md',ROOT,book,results,stock,sector,swing=swing)
     print(day,len(book['bars']),len(book['watch']),len(book['signals']),book['dart_ok'])
 
 

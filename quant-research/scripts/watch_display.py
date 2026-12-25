@@ -234,7 +234,17 @@ def detail(sector, picks, weekly):
         lines += ['', f'{label} ETF 국내 상위 구성 비교 · '+overlap(picks,domestic,sector)]
     return lines
 
-def render(root,b,results,stock,sector):
+
+def swing_lines(pick):
+    name = link(pick['code'],pick['name'])
+    return [f"**{name} · 약세장 5일 모의 검토** · "
+            f"20일간 {safe(pick['sector'])} ETF 대비 {pick['stock_rs']:+.1%}. 최근 5일 상대강도도 개선됐습니다.", '',
+            f"- 다음 시가가 **{won(pick['floor'])} 이하**면 무효입니다.",
+            f"- 그 외에는 **{won(pick['close'])} 이하**에서만 가상 진입합니다. 하루 안에 닿지 않으면 취소합니다.", '',
+            '기존 중기 진입은 차단 중입니다. 단기 성과는 아직 검증되지 않았습니다.', '']
+
+
+def render(root,b,results,stock,sector,swing=None):
     (root/'close.svg').write_text(header(b),encoding='utf8')
     items = ranked(b)
     coverage = f"일봉 {len(b['bars'])}/{len(b['names'])} · DART " + ('목록 대조' if b['dart_ok'] else '**미확인**')
@@ -250,12 +260,27 @@ def render(root,b,results,stock,sector):
 
     general, reason, picks = stock_plan(stock)
     pension, why, weekly = pension_plan(sector)
-    notes, watching = monitoring(root, b, items, {x['code'] for x in picks})
+    extra = []
+    if swing:
+        review, stats = swing
+        if review['as_of'] != b['as_of']:
+            raise ValueError('review session mismatch')
+        if review['state'] == 'review':
+            extra = review['signals']
+            general = '🟡 '+safe(extra[0]['name'])+' 조건부 검토'
+            reason = safe(extra[0]['sector'])+' 주도주 · 약세장'
+        elif review['state'] == 'unverified':
+            general, reason = '⚪ 단기 판단 보류', '시장 또는 시세 불일치'
+        elif review['state'] == 'empty':
+            reason = '약세장 · 단기 조건 미달'
+    notes, watching = monitoring(root, b, items, {x['code'] for x in picks+extra})
     lines = [f"## 다음 거래일 판단 · {b['as_of']} 종가", '',
              '| 계좌 | 다음 거래일 | 이유 |','|:---|:---|:---|',
              f'| 일반 | **{general}** | {reason} |',
              f'| 연금 ETF | **{pension}** | {why} |','']
     lines += operating_lines(stock, picks, weekly)
+    if extra:
+        lines += swing_lines(extra[0])
     if pension.startswith('🔴') and not weekly:
         lines += ['연금은 해당 지역 지수가 120일선 이상이고 주간 선정까지 통과할 때 다시 검토합니다.', '']
     if notes:
@@ -263,28 +288,33 @@ def render(root,b,results,stock,sector):
     if b['missing'] or not b['dart_ok']:
         lines += [f"⚠️ 관찰 자료 일부 미확인 · {coverage}", '']
     lines += [f"[관심목록 {len(items)}종목과 공시]({BASE}/watch.md) · "
-              "[판단 기준](docs/tasks/T-206.md) · [수집 상태](https://github.com/leobox/YNYM/actions/workflows/early-inception-forward.yml)", '',
+              "[판단 기준](docs/tasks/T-207.md) · [수집 상태](https://github.com/leobox/YNYM/actions/workflows/early-inception-forward.yml)", '',
               '<details><summary>시장 지수 · ETF 순위와 중복 · 수집 시각</summary>', '',
               f"![마감 노트 {b['as_of']} · KODEX 200 최근 60거래일]({BASE}/close.svg)",'',
               f"{b['created_at'][:16].replace('T',' ')} KST 기록 · {coverage}",'',
-              *detail(sector,picks+watching,weekly),'','</details>']
+              *detail(sector,picks+extra+watching,weekly),'','</details>']
     lines += ['','<details><summary>공개 후 5거래일 성과와 체결 가정</summary>','',
               '약세장에도 기록하는 연구입니다. 2021~25년 지지·재돌파의 비용 후 5일 승률은 43.28%로 추천 기준에 미달했습니다. [연구 결과](docs/tasks/T-205.md)', '',
               '| 경로 | 신호 / 완료 | 승률 · 평균 순손익 |','|:---|---:|---:|']
-    for tag in ('지지','재돌파','장후'):
-        m = results['stats'][tag]
+    tracks = dict(results['stats'])
+    if swing:
+        tracks['약세장 단기'] = stats
+    for tag in ('지지','재돌파','장후','약세장 단기'):
+        if tag not in tracks:
+            continue
+        m = tracks[tag]
         perf = f"{m['win']:.1%} · {m['mean']:+.2%}" if m['n'] else '미판정'
         lines.append(f"| {tag} | {m['signals']} / {m['n']} | {perf} |")
     lines += ['', '다음 거래일 08시 전 커밋만 평가합니다. 가격 경로는 전일 종가 이하, 장후 공시 경로는 다음 시가 갭 +8% 이하를 가정합니다. '
               '5거래일째 종가 기준이며 미체결은 대체하지 않습니다. 실제 계좌와 연결하지 않습니다.','',
-              f'[건별 결과]({BASE}/outcomes.json) · [산정 기준](docs/tasks/T-205-protocol.md)','','</details>']
+              f'[약세장 단기 원장](quant-research/data/research/T-207/outcomes.json) · [기존 건별 결과]({BASE}/outcomes.json) · [산정 기준](docs/tasks/T-205-protocol.md)','','</details>']
     return '\n'.join(lines)
 
 
-def publish(path,root,b,results,stock,sector):
+def publish(path,root,b,results,stock,sector,swing=None):
     src = path.read_text(encoding='utf-8-sig')
     if src.count(START)!=1 or src.count(END)!=1 or src.index(START)>src.index(END):
         raise ValueError('CLOSE_WATCH markers')
-    body = (render(root,b,results,stock,sector) if b else
+    body = (render(root,b,results,stock,sector,swing) if b else
             '## ⚪ 일반·연금 판단 보류\n\n자료 검증에 실패했습니다. 아래 이전 기록을 다음 거래일 판단에 사용하지 마세요.')
     path.write_text(src.split(START)[0]+START+'\n'+body+'\n'+END+src.split(END)[1], encoding='utf8')

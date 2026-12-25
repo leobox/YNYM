@@ -3,8 +3,15 @@
 
 | 계좌 | 다음 거래일 | 이유 |
 |:---|:---|:---|
-| 일반 | **🔴 신규 진입 없음** | KODEX 200이 120일선 아래 |
+| 일반 | **🟡 LS 조건부 검토** | 전력설비 주도주 · 약세장 |
 | 연금 ETF | **🔴 신규 편입 없음** | 한·미 모두 120일선 아래 |
+
+**[LS](https://finance.naver.com/item/main.naver?code=006260) · 약세장 5일 모의 검토** · 20일간 전력설비 ETF 대비 +11.5%. 최근 5일 상대강도도 개선됐습니다.
+
+- 다음 시가가 **219,400원 이하**면 무효입니다.
+- 그 외에는 **237,500원 이하**에서만 가상 진입합니다. 하루 안에 닿지 않으면 취소합니다.
+
+기존 중기 진입은 차단 중입니다. 단기 성과는 아직 검증되지 않았습니다.
 
 연금은 해당 지역 지수가 120일선 이상이고 주간 선정까지 통과할 때 다시 검토합니다.
 
@@ -12,7 +19,7 @@
 
 **[이글루](https://finance.naver.com/item/main.naver?code=067920)** · 등록일 +9.8% · 거래대금 5.6배<br>남은 **3거래일** 중 저가가 한 번이라도 **12,270원 미만**이면 지지 확인은 무효입니다. 등록 후 3일째는 고가와 저가 차이도 3,690원 미만이어야 합니다.
 
-[관심목록 32종목과 공시](quant-research/data/research/T-205/watch.md) · [판단 기준](docs/tasks/T-206.md) · [수집 상태](https://github.com/leobox/YNYM/actions/workflows/early-inception-forward.yml)
+[관심목록 32종목과 공시](quant-research/data/research/T-205/watch.md) · [판단 기준](docs/tasks/T-207.md) · [수집 상태](https://github.com/leobox/YNYM/actions/workflows/early-inception-forward.yml)
 
 <details><summary>시장 지수 · ETF 순위와 중복 · 수집 시각</summary>
 
@@ -30,7 +37,7 @@
 | [KODEX AI전력핵심설비](https://finance.naver.com/item/main.naver?code=487240) · 전력설비 · 시장 차단 | +23.6% | -23.5% |
 | [HANARO 원자력iSelect](https://finance.naver.com/item/main.naver?code=434730) · 원자력 · 시장 차단 | +19.1% | -23.8% |
 
-상대강도 관찰 ETF 국내 상위 구성 비교 · ⚠️ 전력설비·원자력 공통 5종목 (각각 70.31%·46.52%, 중복 46.52%)
+상대강도 관찰 ETF 국내 상위 구성 비교 · ⚠️ LS ∈ 전력설비 (12.06%) · ⚠️ 전력설비·원자력 공통 5종목 (각각 70.31%·46.52%, 중복 46.52%)
 
 </details>
 
@@ -43,10 +50,11 @@
 | 지지 | 0 / 0 | 미판정 |
 | 재돌파 | 0 / 0 | 미판정 |
 | 장후 | 0 / 0 | 미판정 |
+| 약세장 단기 | 1 / 0 | 미판정 |
 
 다음 거래일 08시 전 커밋만 평가합니다. 가격 경로는 전일 종가 이하, 장후 공시 경로는 다음 시가 갭 +8% 이하를 가정합니다. 5거래일째 종가 기준이며 미체결은 대체하지 않습니다. 실제 계좌와 연결하지 않습니다.
 
-[건별 결과](quant-research/data/research/T-205/outcomes.json) · [산정 기준](docs/tasks/T-205-protocol.md)
+[약세장 단기 원장](quant-research/data/research/T-207/outcomes.json) · [기존 건별 결과](quant-research/data/research/T-205/outcomes.json) · [산정 기준](docs/tasks/T-205-protocol.md)
 
 </details>
 <!-- CLOSE_WATCH:END -->

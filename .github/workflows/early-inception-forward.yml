@@ -154,6 +154,9 @@ jobs:
           if [ -d quant-research/data/research/T-205 ]; then
             git add quant-research/data/research/T-205
           fi
+          if [ -d quant-research/data/research/T-207 ]; then
+            git add quant-research/data/research/T-207
+          fi
           # 데이터 검증 보류 시에는 outcomes.json 등이 아직 없을 수 있다.
           for output in quant-research/data/research/T-110/outcomes.json quant-research/data/research/T-110/latest.md quant-research/data/research/T-150/latest.md; do
             if [ -f "$output" ]; then
