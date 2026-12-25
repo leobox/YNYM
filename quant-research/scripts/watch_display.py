@@ -1,4 +1,7 @@
 """Small GitHub-native daily summary, plus a searchable full watch page."""
+import json
+
+from research.etf_observer import EXCLUDED, PENSION_INELIGIBLE
 from scripts.next_session_brief import funds, overlap, safe, stocks
 
 BASE = 'quant-research/data/research/T-205'
@@ -64,43 +67,176 @@ def watch_table(b, items, full=False):
     return lines
 
 
-def pension(sector, picks):
+def won(price):
+    return f'{price:,.2f}'.rstrip('0').rstrip('.')+'원'
+
+
+def support_wait(root, book, code, row):
+    """Only display an intact registration from the last three sealed sessions."""
+    age = row['age']
+    if age not in (0, 1, 2) or row['stage'] not in ('등록', '유지', '과열'):
+        return None
+    days = book['calendar'][-age-1:]
+    if len(days) != age+1 or days[0] != row['latest'] or days[-1] != book['as_of']:
+        return None
+    history = []
+    for day in days[:-1]:
+        path = root/'runs'/(day+'.json')
+        if not path.exists():
+            return None
+        earlier = json.loads(path.read_bytes())
+        if earlier['as_of'] != day:
+            return None
+        history.append(earlier)
+    history.append(book)
+    anchor = history[0]['watch'].get(code)
+    if not anchor or anchor['age'] != 0 or anchor.get('ret') is None:
+        return None
+    bars = [h['bars'].get(code) for h in history]
+    if not all(bars):
+        return None
+    op, high, low, close = bars[0]
+    prev = close/(1+anchor['ret'])
+    midpoint = (op+close)/2
+    if (close-op)/prev < .03 or any(bar[2] < midpoint for bar in bars[1:]):
+        return None
+    return midpoint, high-low, 3-age
+
+
+def stock_plan(stock):
+    regime = stock['regime_evaluation']
+    if regime['blocked']:
+        reason = ('KODEX 200이 120일선 아래' if regime.get('reason') == 'KODEX200_BELOW_SMA120'
+                  else '시장 조건 미충족')
+        return '🔴 신규 진입 없음', reason, []
+    picks = stocks(stock, [])
+    breakouts = {x['code'] for x in stock['strategies']['early_inception']['candidates']}
+    if breakouts:
+        return '🟢 진입 검토', '20일 고점 돌파', picks
+    if picks:
+        return '🟡 돌파 대기', '고점 돌파 전', picks
+    return '🔴 신규 진입 없음', '돌파 후보 없음', []
+
+
+def pension_plan(sector):
     result = sector['result']
-    confirmed = result['weekly_rebalance_confirmed']
-    weekly = result['weekly_candidates_b_v11'] if confirmed else []
-    title = '주간 확정' if confirmed else '주간 선정 대기'
-    lines = [f'## 연금계좌 · {title}', '']
+    markets = result['benchmarks']
+    allowed = {region for region, x in markets.items()
+               if x['coverage_ok'] and x.get('close') and x.get('sma120')
+               and x['regime_bullish'] and x['close'] >= x['sma120']}
+    if not all(markets.get(k, {}).get('coverage_ok') and markets[k].get('close')
+               and markets[k].get('sma120') and isinstance(markets[k].get('regime_bullish'), bool)
+               for k in ('KR','US')) and not allowed:
+        return '⚪ 판단 보류', '시장 자료 미확인', []
+    if not allowed:
+        return '🔴 신규 편입 없음', '한·미 모두 120일선 아래', []
+    screen = sector.get('pension_screen_codes')
+    if not screen:
+        return '⚪ 판단 보류', '연금 적격 여부 미확인', []
+    if not result['weekly_rebalance_confirmed']:
+        return '🟡 주간 선정 대기', '주중 교체 없음', []
+    eligible = {x['code'] for x in result['observations']
+                if x['region'] in allowed and x['region_coverage_ok'] and x['regime_bullish']
+                and x['eval_date'] == sector['as_of'] and x['code'] in screen
+                and x['code'] not in sector['unlisted_frozen_codes']
+                and not EXCLUDED.search(x['name']) and not PENSION_INELIGIBLE.search(x['name'])}
+    picks = [x for x in result['weekly_candidates_b_v11']
+             if x['code'] in eligible and x['region'] in allowed
+             and x['reference_qty_30m_krw'] > 0
+             and x['e1_check_lower_exclusive_sma20'] < x['e1_check_upper_inclusive']]
+    if picks:
+        return '🟢 편입 검토', '주간 선정 · 가격 확인 필요', picks
+    return '🔴 신규 편입 없음', '주간 적격 후보 없음', []
+
+
+def operating_lines(stock, picks, weekly):
+    lines = []
+    breakout = {x['code'] for x in stock['strategies']['early_inception']['candidates']}
+    for x in picks:
+        name = link(x['code'],x['name'])
+        level = won(x['prior_h20'])
+        if x['code'] in breakout:
+            lines += [f"🟢 **{name}** · 20일 고점 {level} 돌파. 다음 시가 기준으로 검토합니다. "
+                      "기존 모의 기록은 진입가 대비 −7% 또는 추세 이탈 시 종료하며 최장 20거래일입니다.", '']
+        else:
+            lines += [f"🟡 **{name}** · 20일 고점 {level} 돌파 전입니다. 종가 돌파 여부만 확인하세요.", '']
+    for x in weekly:
+        lo = won(x['e1_check_lower_exclusive_sma20'])
+        hi = won(x['e1_check_upper_inclusive'])
+        lines += [f"🟢 **{link(x['code'],x['name'])}** · 주간 {safe(x['sector'])} 선정. "
+                  f"다음 거래일 한 번 확인해 **{lo} 초과 ~ {hi} 이하**에서만 검토합니다. "
+                  "범위 밖이면 건너뜁니다.", '']
     if weekly:
-        screen = sector.get('pension_screen_codes')
-        lines += ['주간 확정 목록 중 연금 필터 통과분은 ' +
-                  (' · '.join(link(x['code'],x['name']) for x in weekly
-                              if screen and x['code'] in screen) or '없음 또는 미확인'), '']
-    else:
-        lines += [('주간 조건 충족 없음' if confirmed else '주중 순위로 교체하지 않습니다.') +
-                  ' 아래는 상대강도 관찰용입니다.', '']
-    etfs = funds(sector)
-    if not etfs:
-        return lines+['관찰 조건을 충족한 ETF가 없습니다.']
-    lines += ['| ETF | 시장 · 상태 | 20일 상대강도 |','|:---|:---|---:|']
-    for x in etfs:
-        heat = ' · 2ATR 초과' if (x.get('ext_atr20') or 0) > 2 else ''
-        lines.append(f"| {link(x['code'],x['name'])} | {safe(x['label'])}{heat} | {x['rs20']:+.1%} |")
-    domestic = [x for x in etfs if x['region']=='KR']
-    if domestic:
-        lines += ['', '화면 내 국내 종목과 ETF 상위 구성 비교 · '+overlap(picks,domestic,sector)]
-    if len(domestic) != len(etfs):
-        lines += ['', '해외 기초지수 ETF는 국내 구성 비교에서 제외합니다.']
+        lines += ['ETF는 고정 만기 없이 20일선 이틀 연속 하회, 진입가 대비 2ATR 하락 또는 지역 시장 조건 이탈을 확인합니다.', '']
     return lines
 
+
+def monitoring(root, b, items, excluded):
+    """Research never populates either account's operating candidates."""
+    notes, watching = [], []
+    signals = {}
+    for signal in b['signals']:
+        signals.setdefault(signal['code'], []).append(signal['track'])
+    for code, row in sorted(items, key=lambda item: item[0] not in signals):
+        if code in excluded or code not in b['bars']:
+            continue
+        name = link(code,row['name'])
+        tracks = signals.get(code, [])
+        if tracks:
+            why = []
+            for track in tracks:
+                if track == '장후':
+                    events = [x for x in row['filings'] if x['event']]
+                    if events and b['dart_ok']:
+                        why.append('장후 공시 '+dart(dict(filings=events))+' · 호재 여부 미확인')
+                else:
+                    why.append('3일 지지 확인' if track == '지지' else '수축 후 10일 고점 재돌파')
+            if not why:
+                continue
+            note = f"**{name}** · " + ' / '.join(why) + '. 5거래일 가상 성과만 기록합니다.'
+        else:
+            wait = support_wait(root,b,code,row)
+            if not wait:
+                continue
+            mid, width, left = wait
+            cause = (f"등록일 {row['ret']:+.1%} · 거래대금 {row['ratio']:.1f}배" if row['age']==0
+                     else f"등록 후 {row['age']}거래일 지지")
+            note = (f"**{name}** · {cause}<br>"
+                    f"남은 **{left}거래일** 중 저가가 한 번이라도 **{won(mid)} 미만**이면 지지 확인은 무효입니다. "
+                    f"등록 후 3일째는 고가와 저가 차이도 {won(width)} 미만이어야 합니다.")
+        notes += [note, '']
+        watching.append(dict(row,code=code))
+        if len(watching) == 3:
+            break
+    return notes, watching
+
+
+def detail(sector, picks, weekly):
+    result = sector['result']
+    lines = []
+    for region,label in [('KR','한국'),('US','미국')]:
+        x = result['benchmarks'][region]
+        if x['coverage_ok'] and x.get('sma120') and x.get('close'):
+            lines += [f"- {label} · {safe(x['benchmark_name'])} {won(x['close'])} / "
+                      f"120일선 {won(x['sma120'])} ({x['close']/x['sma120']-1:+.1%})"]
+        else:
+            lines += [f'- {label} · 자료 미확인']
+    etfs = funds(sector) if sector.get('pension_screen_codes') else []
+    if etfs:
+        lines += ['', '상대강도 순위는 편입 신호가 아닙니다. 20일 상대강도는 지수와의 차이이고 60일 등락은 ETF 자체 수익률입니다.', '',
+                  '| ETF | 20일 상대강도 | 60일 등락 |','|:---|---:|---:|']
+        for x in etfs:
+            absolute = '미확인' if x.get('ret60_total') is None else f"{x['ret60_total']:+.1%}"
+            lines.append(f"| {link(x['code'],x['name'])} · {safe(x['label'])} | {x['rs20']:+.1%} | {absolute} |")
+    domestic = [x for x in weekly or etfs if x['region']=='KR']
+    if domestic:
+        label = '주간 검토' if weekly else '상대강도 관찰'
+        lines += ['', f'{label} ETF 국내 상위 구성 비교 · '+overlap(picks,domestic,sector)]
+    return lines
 
 def render(root,b,results,stock,sector):
     (root/'close.svg').write_text(header(b),encoding='utf8')
     items = ranked(b)
-    new = [(c,r) for c,r in items if r['age']==0]
-    focus = [(c,r) for c,r in items if r['stage'] in ('지지','재돌파') or r['filings']]
-    fresh = [(c,r) for c,r in new if not r['filings']]
-    event = [x for x in b['signals'] if x['track']=='장후']
-    ready = len(b['signals'])-len(event)
     coverage = f"일봉 {len(b['bars'])}/{len(b['names'])} · DART " + ('목록 대조' if b['dart_ok'] else '**미확인**')
     facts = [f"# 관심목록 · {b['as_of']}",'',coverage,'',
              '등록일을 첫날로 계산합니다. 초기 등록일은 일봉에서 복원한 값이며 과거에 공개한 신호가 아닙니다. '
@@ -111,37 +247,29 @@ def render(root,b,results,stock,sector):
              '', '시세 미확인 · '+(', '.join(b['missing']) or '없음'),'',
              '[당일 기록](runs/'+b['as_of']+'.json) · [가상 성과](outcomes.json) · [처음으로](../../../../README.md)']
     (root/'watch.md').write_text('\n'.join(facts)+'\n',encoding='utf8')
-    market = []
-    for region,label in [('KR','한국'),('US','미국')]:
-        bench = sector['result']['benchmarks'][region]
-        if bench['coverage_ok'] and bench.get('sma120') and bench.get('close'):
-            market.append(f"{label} **{'허용' if bench['regime_bullish'] else '차단'}** "
-                          f"({bench['close']/bench['sma120']-1:+.1%})")
-        else:
-            market.append(label+' 미확인')
-    lines = [f"![마감 노트 {b['as_of']} · KODEX 200 최근 60거래일]({BASE}/close.svg)",'',
-             f"**{b['as_of']} 종가** · {b['created_at'][5:16].replace('T',' ')} KST 기록 · {coverage}",'',
-             ' / '.join(market)+' · 지역 지수 120일선 대비','',
-             f"[전체 관심목록 {len(items)}종목]({BASE}/watch.md)　 [검증 결과](docs/tasks/T-205.md)　 "
-             "[수집 상태](https://github.com/leobox/YNYM/actions/workflows/early-inception-forward.yml)",'',
-             '## 일반계좌 · '+('신규 진입 차단' if stock['regime_evaluation']['blocked'] else '기존 시장 조건 통과'),'',
-             f"**등록·갱신 {len(new)}**　 **지지·재돌파 {ready}**　 **장후 공시 경로 {len(event) if b['dart_ok'] else '미확인'}**",'',
-             '> 관찰 전용입니다. 2021~25년 지지·재돌파의 비용 후 5일 승률은 43.28%로 추천 기준에 미달했습니다.','']
-    focus = focus[:5]
-    fresh = fresh[:min(3,5-len(focus))]
-    shown = focus+fresh
-    if focus:
-        lines += ['### 지지·재돌파 또는 관련 공시','',*watch_table(b,focus[:5]),'']
-    else:
-        lines += ['지지·재돌파가 없습니다.','']
-    if fresh:
-        lines += ['### 새로 등록하거나 갱신한 종목','',*watch_table(b,fresh[:3]),'']
-    lines += ['등록 당일·대금 10배 이상은 추격 제외. 장후 실적·계약 원공시는 호재 여부를 직접 확인하세요.','']
-    if not stock['regime_evaluation']['blocked']:
-        legacy = stocks(stock,[])
-        lines += ['기존 전략 · '+(' / '.join(link(x['code'],x['name'])+' '+x['label'] for x in legacy) or '없음'),'']
-    lines += pension(sector,[dict(r,code=c) for c,r in shown])
+
+    general, reason, picks = stock_plan(stock)
+    pension, why, weekly = pension_plan(sector)
+    notes, watching = monitoring(root, b, items, {x['code'] for x in picks})
+    lines = [f"## 다음 거래일 판단 · {b['as_of']} 종가", '',
+             '| 계좌 | 다음 거래일 | 이유 |','|:---|:---|:---|',
+             f'| 일반 | **{general}** | {reason} |',
+             f'| 연금 ETF | **{pension}** | {why} |','']
+    lines += operating_lines(stock, picks, weekly)
+    if pension.startswith('🔴') and not weekly:
+        lines += ['연금은 해당 지역 지수가 120일선 이상이고 주간 선정까지 통과할 때 다시 검토합니다.', '']
+    if notes:
+        lines += ['### 🟡 관심종목 · 매수 없이 관찰', '', *notes]
+    if b['missing'] or not b['dart_ok']:
+        lines += [f"⚠️ 관찰 자료 일부 미확인 · {coverage}", '']
+    lines += [f"[관심목록 {len(items)}종목과 공시]({BASE}/watch.md) · "
+              "[판단 기준](docs/tasks/T-206.md) · [수집 상태](https://github.com/leobox/YNYM/actions/workflows/early-inception-forward.yml)", '',
+              '<details><summary>시장 지수 · ETF 순위와 중복 · 수집 시각</summary>', '',
+              f"![마감 노트 {b['as_of']} · KODEX 200 최근 60거래일]({BASE}/close.svg)",'',
+              f"{b['created_at'][:16].replace('T',' ')} KST 기록 · {coverage}",'',
+              *detail(sector,picks+watching,weekly),'','</details>']
     lines += ['','<details><summary>공개 후 5거래일 성과와 체결 가정</summary>','',
+              '약세장에도 기록하는 연구입니다. 2021~25년 지지·재돌파의 비용 후 5일 승률은 43.28%로 추천 기준에 미달했습니다. [연구 결과](docs/tasks/T-205.md)', '',
               '| 경로 | 신호 / 완료 | 승률 · 평균 순손익 |','|:---|---:|---:|']
     for tag in ('지지','재돌파','장후'):
         m = results['stats'][tag]
@@ -158,5 +286,5 @@ def publish(path,root,b,results,stock,sector):
     if src.count(START)!=1 or src.count(END)!=1 or src.index(START)>src.index(END):
         raise ValueError('CLOSE_WATCH markers')
     body = (render(root,b,results,stock,sector) if b else
-            '## 마감 노트 · 갱신 보류\n\n당일 자료 검증에 실패했습니다. 아래 기록의 기준일을 확인하세요.')
+            '## ⚪ 일반·연금 판단 보류\n\n자료 검증에 실패했습니다. 아래 이전 기록을 다음 거래일 판단에 사용하지 마세요.')
     path.write_text(src.split(START)[0]+START+'\n'+body+'\n'+END+src.split(END)[1], encoding='utf8')
