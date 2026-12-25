@@ -160,7 +160,16 @@ python() {
         source = WORKFLOW.read_text(encoding='utf-8')
         self.assertIn('workflow_dispatch:', source)
         self.assertIn('--universe-cadence quarterly', source)
-        self.assertEqual(2, source.count('continue-on-error: true'))
+        self.assertEqual(3, source.count('continue-on-error: true'))
+        self.assertIn('id: watch', source)
+        self.assertIn('git add quant-research/data/research/T-205', source)
+        self.assertIn("cron: '17 11 * * 1-5'", source)
+        self.assertIn("cron: '43 13 * * 1-5'", source)
+        self.assertIn('hour >= 20 || hour < 8', source)
+        watch_failed = self.run_shell(
+            'Summarize panel outcomes', '', STOCK_OUTCOME='success', SECTOR_OUTCOME='success',
+            WATCH_OUTCOME='failure', PUBLISH_OUTCOME='success')
+        self.assertNotEqual(0, watch_failed.returncode)
         self.assertIn('id: stock_panel', source)
         self.assertIn('id: sector_panel', source)
         self.assertNotIn('run_etf_observation.py', source)

@@ -2,9 +2,9 @@ name: Daily Stock & Pension ETF Brief
 
 on:
   schedule:
-    # KST weekdays 16:17 and 19:43. Avoid top-of-hour traffic. Dispatch remains available.
-    - cron: '17 7 * * 1-5'
-    - cron: '43 10 * * 1-5'
+    # KST weekdays 20:17 and 22:43, after the NXT session. Avoid top-of-hour traffic. Dispatch remains available.
+    - cron: '17 11 * * 1-5'
+    - cron: '43 13 * * 1-5'
   workflow_dispatch:
 
 concurrency:
@@ -17,7 +17,7 @@ permissions:
 jobs:
   update-readme:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -34,10 +34,21 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install numpy pandas requests
+          pip install numpy pandas requests beautifulsoup4
+
+      - name: Check closed session
+        id: clock
+        run: |
+          hour=$(TZ=Asia/Seoul date +%-H)
+          if (( hour >= 20 || hour < 8 )); then
+            echo "closed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "08~20 KST 장중 실행은 일봉 봉인을 건너뜁니다." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Update Stock 20d Breakout & Market Regime Panel
         id: stock_panel
+        if: steps.clock.outputs.closed == 'true'
         continue-on-error: true
         env:
           TZ: Asia/Seoul
@@ -86,6 +97,7 @@ jobs:
 
       - name: Update Sector RS v1.0 Observation Panel
         id: sector_panel
+        if: steps.clock.outputs.closed == 'true'
         continue-on-error: true
         env:
           TZ: Asia/Seoul
@@ -98,6 +110,7 @@ jobs:
 
       - name: Build next session watchlists
         id: brief
+        if: steps.clock.outputs.closed == 'true'
         run: |
           set -euo pipefail
           python quant-research/scripts/next_session_brief.py \
@@ -108,8 +121,17 @@ jobs:
             echo "degraded=true" >> "$GITHUB_OUTPUT"
           }
 
+      - name: Update close watch and five-session journal
+        id: watch
+        if: steps.clock.outputs.closed == 'true'
+        continue-on-error: true
+        run: |
+          python quant-research/scripts/close_watch.py \
+            "$RUNNER_TEMP/stock-receipt.json" "$RUNNER_TEMP/etf-receipt.json"
+
       - name: Commit and push README update
         id: publish_step
+        if: steps.clock.outputs.closed == 'true'
         run: |
           set -euo pipefail
           # 분기 고정 종목군 스냅샷은 보존하고 임시 수집 자료만 정리한다.
@@ -128,6 +150,9 @@ jobs:
           fi
           if [ -d quant-research/data/research/T-198 ]; then
             git add quant-research/data/research/T-198
+          fi
+          if [ -d quant-research/data/research/T-205 ]; then
+            git add quant-research/data/research/T-205
           fi
           # 데이터 검증 보류 시에는 outcomes.json 등이 아직 없을 수 있다.
           for output in quant-research/data/research/T-110/outcomes.json quant-research/data/research/T-110/latest.md quant-research/data/research/T-150/latest.md; do
@@ -156,9 +181,25 @@ jobs:
             sleep $((3 * attempt))
           done
 
+      - name: Check public watch sources on manual runs
+        if: github.event_name == 'workflow_dispatch' && steps.watch.outcome == 'success'
+        working-directory: quant-research
+        run: |
+          python - <<'PY'
+          from scripts.close_watch import ROOT, read, source
+          snapshot = read(sorted((ROOT/'runs').glob('*.json'))[-1])
+          day = snapshot['as_of']
+          for market in ('KOSPI','KOSDAQ'):
+              print(market, len(source.liquid(market, day)))
+          print('DART companies', len(source.disclosures(day, snapshot['names'])))
+          if str(source.fetch('069500')[0].index[-1].date()) != day:
+              raise ValueError('chart session mismatch')
+          PY
+
       - name: Summarize panel outcomes
-        if: always()
+        if: always() && steps.clock.outputs.closed == 'true'
         env:
+          WATCH_OUTCOME: ${{ steps.watch.outcome }}
           STOCK_OUTCOME: ${{ steps.stock_panel.outcome }}
           SECTOR_OUTCOME: ${{ steps.sector_panel.outcome }}
           PUBLISH_OUTCOME: ${{ steps.publish_step.outcome }}
@@ -169,11 +210,16 @@ jobs:
             echo "### Daily Observation Workflow Summary"
             echo "| Panel | Outcome |"
             echo "|:---|:---|"
-            echo "| Regime & Stock (`DUAL_FORWARD`) | \`${STOCK_OUTCOME}\` |"
-            echo "| ETF (`SECTOR_V1`) | \`${SECTOR_OUTCOME}\` |"
+            echo "| Regime & Stock (DUAL_FORWARD) | \`${STOCK_OUTCOME}\` |"
+            echo "| ETF (SECTOR_V1) | \`${SECTOR_OUTCOME}\` |"
+            echo "| Close watch | ${WATCH_OUTCOME:-unknown} |"
             echo "| Next session degraded | ${BRIEF_DEGRADED:-false} |"
-            echo "| Publish (`README.md`) | \`${PUBLISH_OUTCOME}\` |"
+            echo "| Publish (README.md) | \`${PUBLISH_OUTCOME}\` |"
           } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+          if [ "${WATCH_OUTCOME:-success}" != "success" ]; then
+            echo "::error::Close watch incomplete"
+            exit 1
+          fi
           if [ "${BRIEF_DEGRADED:-}" = "true" ]; then
             echo "::error::Next session brief incomplete"
             exit 1

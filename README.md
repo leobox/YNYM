@@ -1,3 +1,60 @@
+<!-- CLOSE_WATCH:START -->
+![마감 노트 2026-12-24 · KODEX 200 최근 60거래일](quant-research/data/research/T-205/close.svg)
+
+**2026-12-24 종가** · 12-25 21:13 KST 기록 · 일봉 355/355 · DART 목록 대조
+
+한국 **차단** (-16.2%) / 미국 **차단** (-4.7%) · 지역 지수 120일선 대비
+
+[전체 관심목록 32종목](quant-research/data/research/T-205/watch.md)　 [검증 결과](docs/tasks/T-205.md)　 [수집 상태](https://github.com/leobox/YNYM/actions/workflows/early-inception-forward.yml)
+
+## 일반계좌 · 신규 진입 차단
+
+**등록·갱신 1**　 **지지·재돌파 0**　 **장후 공시 경로 0**
+
+> 관찰 전용입니다. 2021~25년 지지·재돌파의 비용 후 5일 승률은 43.28%로 추천 기준에 미달했습니다.
+
+### 지지·재돌파 또는 관련 공시
+
+| 종목 · 종가 | 단계 · 대금 | 동료 · 공시 |
+|:---|:---|:---|
+| [SK디스커버리](https://finance.naver.com/item/main.naver?code=006120) `006120`<br>78,600원 (+4.8%) | **유지** · 1.8배<br>56/60일 | 한텍 · 비에이치아이 · 화신정공<br>[17:11 &#91;기재정정&#93; 타법인주식및출자증권취득결정](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261224800838) · [15:54 &#91;기재정정&#93; 타법인주식및출자증권취득결정(자회사의 주요경영사항)](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261224800527) |
+
+### 새로 등록하거나 갱신한 종목
+
+| 종목 · 종가 | 단계 · 대금 | 동료 · 공시 |
+|:---|:---|:---|
+| [이글루](https://finance.naver.com/item/main.naver?code=067920) `067920`<br>13,040원 (+9.8%) | **등록** · 5.6배<br>1/60일 | 인스피언 |
+
+등록 당일·대금 10배 이상은 추격 제외. 장후 실적·계약 원공시는 호재 여부를 직접 확인하세요.
+
+## 연금계좌 · 주간 선정 대기
+
+주중 순위로 교체하지 않습니다. 아래는 상대강도 관찰용입니다.
+
+| ETF | 시장 · 상태 | 20일 상대강도 |
+|:---|:---|---:|
+| [KODEX AI전력핵심설비](https://finance.naver.com/item/main.naver?code=487240) | 전력설비 · 시장 차단 | +23.6% |
+| [HANARO 원자력iSelect](https://finance.naver.com/item/main.naver?code=434730) | 원자력 · 시장 차단 | +19.1% |
+
+화면 내 국내 종목과 ETF 상위 구성 비교 · ⚠️ 전력설비·원자력 공통 5종목 (각각 70.31%·46.52%, 중복 46.52%)
+
+<details><summary>공개 후 5거래일 성과와 체결 가정</summary>
+
+| 경로 | 신호 / 완료 | 승률 · 평균 순손익 |
+|:---|---:|---:|
+| 지지 | 0 / 0 | 미판정 |
+| 재돌파 | 0 / 0 | 미판정 |
+| 장후 | 0 / 0 | 미판정 |
+
+다음 거래일 08시 전 커밋만 평가합니다. 가격 경로는 전일 종가 이하, 장후 공시 경로는 다음 시가 갭 +8% 이하를 가정합니다. 5거래일째 종가 기준이며 미체결은 대체하지 않습니다. 실제 계좌와 연결하지 않습니다.
+
+[건별 결과](quant-research/data/research/T-205/outcomes.json) · [산정 기준](docs/tasks/T-205-protocol.md)
+
+</details>
+<!-- CLOSE_WATCH:END -->
+
+<details><summary>기존 일별 비교 목록 · 추세 연구와 누적 성과</summary>
+
 <!-- NEXT_SESSION:START -->
 ## 다음 거래일 검토 목록
 
@@ -57,6 +114,8 @@
 
 </details>
 <!-- NEXT_SESSION:END -->
+
+</details>
 
 <details>
 <summary>시장 레짐과 기존 전략 상세 기록</summary>
