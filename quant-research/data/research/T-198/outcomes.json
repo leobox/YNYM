@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-24",
+  "as_of": "2026-12-28",
   "fees": {
     "side": 0.00065,
     "stock_exit_extra": 0.0018
@@ -31,7 +31,12 @@
           "status": "대기"
         },
         "5": {
-          "status": "대기"
+          "entry": 59600.0,
+          "entry_day": "2026-12-21",
+          "exit": 57600.0,
+          "exit_day": "2026-12-28",
+          "net_pct": -3.655107,
+          "status": "완료"
         }
       },
       "signal": "추세 연구 · 시장 차단",
@@ -63,7 +68,12 @@
           "status": "대기"
         },
         "5": {
-          "status": "대기"
+          "entry": 38500.0,
+          "entry_day": "2026-12-21",
+          "exit": 39000.0,
+          "exit_day": "2026-12-28",
+          "net_pct": 0.984879,
+          "status": "완료"
         }
       },
       "signal": "추세 연구 · 시장 차단",
@@ -95,7 +105,12 @@
           "status": "대기"
         },
         "5": {
-          "status": "대기"
+          "entry": 115500.0,
+          "entry_day": "2026-12-21",
+          "exit": 107400.0,
+          "exit_day": "2026-12-28",
+          "net_pct": -7.30106,
+          "status": "완료"
         }
       },
       "signal": "추세 연구 · 시장 차단",
@@ -401,7 +416,12 @@
       "name": "맥쿼리인프라",
       "outcomes": {
         "1": {
-          "status": "대기"
+          "entry": 9590.0,
+          "entry_day": "2026-12-28",
+          "exit": 9620.0,
+          "exit_day": "2026-12-28",
+          "net_pct": 0.002058,
+          "status": "완료"
         },
         "10": {
           "status": "대기"
@@ -428,7 +448,12 @@
       "name": "메지온",
       "outcomes": {
         "1": {
-          "status": "대기"
+          "entry": 72800.0,
+          "entry_day": "2026-12-28",
+          "exit": 71700.0,
+          "exit_day": "2026-12-28",
+          "net_pct": -1.816107,
+          "status": "완료"
         },
         "10": {
           "status": "대기"
@@ -455,7 +480,12 @@
       "name": "맥쿼리인프라",
       "outcomes": {
         "1": {
-          "status": "대기"
+          "entry": 9590.0,
+          "entry_day": "2026-12-28",
+          "exit": 9620.0,
+          "exit_day": "2026-12-28",
+          "net_pct": 0.002058,
+          "status": "완료"
         },
         "10": {
           "status": "대기"
@@ -482,7 +512,12 @@
       "name": "메지온",
       "outcomes": {
         "1": {
-          "status": "대기"
+          "entry": 72800.0,
+          "entry_day": "2026-12-28",
+          "exit": 71700.0,
+          "exit_day": "2026-12-28",
+          "net_pct": -1.816107,
+          "status": "완료"
         },
         "10": {
           "status": "대기"
@@ -509,6 +544,38 @@
       "name": "대원전선",
       "outcomes": {
         "1": {
+          "entry": 11040.0,
+          "entry_day": "2026-12-28",
+          "exit": 10900.0,
+          "exit_day": "2026-12-28",
+          "net_pct": -1.573986,
+          "status": "완료"
+        },
+        "10": {
+          "status": "대기"
+        },
+        "20": {
+          "status": "대기"
+        },
+        "5": {
+          "status": "대기"
+        }
+      },
+      "signal": "추세 연구 · 시장 차단",
+      "state": "유지"
+    },
+    {
+      "change_pct": -3.0249,
+      "close": 10900.0,
+      "code": "006340",
+      "day": "2026-12-28",
+      "first": "2026-12-21",
+      "first_close": 11240.0,
+      "group": "일반",
+      "market": "KOSPI",
+      "name": "대원전선",
+      "outcomes": {
+        "1": {
           "status": "대기"
         },
         "10": {
@@ -523,6 +590,60 @@
       },
       "signal": "추세 연구 · 시장 차단",
       "state": "유지"
+    },
+    {
+      "change_pct": 0.0,
+      "close": 20700.0,
+      "code": "458870",
+      "day": "2026-12-28",
+      "first": "2026-12-28",
+      "first_close": 20700.0,
+      "group": "일반",
+      "market": "KOSDAQ",
+      "name": "씨어스",
+      "outcomes": {
+        "1": {
+          "status": "대기"
+        },
+        "10": {
+          "status": "대기"
+        },
+        "20": {
+          "status": "대기"
+        },
+        "5": {
+          "status": "대기"
+        }
+      },
+      "signal": "추세 연구 · 시장 차단",
+      "state": "신규"
+    },
+    {
+      "change_pct": 0.3484,
+      "close": 57600.0,
+      "code": "006110",
+      "day": "2026-12-28",
+      "first": "2026-12-18",
+      "first_close": 57400.0,
+      "group": "일반",
+      "market": "KOSPI",
+      "name": "삼아알미늄",
+      "outcomes": {
+        "1": {
+          "status": "대기"
+        },
+        "10": {
+          "status": "대기"
+        },
+        "20": {
+          "status": "대기"
+        },
+        "5": {
+          "status": "대기"
+        }
+      },
+      "signal": "추세 연구 · 시장 차단",
+      "state": "재등장"
     },
     {
       "change_pct": 0.0,
@@ -550,7 +671,12 @@
           "status": "대기"
         },
         "5": {
-          "status": "대기"
+          "entry": 27850.0,
+          "entry_day": "2026-12-21",
+          "exit": 27200.0,
+          "exit_day": "2026-12-28",
+          "net_pct": -2.460815,
+          "status": "완료"
         }
       },
       "signal": "전력설비 · 시장 차단",
@@ -582,7 +708,12 @@
           "status": "대기"
         },
         "5": {
-          "status": "대기"
+          "entry": 6080.0,
+          "entry_day": "2026-12-21",
+          "exit": 6110.0,
+          "exit_day": "2026-12-28",
+          "net_pct": 0.362864,
+          "status": "완료"
         }
       },
       "signal": "건설 · 시장 차단",
@@ -792,7 +923,12 @@
       "name": "KODEX AI전력핵심설비",
       "outcomes": {
         "1": {
-          "status": "대기"
+          "entry": 27270.0,
+          "entry_day": "2026-12-28",
+          "exit": 27200.0,
+          "exit_day": "2026-12-28",
+          "net_pct": -0.386274,
+          "status": "완료"
         },
         "10": {
           "status": "대기"
@@ -819,7 +955,12 @@
       "name": "HANARO 원자력iSelect",
       "outcomes": {
         "1": {
-          "status": "대기"
+          "entry": 42790.0,
+          "entry_day": "2026-12-28",
+          "exit": 42430.0,
+          "exit_day": "2026-12-28",
+          "net_pct": -0.970141,
+          "status": "완료"
         },
         "10": {
           "status": "대기"
@@ -833,6 +974,60 @@
       },
       "signal": "원자력 · 시장 차단",
       "state": "유지"
+    },
+    {
+      "change_pct": 0.0,
+      "close": 25845.0,
+      "code": "091180",
+      "day": "2026-12-28",
+      "first": "2026-12-28",
+      "first_close": 25845.0,
+      "group": "ETF",
+      "market": null,
+      "name": "KODEX 자동차",
+      "outcomes": {
+        "1": {
+          "status": "대기"
+        },
+        "10": {
+          "status": "대기"
+        },
+        "20": {
+          "status": "대기"
+        },
+        "5": {
+          "status": "대기"
+        }
+      },
+      "signal": "자동차 · 시장 차단",
+      "state": "신규"
+    },
+    {
+      "change_pct": 1.2428,
+      "close": 6110.0,
+      "code": "117700",
+      "day": "2026-12-28",
+      "first": "2026-12-18",
+      "first_close": 6035.0,
+      "group": "ETF",
+      "market": null,
+      "name": "KODEX 건설",
+      "outcomes": {
+        "1": {
+          "status": "대기"
+        },
+        "10": {
+          "status": "대기"
+        },
+        "20": {
+          "status": "대기"
+        },
+        "5": {
+          "status": "대기"
+        }
+      },
+      "signal": "건설 · 시장 차단",
+      "state": "재등장"
     }
   ],
   "rule": "next_open_close_v1",
