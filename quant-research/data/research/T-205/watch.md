@@ -1,4 +1,4 @@
-# 관심목록 · 2026-12-28
+# 관심목록 · 2026-12-29
 
 일봉 357/357 · DART 목록 대조
 
@@ -8,46 +8,46 @@
 
 | 종목 · 종가 | 단계 · 대금 | 동료 · 공시 |
 |:---|:---|:---|
-| [디아이](https://finance.naver.com/item/main.naver?code=003160) `003160`<br>28,350원 (-4.2%) | **유지** · 0.5배<br>60/60일<br>최초 2026-10-01<br>최근 2026-10-01 | 없음<br>[10:17 단일판매ㆍ공급계약체결(자율공시)](https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261228800116) |
-| [마크로젠](https://finance.naver.com/item/main.naver?code=038290) `038290`<br>24,300원 (+23.5%) | **등록** · 284.3배<br>1/60일<br>최초 2026-12-21<br>최근 2026-12-28 | 큐리오시스 · 현대차 · 바이오니아 · 토모큐브 · 디아이씨 |
-| [바이오톡스텍](https://finance.naver.com/item/main.naver?code=086040) `086040`<br>4,235원 (+31.7%) | **등록** · 308.6배<br>1/60일<br>최초 2026-12-28<br>최근 2026-12-28 | 현대차 · 오가노이드사이언스 · 삼표시멘트 |
-| [네오오토](https://finance.naver.com/item/main.naver?code=212560) `212560`<br>17,890원 (+8.4%) | **등록** · 6.8배<br>1/60일<br>최초 2026-12-14<br>최근 2026-12-28 | 화신정공 · 아주IB투자 |
-| [GC메디아이](https://finance.naver.com/item/main.naver?code=032620) `032620`<br>4,475원 (+9.1%) | **등록** · 457.1배<br>1/60일<br>최초 2026-12-17<br>최근 2026-12-28 | 없음 |
-| [KH바텍](https://finance.naver.com/item/main.naver?code=060720) `060720`<br>18,340원 (+13.3%) | **등록** · 6.7배<br>1/60일<br>최초 2026-12-28<br>최근 2026-12-28 | 없음 |
-| [이글루](https://finance.naver.com/item/main.naver?code=067920) `067920`<br>15,290원 (+17.3%) | **등록** · 6.7배<br>1/60일<br>최초 2026-12-07<br>최근 2026-12-28 | 없음 |
-| [DB](https://finance.naver.com/item/main.naver?code=012030) `012030`<br>2,360원 (-8.3%) | **유지** · 1.4배<br>3/60일<br>최초 2026-10-15<br>최근 2026-12-23 | LS에코에너지 · 현대비앤지스틸 · 강원에너지 |
-| [비아트론](https://finance.naver.com/item/main.naver?code=141000) `141000`<br>14,720원 (-1.7%) | **유지** · 1.3배<br>50/60일<br>최초 2026-10-07<br>최근 2026-10-19 | 삼미금속 · 삼표시멘트 · 비에이치아이 |
-| [SK디스커버리](https://finance.naver.com/item/main.naver?code=006120) `006120`<br>77,200원 (-1.8%) | **유지** · 0.7배<br>57/60일<br>최초 2026-10-07<br>최근 2026-10-07 | 화신정공 · 아주IB투자 · 비에이치아이 |
-| [태양금속](https://finance.naver.com/item/main.naver?code=004100) `004100`<br>4,745원 (+9.3%) | **유지** · 4.1배<br>10/60일<br>최초 2026-12-14<br>최근 2026-12-14 | 아주IB투자 · 화신정공 |
-| [파이오링크](https://finance.naver.com/item/main.naver?code=170790) `170790`<br>28,750원 (+14.3%) | **유지** · 1.7배<br>10/60일<br>최초 2026-12-07<br>최근 2026-12-14 | 윈스테크넷 · 이글루 |
-| [엑스게이트](https://finance.naver.com/item/main.naver?code=356680) `356680`<br>25,800원 (-6.4%) | **유지** · 0.6배<br>14/60일<br>최초 2026-12-04<br>최근 2026-12-08 | 드림시큐리티 · 우리넷 |
-| [아이씨티케이](https://finance.naver.com/item/main.naver?code=456010) `456010`<br>28,450원 (-11.4%) | **유지** · 1.4배<br>17/60일<br>최초 2026-12-03<br>최근 2026-12-03 | 드림시큐리티 · 한컴위드 |
-| [한컴위드](https://finance.naver.com/item/main.naver?code=054920) `054920`<br>7,450원 (+4.1%) | **유지** · 2.1배<br>4/60일<br>최초 2026-12-22<br>최근 2026-12-22 | 드림시큐리티 |
-| [지씨지놈](https://finance.naver.com/item/main.naver?code=340450) `340450`<br>14,530원 (+3.2%) | **유지** · 3.4배<br>4/60일<br>최초 2026-09-30<br>최근 2026-12-22 | 토모큐브 |
-| [윈스테크넷](https://finance.naver.com/item/main.naver?code=136540) `136540`<br>25,500원 (-5.9%) | **유지** · 2.6배<br>5/60일<br>최초 2026-12-07<br>최근 2026-12-21 | 이글루 |
-| [샌즈랩](https://finance.naver.com/item/main.naver?code=411080) `411080`<br>7,860원 (-5.2%) | **유지** · 0.3배<br>10/60일<br>최초 2026-12-14<br>최근 2026-12-14 | 드림시큐리티 |
-| [에스피소프트](https://finance.naver.com/item/main.naver?code=443670) `443670`<br>6,080원 (-4.9%) | **유지** · 0.2배<br>13/60일<br>최초 2026-12-07<br>최근 2026-12-09 | 이글루 |
-| [한국정보인증](https://finance.naver.com/item/main.naver?code=053300) `053300`<br>9,680원 (-3.3%) | **유지** · 2.5배<br>14/60일<br>최초 2026-12-04<br>최근 2026-12-08 | 한컴위드 |
-| [라온시큐어](https://finance.naver.com/item/main.naver?code=042510) `042510`<br>26,700원 (-5.0%) | **유지** · 0.8배<br>20/60일<br>최초 2026-10-07<br>최근 2026-11-30 | 윈스테크넷 |
-| [안랩](https://finance.naver.com/item/main.naver?code=053800) `053800`<br>410,000원 (+14.5%) | **유지** · 2.4배<br>23/60일<br>최초 2026-10-06<br>최근 2026-11-25 | 윈스테크넷 |
-| [지니언스](https://finance.naver.com/item/main.naver?code=263860) `263860`<br>77,600원 (+3.5%) | **유지** · 0.7배<br>23/60일<br>최초 2026-10-28<br>최근 2026-11-25 | 이글루 |
-| [디케이티](https://finance.naver.com/item/main.naver?code=290550) `290550`<br>31,550원 (+4.8%) | **유지** · 1.2배<br>24/60일<br>최초 2026-11-24<br>최근 2026-11-24 | 비에이치 |
-| [팬오션](https://finance.naver.com/item/main.naver?code=028670) `028670`<br>5,290원 (-1.1%) | **유지** · 0.6배<br>52/60일<br>최초 2026-10-14<br>최근 2026-10-15 | 흥아해운 |
-| [쿠콘](https://finance.naver.com/item/main.naver?code=294570) `294570`<br>34,800원 (+10.1%) | **유지** · 3.0배<br>7/60일<br>최초 2026-12-16<br>최근 2026-12-17 | 없음 |
-| [삼현](https://finance.naver.com/item/main.naver?code=437730) `437730`<br>78,500원 (+0.4%) | **유지** · 0.8배<br>12/60일<br>최초 2026-11-30<br>최근 2026-12-10 | 없음 |
-| [파수AI](https://finance.naver.com/item/main.naver?code=150900) `150900`<br>12,750원 (+1.8%) | **유지** · 1.1배<br>16/60일<br>최초 2026-11-19<br>최근 2026-12-04 | 없음 |
-| [제주항공](https://finance.naver.com/item/main.naver?code=089590) `089590`<br>9,660원 (+0.4%) | **유지** · 0.9배<br>27/60일<br>최초 2026-11-05<br>최근 2026-11-19 | 없음 |
-| [NHN](https://finance.naver.com/item/main.naver?code=181710) `181710`<br>75,300원 (-2.2%) | **유지** · 0.8배<br>33/60일<br>최초 2026-11-10<br>최근 2026-11-11 | 없음 |
-| [한진칼](https://finance.naver.com/item/main.naver?code=180640) `180640`<br>160,200원 (-6.3%) | **유지** · 0.4배<br>34/60일<br>최초 2026-11-03<br>최근 2026-11-10 | 없음 |
-| [진양화학](https://finance.naver.com/item/main.naver?code=051630) `051630`<br>7,110원 (+1.6%) | **유지** · 0.9배<br>37/60일<br>최초 2026-10-30<br>최근 2026-11-05 | 없음 |
-| [티에프이](https://finance.naver.com/item/main.naver?code=425420) `425420`<br>60,000원 (-4.0%) | **유지** · 0.3배<br>43/60일<br>최초 2026-10-28<br>최근 2026-10-28 | 없음 |
-| [HT로보틱스](https://finance.naver.com/item/main.naver?code=396300) `396300`<br>5,440원 (-0.7%) | **유지** · 0.4배<br>48/60일<br>최초 2026-10-14<br>최근 2026-10-21 | 없음 |
-| [HMM](https://finance.naver.com/item/main.naver?code=011200) `011200`<br>23,600원 (-1.0%) | **유지** · 0.6배<br>50/60일<br>최초 2026-10-14<br>최근 2026-10-19 | 없음 |
-| [에스원](https://finance.naver.com/item/main.naver?code=012750) `012750`<br>98,600원 (-0.6%) | **유지** · 0.9배<br>50/60일<br>최초 2026-10-15<br>최근 2026-10-19 | 없음 |
-| [케이씨텍](https://finance.naver.com/item/main.naver?code=281820) `281820`<br>108,100원 (-5.0%) | **유지** · 0.9배<br>57/60일<br>최초 2026-10-07<br>최근 2026-10-07 | 없음 |
+| [바이오톡스텍](https://finance.naver.com/item/main.naver?code=086040) `086040`<br>4,845원 (+14.4%) | **등록** · 669.6배<br>1/60일<br>최초 2026-12-28<br>최근 2026-12-29 | 마크로젠 · 바이오니아 · 현대비앤지스틸 · 큐리오시스 · LS에코에너지 |
+| [마크로젠](https://finance.naver.com/item/main.naver?code=038290) `038290`<br>27,100원 (+11.5%) | **등록** · 172.8배<br>1/60일<br>최초 2026-12-21<br>최근 2026-12-29 | 바이오톡스텍 · 바이오니아 · 큐리오시스 · 메쥬 |
+| [GC메디아이](https://finance.naver.com/item/main.naver?code=032620) `032620`<br>4,560원 (+1.9%) | **등록** · 131.1배<br>1/60일<br>최초 2026-12-17<br>최근 2026-12-29 | 삼기 · 자화전자 · 페스카로 |
+| [삼기](https://finance.naver.com/item/main.naver?code=122350) `122350`<br>2,555원 (+12.6%) | **등록** · 10.4배<br>1/60일<br>최초 2026-12-17<br>최근 2026-12-29 | 자화전자 · GC메디아이 |
+| [KH바텍](https://finance.naver.com/item/main.naver?code=060720) `060720`<br>20,900원 (+14.0%) | **등록** · 10.3배<br>1/60일<br>최초 2026-12-28<br>최근 2026-12-29 | 씨메스로보틱스 |
+| [네오오토](https://finance.naver.com/item/main.naver?code=212560) `212560`<br>17,820원 (-0.4%) | **유지** · 1.4배<br>2/60일<br>최초 2026-12-14<br>최근 2026-12-28 | 아주IB투자 · 씨메스로보틱스 |
+| [태양금속](https://finance.naver.com/item/main.naver?code=004100) `004100`<br>4,850원 (+2.2%) | **유지** · 1.2배<br>11/60일<br>최초 2026-12-14<br>최근 2026-12-14 | 아주IB투자 · 큐리오시스 |
+| [파이오링크](https://finance.naver.com/item/main.naver?code=170790) `170790`<br>27,250원 (-5.2%) | **유지** · 1.5배<br>11/60일<br>최초 2026-12-07<br>최근 2026-12-14 | 이글루 · 링네트 |
+| [비아트론](https://finance.naver.com/item/main.naver?code=141000) `141000`<br>14,740원 (+0.1%) | **유지** · 0.8배<br>51/60일<br>최초 2026-10-07<br>최근 2026-10-19 | 삼표시멘트 · 비에이치아이 |
+| [SK디스커버리](https://finance.naver.com/item/main.naver?code=006120) `006120`<br>76,900원 (-0.4%) | **유지** · 0.9배<br>58/60일<br>최초 2026-10-07<br>최근 2026-10-07 | 아주IB투자 · 비에이치아이 |
+| [DB](https://finance.naver.com/item/main.naver?code=012030) `012030`<br>2,405원 (+1.9%) | **유지** · 0.8배<br>4/60일<br>최초 2026-10-15<br>최근 2026-12-23 | LS에코에너지 |
+| [윈스테크넷](https://finance.naver.com/item/main.naver?code=136540) `136540`<br>21,900원 (-14.1%) | **유지** · 3.1배<br>6/60일<br>최초 2026-12-07<br>최근 2026-12-21 | 링네트 |
+| [쿠콘](https://finance.naver.com/item/main.naver?code=294570) `294570`<br>34,050원 (-2.2%) | **유지** · 2.3배<br>8/60일<br>최초 2026-12-16<br>최근 2026-12-17 | 노타 |
+| [샌즈랩](https://finance.naver.com/item/main.naver?code=411080) `411080`<br>7,900원 (+0.5%) | **유지** · 0.4배<br>11/60일<br>최초 2026-12-14<br>최근 2026-12-14 | 링네트 |
+| [삼현](https://finance.naver.com/item/main.naver?code=437730) `437730`<br>81,200원 (+3.4%) | **유지** · 0.7배<br>13/60일<br>최초 2026-11-30<br>최근 2026-12-10 | 씨메스로보틱스 |
+| [에스피소프트](https://finance.naver.com/item/main.naver?code=443670) `443670`<br>6,250원 (+2.8%) | **유지** · 0.4배<br>14/60일<br>최초 2026-12-07<br>최근 2026-12-09 | 이글루 |
+| [한국정보인증](https://finance.naver.com/item/main.naver?code=053300) `053300`<br>9,910원 (+2.4%) | **유지** · 1.0배<br>15/60일<br>최초 2026-12-04<br>최근 2026-12-08 | 한컴위드 |
+| [디케이티](https://finance.naver.com/item/main.naver?code=290550) `290550`<br>32,550원 (+3.2%) | **유지** · 0.5배<br>25/60일<br>최초 2026-11-24<br>최근 2026-11-24 | 비에이치 |
+| [이글루](https://finance.naver.com/item/main.naver?code=067920) `067920`<br>15,640원 (+2.3%) | **유지** · 2.3배<br>2/60일<br>최초 2026-12-07<br>최근 2026-12-28 | 없음 |
+| [한컴위드](https://finance.naver.com/item/main.naver?code=054920) `054920`<br>6,860원 (-7.9%) | **유지** · 0.9배<br>5/60일<br>최초 2026-12-22<br>최근 2026-12-22 | 없음 |
+| [지씨지놈](https://finance.naver.com/item/main.naver?code=340450) `340450`<br>13,800원 (-5.0%) | **유지** · 2.9배<br>5/60일<br>최초 2026-09-30<br>최근 2026-12-22 | 없음 |
+| [엑스게이트](https://finance.naver.com/item/main.naver?code=356680) `356680`<br>27,750원 (+7.6%) | **유지** · 1.6배<br>15/60일<br>최초 2026-12-04<br>최근 2026-12-08 | 없음 |
+| [파수AI](https://finance.naver.com/item/main.naver?code=150900) `150900`<br>12,510원 (-1.9%) | **유지** · 1.7배<br>17/60일<br>최초 2026-11-19<br>최근 2026-12-04 | 없음 |
+| [아이씨티케이](https://finance.naver.com/item/main.naver?code=456010) `456010`<br>28,450원 (+0.0%) | **유지** · 1.1배<br>18/60일<br>최초 2026-12-03<br>최근 2026-12-03 | 없음 |
+| [라온시큐어](https://finance.naver.com/item/main.naver?code=042510) `042510`<br>26,300원 (-1.5%) | **유지** · 1.2배<br>21/60일<br>최초 2026-10-07<br>최근 2026-11-30 | 없음 |
+| [안랩](https://finance.naver.com/item/main.naver?code=053800) `053800`<br>379,500원 (-7.4%) | **유지** · 2.5배<br>24/60일<br>최초 2026-10-06<br>최근 2026-11-25 | 없음 |
+| [지니언스](https://finance.naver.com/item/main.naver?code=263860) `263860`<br>77,500원 (-0.1%) | **유지** · 0.7배<br>24/60일<br>최초 2026-10-28<br>최근 2026-11-25 | 없음 |
+| [제주항공](https://finance.naver.com/item/main.naver?code=089590) `089590`<br>9,450원 (-2.2%) | **유지** · 0.7배<br>28/60일<br>최초 2026-11-05<br>최근 2026-11-19 | 없음 |
+| [NHN](https://finance.naver.com/item/main.naver?code=181710) `181710`<br>78,700원 (+4.5%) | **유지** · 1.0배<br>34/60일<br>최초 2026-11-10<br>최근 2026-11-11 | 없음 |
+| [한진칼](https://finance.naver.com/item/main.naver?code=180640) `180640`<br>166,700원 (+4.1%) | **유지** · 0.3배<br>35/60일<br>최초 2026-11-03<br>최근 2026-11-10 | 없음 |
+| [진양화학](https://finance.naver.com/item/main.naver?code=051630) `051630`<br>7,340원 (+3.2%) | **유지** · 0.7배<br>38/60일<br>최초 2026-10-30<br>최근 2026-11-05 | 없음 |
+| [티에프이](https://finance.naver.com/item/main.naver?code=425420) `425420`<br>58,900원 (-1.8%) | **유지** · 0.6배<br>44/60일<br>최초 2026-10-28<br>최근 2026-10-28 | 없음 |
+| [HT로보틱스](https://finance.naver.com/item/main.naver?code=396300) `396300`<br>5,850원 (+7.5%) | **유지** · 0.5배<br>49/60일<br>최초 2026-10-14<br>최근 2026-10-21 | 없음 |
+| [HMM](https://finance.naver.com/item/main.naver?code=011200) `011200`<br>23,600원 (+0.0%) | **유지** · 0.7배<br>51/60일<br>최초 2026-10-14<br>최근 2026-10-19 | 없음 |
+| [에스원](https://finance.naver.com/item/main.naver?code=012750) `012750`<br>99,200원 (+0.6%) | **유지** · 0.9배<br>51/60일<br>최초 2026-10-15<br>최근 2026-10-19 | 없음 |
+| [팬오션](https://finance.naver.com/item/main.naver?code=028670) `028670`<br>5,340원 (+0.9%) | **유지** · 0.5배<br>53/60일<br>최초 2026-10-14<br>최근 2026-10-15 | 없음 |
+| [케이씨텍](https://finance.naver.com/item/main.naver?code=281820) `281820`<br>104,300원 (-3.5%) | **유지** · 1.0배<br>58/60일<br>최초 2026-10-07<br>최근 2026-10-07 | 없음 |
 
-만료 · 없음
+만료 · 003160
 
 시세 미확인 · 없음
 
-[당일 기록](runs/2026-12-28.json) · [가상 성과](outcomes.json) · [처음으로](../../../../README.md)
+[당일 기록](runs/2026-12-29.json) · [가상 성과](outcomes.json) · [처음으로](../../../../README.md)
