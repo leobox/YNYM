@@ -1,0 +1,5624 @@
+{
+  "as_of": "2026-12-30",
+  "code_sha256": {
+    "quant-research/research/sector_v1/execution_e0.py": "a02165c31cd59eec6e0bb4916248905c8c822c10e8b8e07d47da88620bdea53c",
+    "quant-research/research/sector_v1/journal_e1.py": "13ce7119d5a28de7682ad74b91dbb95810f728f38e49a8886f5b9684796b09e3",
+    "quant-research/research/sector_v1/models.py": "5b80d1c7e95884f64f1a1ae6364bb279341ac03b36553f74c2df6fbb7fe35e48",
+    "quant-research/research/sector_v1/public_observer.py": "38528b54d505be3b7f2eee426b0a4b73bf8cc96c216dd09c5540475d0a875530",
+    "quant-research/research/sector_v1/signals.py": "a92065498fed2a58bfba4ad3f1f92dfe297c87f210cd3859a1b3ad8419b978ff",
+    "quant-research/scripts/run_sector_v1_observation.py": "668e732ff70d6232f5995f676f19550a121b98adba656d91a72e68c7b70182b0"
+  },
+  "completion_cutoff_clock": "2026-12-31T18:55:43+09:00",
+  "constituent_data_quality": {
+    "000100": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "000250": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "000270": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "000500": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 2
+    },
+    "000660": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "000720": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "000990": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "001440": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "001500": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "001720": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "003470": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "003530": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "003540": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "003670": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "005380": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "005490": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "005830": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "005850": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "005930": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "005940": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "006260": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "006340": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "006360": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "006400": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "006800": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "007340": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "007660": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "009450": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "009540": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "010120": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 3
+    },
+    "010140": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "010820": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "011210": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "012330": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "012450": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "012630": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "0126Z0": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "014620": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "015760": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "016360": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "017960": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "018260": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "018880": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "024110": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "028050": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "028300": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "034020": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "035420": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "036930": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "039030": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "039490": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "042660": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "042700": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "047040": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "047810": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "051900": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "051910": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "052690": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "055550": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "058470": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "058610": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "062040": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "064350": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "066570": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "066970": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "068270": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "071050": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "071970": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "079550": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "082740": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "086520": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "086790": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "090430": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "096770": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "103140": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "103590": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "105560": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "108490": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "121600": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "128940": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "138930": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "139130": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "161390": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "161890": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "175330": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "189300": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "192820": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "196170": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "204320": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "207940": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "214430": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "214450": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "229640": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "240810": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "241710": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "247540": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "251970": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "257720": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "267260": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "272210": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "277810": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "278470": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "294870": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "298040": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "298380": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "307950": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "316140": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "319400": {
+      "completed_rows": 259,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 1,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 1
+    },
+    "326030": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "329180": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "347700": {
+      "completed_rows": 259,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 1,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 1
+    },
+    "373220": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "375500": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "402340": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "437730": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "439260": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "443060": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "483650": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    }
+  },
+  "constituent_snapshot": {
+    "KR:2차전지": [
+      {
+        "code": "373220",
+        "name": "LG에너지솔루션"
+      },
+      {
+        "code": "006400",
+        "name": "삼성SDI"
+      },
+      {
+        "code": "005490",
+        "name": "POSCO홀딩스"
+      },
+      {
+        "code": "051910",
+        "name": "LG화학"
+      },
+      {
+        "code": "247540",
+        "name": "에코프로비엠"
+      },
+      {
+        "code": "086520",
+        "name": "에코프로"
+      },
+      {
+        "code": "096770",
+        "name": "SK이노베이션"
+      },
+      {
+        "code": "003670",
+        "name": "포스코퓨처엠"
+      },
+      {
+        "code": "066970",
+        "name": "엘앤에프"
+      },
+      {
+        "code": "121600",
+        "name": "나노신소재"
+      }
+    ],
+    "KR:건설": [
+      {
+        "code": "028050",
+        "name": "삼성E&A"
+      },
+      {
+        "code": "000720",
+        "name": "현대건설"
+      },
+      {
+        "code": "047040",
+        "name": "대우건설"
+      },
+      {
+        "code": "006360",
+        "name": "GS건설"
+      },
+      {
+        "code": "052690",
+        "name": "한전기술"
+      },
+      {
+        "code": "375500",
+        "name": "DL이앤씨"
+      },
+      {
+        "code": "319400",
+        "name": "현대무벡스"
+      },
+      {
+        "code": "294870",
+        "name": "IPARK현대산업개발"
+      },
+      {
+        "code": "012630",
+        "name": "HDC"
+      },
+      {
+        "code": "009450",
+        "name": "경동나비엔"
+      }
+    ],
+    "KR:로봇/자동화": [
+      {
+        "code": "108490",
+        "name": "로보티즈"
+      },
+      {
+        "code": "018260",
+        "name": "삼성에스디에스"
+      },
+      {
+        "code": "277810",
+        "name": "레인보우로보틱스"
+      },
+      {
+        "code": "307950",
+        "name": "현대오토에버"
+      },
+      {
+        "code": "012330",
+        "name": "현대모비스"
+      },
+      {
+        "code": "005930",
+        "name": "삼성전자"
+      },
+      {
+        "code": "066570",
+        "name": "LG전자"
+      },
+      {
+        "code": "058610",
+        "name": "에스피지"
+      },
+      {
+        "code": "437730",
+        "name": "삼현"
+      },
+      {
+        "code": "035420",
+        "name": "NAVER"
+      }
+    ],
+    "KR:바이오/헬스케어": [
+      {
+        "code": "068270",
+        "name": "셀트리온"
+      },
+      {
+        "code": "207940",
+        "name": "삼성바이오로직스"
+      },
+      {
+        "code": "196170",
+        "name": "알테오젠"
+      },
+      {
+        "code": "000100",
+        "name": "유한양행"
+      },
+      {
+        "code": "000250",
+        "name": "삼천당제약"
+      },
+      {
+        "code": "326030",
+        "name": "SK바이오팜"
+      },
+      {
+        "code": "028300",
+        "name": "HLB"
+      },
+      {
+        "code": "128940",
+        "name": "한미약품"
+      },
+      {
+        "code": "0126Z0",
+        "name": "삼성에피스홀딩스"
+      },
+      {
+        "code": "298380",
+        "name": "에이비엘바이오"
+      }
+    ],
+    "KR:반도체": [
+      {
+        "code": "005930",
+        "name": "삼성전자"
+      },
+      {
+        "code": "000660",
+        "name": "SK하이닉스"
+      },
+      {
+        "code": "402340",
+        "name": "SK스퀘어"
+      },
+      {
+        "code": "042700",
+        "name": "한미반도체"
+      },
+      {
+        "code": "036930",
+        "name": "주성엔지니어링"
+      },
+      {
+        "code": "007660",
+        "name": "이수페타시스"
+      },
+      {
+        "code": "058470",
+        "name": "리노공업"
+      },
+      {
+        "code": "039030",
+        "name": "이오테크닉스"
+      },
+      {
+        "code": "000990",
+        "name": "DB하이텍"
+      },
+      {
+        "code": "240810",
+        "name": "원익IPS"
+      }
+    ],
+    "KR:방산": [
+      {
+        "code": "047810",
+        "name": "한국항공우주"
+      },
+      {
+        "code": "079550",
+        "name": "LIG디펜스앤에어로스페이스"
+      },
+      {
+        "code": "012450",
+        "name": "한화에어로스페이스"
+      },
+      {
+        "code": "064350",
+        "name": "현대로템"
+      },
+      {
+        "code": "272210",
+        "name": "한화시스템"
+      },
+      {
+        "code": "103140",
+        "name": "풍산"
+      },
+      {
+        "code": "347700",
+        "name": "스피어"
+      },
+      {
+        "code": "189300",
+        "name": "인텔리안테크"
+      },
+      {
+        "code": "214430",
+        "name": "아이쓰리시스템"
+      },
+      {
+        "code": "010820",
+        "name": "퍼스텍"
+      }
+    ],
+    "KR:원자력": [
+      {
+        "code": "034020",
+        "name": "두산에너빌리티"
+      },
+      {
+        "code": "267260",
+        "name": "HD현대일렉트릭"
+      },
+      {
+        "code": "010120",
+        "name": "LS ELECTRIC"
+      },
+      {
+        "code": "298040",
+        "name": "효성중공업"
+      },
+      {
+        "code": "015760",
+        "name": "한국전력"
+      },
+      {
+        "code": "000720",
+        "name": "현대건설"
+      },
+      {
+        "code": "047040",
+        "name": "대우건설"
+      },
+      {
+        "code": "062040",
+        "name": "산일전기"
+      },
+      {
+        "code": "103590",
+        "name": "일진전기"
+      },
+      {
+        "code": "052690",
+        "name": "한전기술"
+      }
+    ],
+    "KR:은행": [
+      {
+        "code": "055550",
+        "name": "신한지주"
+      },
+      {
+        "code": "024110",
+        "name": "기업은행"
+      },
+      {
+        "code": "105560",
+        "name": "KB금융"
+      },
+      {
+        "code": "316140",
+        "name": "우리금융지주"
+      },
+      {
+        "code": "086790",
+        "name": "하나금융지주"
+      },
+      {
+        "code": "175330",
+        "name": "JB금융지주"
+      },
+      {
+        "code": "138930",
+        "name": "BNK금융지주"
+      },
+      {
+        "code": "005830",
+        "name": "DB손해보험"
+      },
+      {
+        "code": "005940",
+        "name": "NH투자증권"
+      },
+      {
+        "code": "139130",
+        "name": "iM금융지주"
+      }
+    ],
+    "KR:자동차": [
+      {
+        "code": "012330",
+        "name": "현대모비스"
+      },
+      {
+        "code": "000270",
+        "name": "기아"
+      },
+      {
+        "code": "005380",
+        "name": "현대차"
+      },
+      {
+        "code": "161390",
+        "name": "한국타이어앤테크놀로지"
+      },
+      {
+        "code": "204320",
+        "name": "HL만도"
+      },
+      {
+        "code": "018880",
+        "name": "한온시스템"
+      },
+      {
+        "code": "007340",
+        "name": "DN오토모티브"
+      },
+      {
+        "code": "437730",
+        "name": "삼현"
+      },
+      {
+        "code": "011210",
+        "name": "현대위아"
+      },
+      {
+        "code": "005850",
+        "name": "에스엘"
+      }
+    ],
+    "KR:전력설비": [
+      {
+        "code": "267260",
+        "name": "HD현대일렉트릭"
+      },
+      {
+        "code": "010120",
+        "name": "LS ELECTRIC"
+      },
+      {
+        "code": "298040",
+        "name": "효성중공업"
+      },
+      {
+        "code": "006260",
+        "name": "LS"
+      },
+      {
+        "code": "001440",
+        "name": "대한전선"
+      },
+      {
+        "code": "062040",
+        "name": "산일전기"
+      },
+      {
+        "code": "103590",
+        "name": "일진전기"
+      },
+      {
+        "code": "000500",
+        "name": "가온전선"
+      },
+      {
+        "code": "006340",
+        "name": "대원전선"
+      },
+      {
+        "code": "229640",
+        "name": "LS에코에너지"
+      }
+    ],
+    "KR:조선": [
+      {
+        "code": "042660",
+        "name": "한화오션"
+      },
+      {
+        "code": "329180",
+        "name": "HD현대중공업"
+      },
+      {
+        "code": "010140",
+        "name": "삼성중공업"
+      },
+      {
+        "code": "009540",
+        "name": "HD한국조선해양"
+      },
+      {
+        "code": "443060",
+        "name": "HD현대마린솔루션"
+      },
+      {
+        "code": "082740",
+        "name": "한화엔진"
+      },
+      {
+        "code": "071970",
+        "name": "HD현대마린엔진"
+      },
+      {
+        "code": "439260",
+        "name": "대한조선"
+      },
+      {
+        "code": "017960",
+        "name": "한국카본"
+      },
+      {
+        "code": "014620",
+        "name": "성광벤드"
+      }
+    ],
+    "KR:증권": [
+      {
+        "code": "016360",
+        "name": "삼성증권"
+      },
+      {
+        "code": "071050",
+        "name": "한국금융지주"
+      },
+      {
+        "code": "006800",
+        "name": "미래에셋증권"
+      },
+      {
+        "code": "039490",
+        "name": "키움증권"
+      },
+      {
+        "code": "005940",
+        "name": "NH투자증권"
+      },
+      {
+        "code": "003540",
+        "name": "대신증권"
+      },
+      {
+        "code": "001720",
+        "name": "신영증권"
+      },
+      {
+        "code": "003530",
+        "name": "한화투자증권"
+      },
+      {
+        "code": "003470",
+        "name": "유안타증권"
+      },
+      {
+        "code": "001500",
+        "name": "현대차증권"
+      }
+    ],
+    "KR:화장품/소비재": [
+      {
+        "code": "192820",
+        "name": "코스맥스"
+      },
+      {
+        "code": "090430",
+        "name": "아모레퍼시픽"
+      },
+      {
+        "code": "051900",
+        "name": "LG생활건강"
+      },
+      {
+        "code": "161890",
+        "name": "한국콜마"
+      },
+      {
+        "code": "278470",
+        "name": "에이피알"
+      },
+      {
+        "code": "214450",
+        "name": "파마리서치"
+      },
+      {
+        "code": "257720",
+        "name": "실리콘투"
+      },
+      {
+        "code": "241710",
+        "name": "코스메카코리아"
+      },
+      {
+        "code": "483650",
+        "name": "달바글로벌"
+      },
+      {
+        "code": "251970",
+        "name": "펌텍코리아"
+      }
+    ]
+  },
+  "constituent_weights": {
+    "0080G0": {
+      "holdings_as_of": null,
+      "received_at": "2026-12-31T18:55:47+09:00",
+      "top10": [
+        {
+          "code": "047810",
+          "name": "한국항공우주",
+          "weight_pct": 19.34,
+          "weight_raw": "19.34%"
+        },
+        {
+          "code": "079550",
+          "name": "LIG디펜스앤에어로스페이스",
+          "weight_pct": 19.25,
+          "weight_raw": "19.25%"
+        },
+        {
+          "code": "012450",
+          "name": "한화에어로스페이스",
+          "weight_pct": 19.23,
+          "weight_raw": "19.23%"
+        },
+        {
+          "code": "064350",
+          "name": "현대로템",
+          "weight_pct": 18.71,
+          "weight_raw": "18.71%"
+        },
+        {
+          "code": "272210",
+          "name": "한화시스템",
+          "weight_pct": 17.42,
+          "weight_raw": "17.42%"
+        },
+        {
+          "code": "103140",
+          "name": "풍산",
+          "weight_pct": 2.69,
+          "weight_raw": "2.69%"
+        },
+        {
+          "code": "347700",
+          "name": "스피어",
+          "weight_pct": 1.38,
+          "weight_raw": "1.38%"
+        },
+        {
+          "code": "189300",
+          "name": "인텔리안테크",
+          "weight_pct": 1.15,
+          "weight_raw": "1.15%"
+        },
+        {
+          "code": "214430",
+          "name": "아이쓰리시스템",
+          "weight_pct": 0.68,
+          "weight_raw": "0.68%"
+        },
+        {
+          "code": "010820",
+          "name": "퍼스텍",
+          "weight_pct": 0.12,
+          "weight_raw": "0.12%"
+        }
+      ]
+    },
+    "091180": {
+      "holdings_as_of": null,
+      "received_at": "2026-12-31T18:55:48+09:00",
+      "top10": [
+        {
+          "code": "012330",
+          "name": "현대모비스",
+          "weight_pct": 20.43,
+          "weight_raw": "20.43%"
+        },
+        {
+          "code": "000270",
+          "name": "기아",
+          "weight_pct": 17.79,
+          "weight_raw": "17.79%"
+        },
+        {
+          "code": "005380",
+          "name": "현대차",
+          "weight_pct": 15.41,
+          "weight_raw": "15.41%"
+        },
+        {
+          "code": "161390",
+          "name": "한국타이어앤테크놀로지",
+          "weight_pct": 15.4,
+          "weight_raw": "15.40%"
+        },
+        {
+          "code": "204320",
+          "name": "HL만도",
+          "weight_pct": 5.1,
+          "weight_raw": "5.10%"
+        },
+        {
+          "code": "018880",
+          "name": "한온시스템",
+          "weight_pct": 4.52,
+          "weight_raw": "4.52%"
+        },
+        {
+          "code": "007340",
+          "name": "DN오토모티브",
+          "weight_pct": 3.37,
+          "weight_raw": "3.37%"
+        },
+        {
+          "code": "437730",
+          "name": "삼현",
+          "weight_pct": 3.06,
+          "weight_raw": "3.06%"
+        },
+        {
+          "code": "011210",
+          "name": "현대위아",
+          "weight_pct": 2.84,
+          "weight_raw": "2.84%"
+        },
+        {
+          "code": "005850",
+          "name": "에스엘",
+          "weight_pct": 2.72,
+          "weight_raw": "2.72%"
+        }
+      ]
+    },
+    "102970": {
+      "holdings_as_of": null,
+      "received_at": "2026-12-31T18:55:49+09:00",
+      "top10": [
+        {
+          "code": "016360",
+          "name": "삼성증권",
+          "weight_pct": 20.43,
+          "weight_raw": "20.43%"
+        },
+        {
+          "code": "071050",
+          "name": "한국금융지주",
+          "weight_pct": 19.31,
+          "weight_raw": "19.31%"
+        },
+        {
+          "code": "006800",
+          "name": "미래에셋증권",
+          "weight_pct": 17.36,
+          "weight_raw": "17.36%"
+        },
+        {
+          "code": "039490",
+          "name": "키움증권",
+          "weight_pct": 15.62,
+          "weight_raw": "15.62%"
+        },
+        {
+          "code": "005940",
+          "name": "NH투자증권",
+          "weight_pct": 15.24,
+          "weight_raw": "15.24%"
+        },
+        {
+          "code": "003540",
+          "name": "대신증권",
+          "weight_pct": 2.89,
+          "weight_raw": "2.89%"
+        },
+        {
+          "code": "001720",
+          "name": "신영증권",
+          "weight_pct": 2.65,
+          "weight_raw": "2.65%"
+        },
+        {
+          "code": "003530",
+          "name": "한화투자증권",
+          "weight_pct": 1.95,
+          "weight_raw": "1.95%"
+        },
+        {
+          "code": "003470",
+          "name": "유안타증권",
+          "weight_pct": 1.39,
+          "weight_raw": "1.39%"
+        },
+        {
+          "code": "001500",
+          "name": "현대차증권",
+          "weight_pct": 1.17,
+          "weight_raw": "1.17%"
+        }
+      ]
+    },
+    "117700": {
+      "holdings_as_of": null,
+      "received_at": "2026-12-31T18:55:47+09:00",
+      "top10": [
+        {
+          "code": "028050",
+          "name": "삼성E&A",
+          "weight_pct": 30.45,
+          "weight_raw": "30.45%"
+        },
+        {
+          "code": "000720",
+          "name": "현대건설",
+          "weight_pct": 16.55,
+          "weight_raw": "16.55%"
+        },
+        {
+          "code": "047040",
+          "name": "대우건설",
+          "weight_pct": 9.88,
+          "weight_raw": "9.88%"
+        },
+        {
+          "code": "006360",
+          "name": "GS건설",
+          "weight_pct": 8.72,
+          "weight_raw": "8.72%"
+        },
+        {
+          "code": "052690",
+          "name": "한전기술",
+          "weight_pct": 6.57,
+          "weight_raw": "6.57%"
+        },
+        {
+          "code": "375500",
+          "name": "DL이앤씨",
+          "weight_pct": 6.37,
+          "weight_raw": "6.37%"
+        },
+        {
+          "code": "319400",
+          "name": "현대무벡스",
+          "weight_pct": 5.14,
+          "weight_raw": "5.14%"
+        },
+        {
+          "code": "294870",
+          "name": "IPARK현대산업개발",
+          "weight_pct": 4.05,
+          "weight_raw": "4.05%"
+        },
+        {
+          "code": "012630",
+          "name": "HDC",
+          "weight_pct": 2.47,
+          "weight_raw": "2.47%"
+        },
+        {
+          "code": "009450",
+          "name": "경동나비엔",
+          "weight_pct": 1.72,
+          "weight_raw": "1.72%"
+        }
+      ]
+    },
+    "228790": {
+      "holdings_as_of": null,
+      "received_at": "2026-12-31T18:55:49+09:00",
+      "top10": [
+        {
+          "code": "192820",
+          "name": "코스맥스",
+          "weight_pct": 12.29,
+          "weight_raw": "12.29%"
+        },
+        {
+          "code": "090430",
+          "name": "아모레퍼시픽",
+          "weight_pct": 11.12,
+          "weight_raw": "11.12%"
+        },
+        {
+          "code": "051900",
+          "name": "LG생활건강",
+          "weight_pct": 9.94,
+          "weight_raw": "9.94%"
+        },
+        {
+          "code": "161890",
+          "name": "한국콜마",
+          "weight_pct": 9.72,
+          "weight_raw": "9.72%"
+        },
+        {
+          "code": "278470",
+          "name": "에이피알",
+          "weight_pct": 9.14,
+          "weight_raw": "9.14%"
+        },
+        {
+          "code": "214450",
+          "name": "파마리서치",
+          "weight_pct": 8.83,
+          "weight_raw": "8.83%"
+        },
+        {
+          "code": "257720",
+          "name": "실리콘투",
+          "weight_pct": 8.72,
+          "weight_raw": "8.72%"
+        },
+        {
+          "code": "241710",
+          "name": "코스메카코리아",
+          "weight_pct": 8.68,
+          "weight_raw": "8.68%"
+        },
+        {
+          "code": "483650",
+          "name": "달바글로벌",
+          "weight_pct": 7.64,
+          "weight_raw": "7.64%"
+        },
+        {
+          "code": "251970",
+          "name": "펌텍코리아",
+          "weight_pct": 4.19,
+          "weight_raw": "4.19%"
+        }
+      ]
+    },
+    "305720": {
+      "holdings_as_of": null,
+      "received_at": "2026-12-31T18:55:46+09:00",
+      "top10": [
+        {
+          "code": "373220",
+          "name": "LG에너지솔루션",
+          "weight_pct": 20.33,
+          "weight_raw": "20.33%"
+        },
+        {
+          "code": "006400",
+          "name": "삼성SDI",
+          "weight_pct": 14.14,
+          "weight_raw": "14.14%"
+        },
+        {
+          "code": "005490",
+          "name": "POSCO홀딩스",
+          "weight_pct": 14.0,
+          "weight_raw": "14.00%"
+        },
+        {
+          "code": "051910",
+          "name": "LG화학",
+          "weight_pct": 12.37,
+          "weight_raw": "12.37%"
+        },
+        {
+          "code": "247540",
+          "name": "에코프로비엠",
+          "weight_pct": 7.31,
+          "weight_raw": "7.31%"
+        },
+        {
+          "code": "086520",
+          "name": "에코프로",
+          "weight_pct": 7.07,
+          "weight_raw": "7.07%"
+        },
+        {
+          "code": "096770",
+          "name": "SK이노베이션",
+          "weight_pct": 5.95,
+          "weight_raw": "5.95%"
+        },
+        {
+          "code": "003670",
+          "name": "포스코퓨처엠",
+          "weight_pct": 5.64,
+          "weight_raw": "5.64%"
+        },
+        {
+          "code": "066970",
+          "name": "엘앤에프",
+          "weight_pct": 1.94,
+          "weight_raw": "1.94%"
+        },
+        {
+          "code": "121600",
+          "name": "나노신소재",
+          "weight_pct": 1.75,
+          "weight_raw": "1.75%"
+        }
+      ]
+    },
+    "364970": {
+      "holdings_as_of": null,
+      "received_at": "2026-12-31T18:55:47+09:00",
+      "top10": [
+        {
+          "code": "068270",
+          "name": "셀트리온",
+          "weight_pct": 30.85,
+          "weight_raw": "30.85%"
+        },
+        {
+          "code": "207940",
+          "name": "삼성바이오로직스",
+          "weight_pct": 26.83,
+          "weight_raw": "26.83%"
+        },
+        {
+          "code": "196170",
+          "name": "알테오젠",
+          "weight_pct": 16.46,
+          "weight_raw": "16.46%"
+        },
+        {
+          "code": "000100",
+          "name": "유한양행",
+          "weight_pct": 4.83,
+          "weight_raw": "4.83%"
+        },
+        {
+          "code": "000250",
+          "name": "삼천당제약",
+          "weight_pct": 4.04,
+          "weight_raw": "4.04%"
+        },
+        {
+          "code": "326030",
+          "name": "SK바이오팜",
+          "weight_pct": 4.0,
+          "weight_raw": "4.00%"
+        },
+        {
+          "code": "028300",
+          "name": "HLB",
+          "weight_pct": 3.96,
+          "weight_raw": "3.96%"
+        },
+        {
+          "code": "128940",
+          "name": "한미약품",
+          "weight_pct": 3.12,
+          "weight_raw": "3.12%"
+        },
+        {
+          "code": "0126Z0",
+          "name": "삼성에피스홀딩스",
+          "weight_pct": 2.98,
+          "weight_raw": "2.98%"
+        },
+        {
+          "code": "298380",
+          "name": "에이비엘바이오",
+          "weight_pct": 2.51,
+          "weight_raw": "2.51%"
+        }
+      ]
+    },
+    "396500": {
+      "holdings_as_of": null,
+      "received_at": "2026-12-31T18:55:47+09:00",
+      "top10": [
+        {
+          "code": "005930",
+          "name": "삼성전자",
+          "weight_pct": 26.26,
+          "weight_raw": "26.26%"
+        },
+        {
+          "code": "000660",
+          "name": "SK하이닉스",
+          "weight_pct": 26.16,
+          "weight_raw": "26.16%"
+        },
+        {
+          "code": "402340",
+          "name": "SK스퀘어",
+          "weight_pct": 23.52,
+          "weight_raw": "23.52%"
+        },
+        {
+          "code": "042700",
+          "name": "한미반도체",
+          "weight_pct": 5.28,
+          "weight_raw": "5.28%"
+        },
+        {
+          "code": "036930",
+          "name": "주성엔지니어링",
+          "weight_pct": 4.31,
+          "weight_raw": "4.31%"
+        },
+        {
+          "code": "007660",
+          "name": "이수페타시스",
+          "weight_pct": 3.66,
+          "weight_raw": "3.66%"
+        },
+        {
+          "code": "058470",
+          "name": "리노공업",
+          "weight_pct": 2.44,
+          "weight_raw": "2.44%"
+        },
+        {
+          "code": "039030",
+          "name": "이오테크닉스",
+          "weight_pct": 2.27,
+          "weight_raw": "2.27%"
+        },
+        {
+          "code": "000990",
+          "name": "DB하이텍",
+          "weight_pct": 2.1,
+          "weight_raw": "2.10%"
+        },
+        {
+          "code": "240810",
+          "name": "원익IPS",
+          "weight_pct": 2.03,
+          "weight_raw": "2.03%"
+        }
+      ]
+    },
+    "434730": {
+      "holdings_as_of": null,
+      "received_at": "2026-12-31T18:55:48+09:00",
+      "top10": [
+        {
+          "code": "034020",
+          "name": "두산에너빌리티",
+          "weight_pct": 26.05,
+          "weight_raw": "26.05%"
+        },
+        {
+          "code": "267260",
+          "name": "HD현대일렉트릭",
+          "weight_pct": 15.3,
+          "weight_raw": "15.30%"
+        },
+        {
+          "code": "010120",
+          "name": "LS ELECTRIC",
+          "weight_pct": 14.03,
+          "weight_raw": "14.03%"
+        },
+        {
+          "code": "298040",
+          "name": "효성중공업",
+          "weight_pct": 13.68,
+          "weight_raw": "13.68%"
+        },
+        {
+          "code": "015760",
+          "name": "한국전력",
+          "weight_pct": 9.82,
+          "weight_raw": "9.82%"
+        },
+        {
+          "code": "000720",
+          "name": "현대건설",
+          "weight_pct": 7.82,
+          "weight_raw": "7.82%"
+        },
+        {
+          "code": "047040",
+          "name": "대우건설",
+          "weight_pct": 2.71,
+          "weight_raw": "2.71%"
+        },
+        {
+          "code": "062040",
+          "name": "산일전기",
+          "weight_pct": 2.18,
+          "weight_raw": "2.18%"
+        },
+        {
+          "code": "103590",
+          "name": "일진전기",
+          "weight_pct": 1.81,
+          "weight_raw": "1.81%"
+        },
+        {
+          "code": "052690",
+          "name": "한전기술",
+          "weight_pct": 1.73,
+          "weight_raw": "1.73%"
+        }
+      ]
+    },
+    "445290": {
+      "holdings_as_of": null,
+      "received_at": "2026-12-31T18:55:47+09:00",
+      "top10": [
+        {
+          "code": "108490",
+          "name": "로보티즈",
+          "weight_pct": 8.62,
+          "weight_raw": "8.62%"
+        },
+        {
+          "code": "018260",
+          "name": "삼성에스디에스",
+          "weight_pct": 8.4,
+          "weight_raw": "8.40%"
+        },
+        {
+          "code": "277810",
+          "name": "레인보우로보틱스",
+          "weight_pct": 8.34,
+          "weight_raw": "8.34%"
+        },
+        {
+          "code": "307950",
+          "name": "현대오토에버",
+          "weight_pct": 8.28,
+          "weight_raw": "8.28%"
+        },
+        {
+          "code": "012330",
+          "name": "현대모비스",
+          "weight_pct": 7.57,
+          "weight_raw": "7.57%"
+        },
+        {
+          "code": "005930",
+          "name": "삼성전자",
+          "weight_pct": 7.55,
+          "weight_raw": "7.55%"
+        },
+        {
+          "code": "066570",
+          "name": "LG전자",
+          "weight_pct": 7.5,
+          "weight_raw": "7.50%"
+        },
+        {
+          "code": "058610",
+          "name": "에스피지",
+          "weight_pct": 5.25,
+          "weight_raw": "5.25%"
+        },
+        {
+          "code": "437730",
+          "name": "삼현",
+          "weight_pct": 5.02,
+          "weight_raw": "5.02%"
+        },
+        {
+          "code": "035420",
+          "name": "NAVER",
+          "weight_pct": 4.9,
+          "weight_raw": "4.90%"
+        }
+      ]
+    },
+    "466920": {
+      "holdings_as_of": null,
+      "received_at": "2026-12-31T18:55:48+09:00",
+      "top10": [
+        {
+          "code": "042660",
+          "name": "한화오션",
+          "weight_pct": 25.46,
+          "weight_raw": "25.46%"
+        },
+        {
+          "code": "329180",
+          "name": "HD현대중공업",
+          "weight_pct": 24.92,
+          "weight_raw": "24.92%"
+        },
+        {
+          "code": "010140",
+          "name": "삼성중공업",
+          "weight_pct": 22.45,
+          "weight_raw": "22.45%"
+        },
+        {
+          "code": "009540",
+          "name": "HD한국조선해양",
+          "weight_pct": 15.45,
+          "weight_raw": "15.45%"
+        },
+        {
+          "code": "443060",
+          "name": "HD현대마린솔루션",
+          "weight_pct": 5.2,
+          "weight_raw": "5.20%"
+        },
+        {
+          "code": "082740",
+          "name": "한화엔진",
+          "weight_pct": 2.08,
+          "weight_raw": "2.08%"
+        },
+        {
+          "code": "071970",
+          "name": "HD현대마린엔진",
+          "weight_pct": 1.08,
+          "weight_raw": "1.08%"
+        },
+        {
+          "code": "439260",
+          "name": "대한조선",
+          "weight_pct": 0.97,
+          "weight_raw": "0.97%"
+        },
+        {
+          "code": "017960",
+          "name": "한국카본",
+          "weight_pct": 0.53,
+          "weight_raw": "0.53%"
+        },
+        {
+          "code": "014620",
+          "name": "성광벤드",
+          "weight_pct": 0.48,
+          "weight_raw": "0.48%"
+        }
+      ]
+    },
+    "466940": {
+      "holdings_as_of": null,
+      "received_at": "2026-12-31T18:55:48+09:00",
+      "top10": [
+        {
+          "code": "055550",
+          "name": "신한지주",
+          "weight_pct": 14.95,
+          "weight_raw": "14.95%"
+        },
+        {
+          "code": "024110",
+          "name": "기업은행",
+          "weight_pct": 14.93,
+          "weight_raw": "14.93%"
+        },
+        {
+          "code": "105560",
+          "name": "KB금융",
+          "weight_pct": 14.69,
+          "weight_raw": "14.69%"
+        },
+        {
+          "code": "316140",
+          "name": "우리금융지주",
+          "weight_pct": 14.53,
+          "weight_raw": "14.53%"
+        },
+        {
+          "code": "086790",
+          "name": "하나금융지주",
+          "weight_pct": 14.33,
+          "weight_raw": "14.33%"
+        },
+        {
+          "code": "175330",
+          "name": "JB금융지주",
+          "weight_pct": 6.57,
+          "weight_raw": "6.57%"
+        },
+        {
+          "code": "138930",
+          "name": "BNK금융지주",
+          "weight_pct": 6.16,
+          "weight_raw": "6.16%"
+        },
+        {
+          "code": "005830",
+          "name": "DB손해보험",
+          "weight_pct": 5.51,
+          "weight_raw": "5.51%"
+        },
+        {
+          "code": "005940",
+          "name": "NH투자증권",
+          "weight_pct": 5.38,
+          "weight_raw": "5.38%"
+        },
+        {
+          "code": "139130",
+          "name": "iM금융지주",
+          "weight_pct": 2.76,
+          "weight_raw": "2.76%"
+        }
+      ]
+    },
+    "487240": {
+      "holdings_as_of": null,
+      "received_at": "2026-12-31T18:55:48+09:00",
+      "top10": [
+        {
+          "code": "267260",
+          "name": "HD현대일렉트릭",
+          "weight_pct": 20.93,
+          "weight_raw": "20.93%"
+        },
+        {
+          "code": "010120",
+          "name": "LS ELECTRIC",
+          "weight_pct": 19.79,
+          "weight_raw": "19.79%"
+        },
+        {
+          "code": "298040",
+          "name": "효성중공업",
+          "weight_pct": 19.47,
+          "weight_raw": "19.47%"
+        },
+        {
+          "code": "006260",
+          "name": "LS",
+          "weight_pct": 11.61,
+          "weight_raw": "11.61%"
+        },
+        {
+          "code": "001440",
+          "name": "대한전선",
+          "weight_pct": 7.29,
+          "weight_raw": "7.29%"
+        },
+        {
+          "code": "062040",
+          "name": "산일전기",
+          "weight_pct": 5.55,
+          "weight_raw": "5.55%"
+        },
+        {
+          "code": "103590",
+          "name": "일진전기",
+          "weight_pct": 4.6,
+          "weight_raw": "4.60%"
+        },
+        {
+          "code": "000500",
+          "name": "가온전선",
+          "weight_pct": 3.92,
+          "weight_raw": "3.92%"
+        },
+        {
+          "code": "006340",
+          "name": "대원전선",
+          "weight_pct": 1.93,
+          "weight_raw": "1.93%"
+        },
+        {
+          "code": "229640",
+          "name": "LS에코에너지",
+          "weight_pct": 1.92,
+          "weight_raw": "1.92%"
+        }
+      ]
+    }
+  },
+  "data_quality": {
+    "0041D0": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "0080G0": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "0173Y0": {
+      "completed_rows": 186,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 186,
+      "zero_volume_rows": 0
+    },
+    "0183J0": {
+      "completed_rows": 176,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 176,
+      "zero_volume_rows": 0
+    },
+    "069500": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "091180": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "102970": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "117700": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "228790": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "305720": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "360750": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "364970": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "381170": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "381180": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "396500": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "434730": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "445290": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "458730": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "466920": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "466940": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "487230": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    },
+    "487240": {
+      "completed_rows": 260,
+      "cutoff_date": "2026-12-31",
+      "incomplete_or_future": 0,
+      "invalid_rows": 0,
+      "last_date": "2026-12-30",
+      "raw_rows": 260,
+      "zero_volume_rows": 0
+    }
+  },
+  "environment": {
+    "numpy": "2.4.6",
+    "pandas": "2.3.3",
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "requests": "2.34.2"
+  },
+  "errors": [],
+  "fetched_at": "2026-12-31T18:56:00+09:00",
+  "fetched_constituent_stock_count": 118,
+  "followup_bars": {
+    "0041D0": [
+      13555.0,
+      13710.0,
+      100431.0
+    ],
+    "0080G0": [
+      7845.0,
+      7800.0,
+      2657657.0
+    ],
+    "0173Y0": [
+      7555.0,
+      7735.0,
+      570288.0
+    ],
+    "0183J0": [
+      5750.0,
+      5795.0,
+      827743.0
+    ],
+    "069500": [
+      79695.0,
+      79720.0,
+      15267100.0
+    ],
+    "091180": [
+      26000.0,
+      26040.0,
+      131029.0
+    ],
+    "102970": [
+      15510.0,
+      15665.0,
+      337218.0
+    ],
+    "117700": [
+      6280.0,
+      6190.0,
+      1507022.0
+    ],
+    "228790": [
+      3700.0,
+      3745.0,
+      2751264.0
+    ],
+    "305720": [
+      13360.0,
+      14030.0,
+      5568920.0
+    ],
+    "360750": [
+      24450.0,
+      24510.0,
+      15895329.0
+    ],
+    "364970": [
+      6960.0,
+      7240.0,
+      2562832.0
+    ],
+    "381170": [
+      27220.0,
+      27405.0,
+      212323.0
+    ],
+    "381180": [
+      33200.0,
+      33700.0,
+      445532.0
+    ],
+    "396500": [
+      24665.0,
+      24685.0,
+      5698334.0
+    ],
+    "434730": [
+      44020.0,
+      44030.0,
+      174415.0
+    ],
+    "445290": [
+      29695.0,
+      30050.0,
+      499078.0
+    ],
+    "458730": [
+      14780.0,
+      14850.0,
+      1426378.0
+    ],
+    "466920": [
+      19205.0,
+      19535.0,
+      1312741.0
+    ],
+    "466940": [
+      22485.0,
+      22345.0,
+      222305.0
+    ],
+    "487230": [
+      14800.0,
+      14965.0,
+      274232.0
+    ],
+    "487240": [
+      28290.0,
+      28350.0,
+      1369527.0
+    ]
+  },
+  "fresh_symbol_count": 22,
+  "git_commit": "2ca9e8e791257df098f051029c882b6dadd1dd0e",
+  "inputs": [
+    {
+      "archived_gzip_sha256": "e545cb90a6f6b2b4687dfa941e40407b80cda0a04e79859e6b19a0bc81527304",
+      "count": 260,
+      "name": "000100.xml",
+      "raw_bytes": 17084,
+      "received_at": "2026-12-31T18:55:49+09:00",
+      "sha256": "b05e64c51bba343357b631090b714f141927b996ccdef8aff20cbdc4a746f911",
+      "symbol": "000100",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "dcd2dfd0d55f97e1ab0a8ab4662b371700bd981470a0490c14363fe40e3516f8",
+      "count": 260,
+      "name": "000250.xml",
+      "raw_bytes": 17861,
+      "received_at": "2026-12-31T18:55:49+09:00",
+      "sha256": "8bcd408861e1a0ac334e7a3333b0eadc258306d7f01d234ff1f291005d7a0bbb",
+      "symbol": "000250",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "6f8e1fe8b96fc29f2e040ff597db828403fa53aa43d770456ea844baf165012f",
+      "count": 260,
+      "name": "000270.xml",
+      "raw_bytes": 17889,
+      "received_at": "2026-12-31T18:55:49+09:00",
+      "sha256": "8fbf4a8a27b6cd08f182a4dce3070c3069f92a9139da638989d184570078de78",
+      "symbol": "000270",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "934dcf8714593827620115e4c7ed26acf9204271ddc356e1dc023f3fa3dac3ea",
+      "count": 260,
+      "name": "000500.xml",
+      "raw_bytes": 17435,
+      "received_at": "2026-12-31T18:55:49+09:00",
+      "sha256": "36b853bc3e12ae82e63c67b2745ef5ded91c8a3926fc876d0348a132c80cacda",
+      "symbol": "000500",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "82069a0407794944b3527282dd9b1aab6d94daefd90cc904cd6936a781b30776",
+      "count": 260,
+      "name": "000660.xml",
+      "raw_bytes": 18896,
+      "received_at": "2026-12-31T18:55:50+09:00",
+      "sha256": "14dc558e3c6c55707d29dbb8a1f986a5d7f0760fdf2296ce233cd44de62d86df",
+      "symbol": "000660",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "c450f1dc3eac8c8261535daa34a6467e8ee0a7e564a4a04e524e02b51d523600",
+      "count": 260,
+      "name": "000720.xml",
+      "raw_bytes": 17613,
+      "received_at": "2026-12-31T18:55:50+09:00",
+      "sha256": "29995a45c660b2041cbc5283616975dc07126b23b1c3132bec6768f795a0d6ca",
+      "symbol": "000720",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "c2f760838899b1845dc5a6318b930e0df58df70173fbaf107c6342c7e31bca6e",
+      "count": 260,
+      "name": "000990.xml",
+      "raw_bytes": 17289,
+      "received_at": "2026-12-31T18:55:50+09:00",
+      "sha256": "649ee76502a831b63e883dfeb2a54cc155cf5ac3b42b8ff757e4a401d53d9e61",
+      "symbol": "000990",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "1460146e88360b7939b9389f667fa5de9485d6ae59cee1a01de8c2e2b05d62e6",
+      "count": 260,
+      "name": "001440.xml",
+      "raw_bytes": 17112,
+      "received_at": "2026-12-31T18:55:50+09:00",
+      "sha256": "1a1fa2281895cb988637390831105b3289515d122207527ca5305f1f0d9f3fbb",
+      "symbol": "001440",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "19f5d0b234b023e986fde0d4f084d97cc344b9a7914e2a4d58709f033eace8a1",
+      "count": 260,
+      "name": "001500.xml",
+      "raw_bytes": 15977,
+      "received_at": "2026-12-31T18:55:50+09:00",
+      "sha256": "695a9016d123be13820a733f86c05b9f0888ad736cad6ca40463063bbbf180b1",
+      "symbol": "001500",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "c4a92ec3beeb4da966c43132859268aff0abf255a0c4ad5b85c895b9b2447f6c",
+      "count": 260,
+      "name": "001720.xml",
+      "raw_bytes": 17539,
+      "received_at": "2026-12-31T18:55:50+09:00",
+      "sha256": "0a50bc8148468a9699fc803e2300eb5f0f8addfe07ef05ce746869071f050f02",
+      "symbol": "001720",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "9e92c71471d5de6bdd444097dd8188c2c54a2681d628397025b0f18a62d5812e",
+      "count": 260,
+      "name": "003470.xml",
+      "raw_bytes": 15857,
+      "received_at": "2026-12-31T18:55:50+09:00",
+      "sha256": "a4eaf75179eaa3d10c1e993264eb8754ef35784dd2223d0f9bb77fe095d572ad",
+      "symbol": "003470",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "190cda20883f4cd532c3fc6ca21b5c223f84de75a04183e34a38b7a4a4bc5375",
+      "count": 260,
+      "name": "003530.xml",
+      "raw_bytes": 15996,
+      "received_at": "2026-12-31T18:55:50+09:00",
+      "sha256": "cc37d53d4f7306701fcd611c5268bbc1237b5cfef416cb897633a00da85aa1cb",
+      "symbol": "003530",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "fcb31969c8b737aaef9b2b43c572bb635e1574a906d6925db676379a2fdc4181",
+      "count": 260,
+      "name": "003540.xml",
+      "raw_bytes": 16710,
+      "received_at": "2026-12-31T18:55:50+09:00",
+      "sha256": "0299b63c349d58135b2d866bd4fafe68a5d94c98813a865589a48c1f2237eb72",
+      "symbol": "003540",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "6f202c3424f9c1a44790df34d4c8c33fa5b85c743c2c5eeac8340b784a2e95d6",
+      "count": 260,
+      "name": "003670.xml",
+      "raw_bytes": 17893,
+      "received_at": "2026-12-31T18:55:50+09:00",
+      "sha256": "f237011827cae83276d5e1571a039c3113f46a57eb58bef838b21ff858cc76e6",
+      "symbol": "003670",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "e08345501977a9e5daeb71f88530653bdf8bb1505d37339154e064deb91a23c1",
+      "count": 260,
+      "name": "0041D0.xml",
+      "raw_bytes": 16705,
+      "received_at": "2026-12-31T18:55:45+09:00",
+      "sha256": "ed1e6be130b298e1ccf0cd30921130a401b37bf44c3f3760ce15a4b0f1a27845",
+      "symbol": "0041D0",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "bcfb6cd31bbab0db8f40a9c9bb7cee4c467499f7f3b58414b56eec1c48c4dc08",
+      "count": 260,
+      "name": "005380.xml",
+      "raw_bytes": 17996,
+      "received_at": "2026-12-31T18:55:50+09:00",
+      "sha256": "be4fb233a6acd0c07279a7221c0f9151a9f89907fb5dbb7b8f9d7534d9a7188e",
+      "symbol": "005380",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "b7065bbe94c7e1f7f3d1c2699a073347b814db72eba5f8aa484f390a645edf86",
+      "count": 260,
+      "name": "005490.xml",
+      "raw_bytes": 17902,
+      "received_at": "2026-12-31T18:55:50+09:00",
+      "sha256": "c951485450c09538bdb8dc961339754963cad6385b4f86caf42d2f47c20d2300",
+      "symbol": "005490",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "636565e871d2c8ed336e3e15f0826a4326647d592c4d3fa04d859db90e31ed79",
+      "count": 260,
+      "name": "005830.xml",
+      "raw_bytes": 17878,
+      "received_at": "2026-12-31T18:55:51+09:00",
+      "sha256": "dae1f90b587952052a4ef72bd1d632b431a1f300ecaa3f59be4669e01bf96fde",
+      "symbol": "005830",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "2a4226985d3b6fbbeb3727c2f9e4e2b9c05d50f133965eb209456cc793fbd78b",
+      "count": 260,
+      "name": "005850.xml",
+      "raw_bytes": 16763,
+      "received_at": "2026-12-31T18:55:51+09:00",
+      "sha256": "a4de32649bc47b31d03cc305093ea8260f9df2c693dd0243c0008901a8436be2",
+      "symbol": "005850",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "3435ef1ed1f1f69469068b8491193e9ebe30394dfa259751a41dcc2a1f62b46a",
+      "count": 260,
+      "name": "005930.xml",
+      "raw_bytes": 18405,
+      "received_at": "2026-12-31T18:55:51+09:00",
+      "sha256": "ab4636634ea49299c3bba92fecb37721246f57f412a9d63a6b5b3ab9be4eb8f3",
+      "symbol": "005930",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "23832d1404854da0f5981786282678497b1ca461412502172782279a5f5999c6",
+      "count": 260,
+      "name": "005940.xml",
+      "raw_bytes": 16918,
+      "received_at": "2026-12-31T18:55:51+09:00",
+      "sha256": "68645a6d78880ba9d9beadc363b6cc7270b4d483b480251354ea891f246a823a",
+      "symbol": "005940",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "fdc1aace3f3065d6d47486c0d466f0a058aeaa176dd9c2276e5b6e1e155d0b5d",
+      "count": 260,
+      "name": "006260.xml",
+      "raw_bytes": 17842,
+      "received_at": "2026-12-31T18:55:51+09:00",
+      "sha256": "3e8b6d09185e3e23c087fd7bd32a4e9a94a38ad659c56abe4c271777d9d8e306",
+      "symbol": "006260",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "2b127f991e3c483ad41ed688e8e673b2b68cdda69daf486b7c8bbfce80e9c976",
+      "count": 260,
+      "name": "006340.xml",
+      "raw_bytes": 16646,
+      "received_at": "2026-12-31T18:55:51+09:00",
+      "sha256": "4591d2e4fb880f1390e11a00385faeefe83b32b3c2bee31c95001dfea78e14fd",
+      "symbol": "006340",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "e27ac603067bedc8eef0f64d2451ace7c82b40f1ad5a5fceb6e93e2cc1d1b8f7",
+      "count": 260,
+      "name": "006360.xml",
+      "raw_bytes": 17003,
+      "received_at": "2026-12-31T18:55:51+09:00",
+      "sha256": "4d0b2fcbc00af4f8ebec8a9ddbeb9daad946482231e5b973948dc123e4d75dc6",
+      "symbol": "006360",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "8150022603c05af8486d7eedb66fbe1efa9e508c8e9c467249c90946c3c8c24d",
+      "count": 260,
+      "name": "006400.xml",
+      "raw_bytes": 17925,
+      "received_at": "2026-12-31T18:55:51+09:00",
+      "sha256": "989d388c87fbf09410bb92c09900c3650106bd2e789aabb0ec1cc257c676e486",
+      "symbol": "006400",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "e3836ff31c925436ec6597aec685b226c9c1ea03bb4708f18ebf6cb39e257877",
+      "count": 260,
+      "name": "006800.xml",
+      "raw_bytes": 17079,
+      "received_at": "2026-12-31T18:55:51+09:00",
+      "sha256": "258ebbd233381776ed8d3fb04afd50f5118a6e73e42626f0ae30b98ec7da0d23",
+      "symbol": "006800",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "d3820337d40ace18cc0f5b94a0f513a48e1c5b6b983d56699292e35c9e17a3fd",
+      "count": 260,
+      "name": "007340.xml",
+      "raw_bytes": 16809,
+      "received_at": "2026-12-31T18:55:51+09:00",
+      "sha256": "733bd919d6bc68b1da03deb1ae4ef2cffef0464f268dd3f6752214336cc19b9f",
+      "symbol": "007340",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "63da9707cdd258d2afcdc0695f5c0d60dbdd97c19131229193b0fd876ebaf778",
+      "count": 260,
+      "name": "007660.xml",
+      "raw_bytes": 17681,
+      "received_at": "2026-12-31T18:55:51+09:00",
+      "sha256": "3b22e32c8a832231d2577a75b86f996d04326796a15ce4eb930dab21cf72f0cd",
+      "symbol": "007660",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "f31b4f5853c32b8ca2e072650221c8887bcd6a0044ea272b6c0016474e1c2e37",
+      "count": 260,
+      "name": "0080G0.xml",
+      "raw_bytes": 16742,
+      "received_at": "2026-12-31T18:55:45+09:00",
+      "sha256": "cb578b2a590fec0a3e78fdffa81e0bac1bdd253c0cfafc8c175fc4d36369df1a",
+      "symbol": "0080G0",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "cd3725cdd1ddb0b980aae94d0530f12c21bcc1d5c8d2ef81a99f7706c93ad403",
+      "count": 260,
+      "name": "009450.xml",
+      "raw_bytes": 16606,
+      "received_at": "2026-12-31T18:55:51+09:00",
+      "sha256": "c07405e33864904d0d8d32738a44459c83d585e8d3ff998d0ce8a3d5595a0716",
+      "symbol": "009450",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "362b3f27c32b48e3d9513c755a69139c6b9125c6b593aeb0b4127f21c67a8f13",
+      "count": 260,
+      "name": "009540.xml",
+      "raw_bytes": 17880,
+      "received_at": "2026-12-31T18:55:51+09:00",
+      "sha256": "cabdf580d521bbce5e87cb8584e4a020760cea71c5dca74394d562de60f3b0e4",
+      "symbol": "009540",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "c0ba77884521d8a16aa74252023b91dcd43541b7734bf4a0cd378cbe88d50108",
+      "count": 260,
+      "name": "010120.xml",
+      "raw_bytes": 17871,
+      "received_at": "2026-12-31T18:55:52+09:00",
+      "sha256": "6a0e491394aac119742e390a911ee89d7c9ad373af9bc40824fcea23557c5e01",
+      "symbol": "010120",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "74ecbfc9ac86a56c0e66d92157c8e600c0befee0c4b3852173a0a02b8d77aa02",
+      "count": 260,
+      "name": "010140.xml",
+      "raw_bytes": 17120,
+      "received_at": "2026-12-31T18:55:52+09:00",
+      "sha256": "0da39ff648f255b1fdb0bc80a0010b3c85abf315ead7effd2c99876a0f4aff38",
+      "symbol": "010140",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "9fac9dba1be778a23282b7d7c4bc3fa88ea90247830cb8d64ef59e6cb34858c9",
+      "count": 260,
+      "name": "010820.xml",
+      "raw_bytes": 16051,
+      "received_at": "2026-12-31T18:55:52+09:00",
+      "sha256": "0282cdde494588b6ba4d31aeb76a0352e4b13310c32b621bc9801b94d8ce4b7e",
+      "symbol": "010820",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "d1dd679b3149c5b10bda2c47d0434ef9f04bab83e4553d80451ff6e7bede4482",
+      "count": 260,
+      "name": "011210.xml",
+      "raw_bytes": 16749,
+      "received_at": "2026-12-31T18:55:52+09:00",
+      "sha256": "29c9d8f420356f57b3ba237b30c20dd5dda19af270a90aa75829bd2578b0a290",
+      "symbol": "011210",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "5e40f318421e6800c3bacfe2bb5212580c0315e463d6b5b3226bd50ff7b29160",
+      "count": 260,
+      "name": "012330.xml",
+      "raw_bytes": 17904,
+      "received_at": "2026-12-31T18:55:52+09:00",
+      "sha256": "1c17dac87ce8445525597a9bf3d227050f96a1a9bcb00ade7ae3372fdb23f853",
+      "symbol": "012330",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "cf814bb89367f15adf9228d27fd59f86e46e2e2d53766d965957f353a03a6aff",
+      "count": 260,
+      "name": "012450.xml",
+      "raw_bytes": 18534,
+      "received_at": "2026-12-31T18:55:52+09:00",
+      "sha256": "1603f929cfdee617f890101a97aae08f9b18f35562b3ba481796b7934f62724f",
+      "symbol": "012450",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "a796cd628dc88151b5cfc86e16571f8ff02f13109604f09a7e6682dcb62e698d",
+      "count": 260,
+      "name": "012630.xml",
+      "raw_bytes": 16703,
+      "received_at": "2026-12-31T18:55:52+09:00",
+      "sha256": "ba8974a6482f6a9eedc746cdf3380ee9e47fd3d5e6d19a2d440e0b96120abcbf",
+      "symbol": "012630",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "d8c0879630019ea36e3023486b61db22ba3e963409ce2405294cdcca360fa3df",
+      "count": 260,
+      "name": "0126Z0.xml",
+      "raw_bytes": 17701,
+      "received_at": "2026-12-31T18:55:52+09:00",
+      "sha256": "6afbf839a1b8d9d2292b5610c1991dca1b2a89e1c3efda989e4492b28fc9027c",
+      "symbol": "0126Z0",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "b65341a86dc243fcb76400007eedbf3108cbc3b53500544791f729b3d02053fd",
+      "count": 260,
+      "name": "014620.xml",
+      "raw_bytes": 16804,
+      "received_at": "2026-12-31T18:55:52+09:00",
+      "sha256": "623e9eab0596fcb620b5aaf226b91d69cb3b2ee381436e9651d1f6a2e2a25e20",
+      "symbol": "014620",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "86f6359a370b98c5a88ec8dfbb202580ae03086582f4f8152b0c3d4bdb9deaa1",
+      "count": 260,
+      "name": "015760.xml",
+      "raw_bytes": 17078,
+      "received_at": "2026-12-31T18:55:52+09:00",
+      "sha256": "52f4eeaa16040769b54a4d1ea5f08292c9e04700950be8d876101fd465a6b7d0",
+      "symbol": "015760",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "a79404d41987338f61252ee918e1ec8d54ec2f8eae4063175ae6d7d927fbd394",
+      "count": 260,
+      "name": "016360.xml",
+      "raw_bytes": 17193,
+      "received_at": "2026-12-31T18:55:52+09:00",
+      "sha256": "0f458d762b1157e55817727991f42f412f2faeae4ced538ba4f27863c6801ede",
+      "symbol": "016360",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "7e58b9b14a140e57d8f337d5fccb9cf36d3e2a99d532a720b579aaa9fea1aa2d",
+      "count": 260,
+      "name": "0173Y0.xml",
+      "raw_bytes": 12032,
+      "received_at": "2026-12-31T18:55:46+09:00",
+      "sha256": "eccd87bf7a9c214adac77d78e1825d8a497694c75e46ec5cfc4545cfcb89ffe6",
+      "symbol": "0173Y0",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "a8ffb671ea0fd4b1f05b1818273f66fb0599c5c6af668f1fbf0efe544f88a421",
+      "count": 260,
+      "name": "017960.xml",
+      "raw_bytes": 16860,
+      "received_at": "2026-12-31T18:55:52+09:00",
+      "sha256": "53daf0c1d00e47ca638d88da03c07960a6e4065daadf0ecd9a04f16e32fd295a",
+      "symbol": "017960",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "d6fe20241ece89286dbe773e8f6fda94f00400fca87ea1112d80ba0d23a58ab9",
+      "count": 260,
+      "name": "018260.xml",
+      "raw_bytes": 17890,
+      "received_at": "2026-12-31T18:55:53+09:00",
+      "sha256": "d5fd69e4921853c27655957e0eb95ab05eab605c465057021b183b3b19109b78",
+      "symbol": "018260",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "c603748473912eb40e11286c6488a5f228d163ad681c2fcc1f8a1f71d4280b65",
+      "count": 260,
+      "name": "0183J0.xml",
+      "raw_bytes": 11155,
+      "received_at": "2026-12-31T18:55:46+09:00",
+      "sha256": "104fd660c106aa5397cb50aa4c7a50c5c630ebbe0198f88e81024a94de95ac89",
+      "symbol": "0183J0",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "00e3609f93495327c00defdb40369b67499f9b09994d220cee4ba50e89d5cfb0",
+      "count": 260,
+      "name": "018880.xml",
+      "raw_bytes": 16156,
+      "received_at": "2026-12-31T18:55:53+09:00",
+      "sha256": "9807a9c2dd97f21159d76c573960e7353b0c99cc68fd512d099fe327394955b2",
+      "symbol": "018880",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "bbc0ea2408a912488169978ab53a17a33399b609981deadfabaac6caa988117f",
+      "count": 260,
+      "name": "024110.xml",
+      "raw_bytes": 16988,
+      "received_at": "2026-12-31T18:55:53+09:00",
+      "sha256": "6a6cb36397c1e1646e2624c9a906bf2a86729db48b23b6681dd5f9bb800e605b",
+      "symbol": "024110",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "923dc052cdb9f5b4ee47c68bdbf19255ef1a294b3755e438572312e294baac0f",
+      "count": 260,
+      "name": "028050.xml",
+      "raw_bytes": 17063,
+      "received_at": "2026-12-31T18:55:53+09:00",
+      "sha256": "b49e58ba9a213d5c396fecb08fa4a9807de47a463c724ce79e7cf0fab4bacfad",
+      "symbol": "028050",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "c491c6ca06357dbfe2621e5bd0709811d8921f0a340b721c7c8703b9ba10496c",
+      "count": 260,
+      "name": "028300.xml",
+      "raw_bytes": 16896,
+      "received_at": "2026-12-31T18:55:53+09:00",
+      "sha256": "936fe5fa58934a6245353ee3793be162a80dcc5b0ae85dfd422dfa05be531186",
+      "symbol": "028300",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "e573d6153c4b01440b93ce2b0c37a01217c26bd7b0a26be6ab2e24497d1e5753",
+      "count": 260,
+      "name": "034020.xml",
+      "raw_bytes": 17352,
+      "received_at": "2026-12-31T18:55:53+09:00",
+      "sha256": "31f84ddabbc38084c22b3e4d0a3de409cd252e016e0da49fd016b3a39b4c21c5",
+      "symbol": "034020",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "0bcd3e18b6758d40bfb569ee35c94b49ee704a43cc69bcdfe688f0a553cd5251",
+      "count": 260,
+      "name": "035420.xml",
+      "raw_bytes": 17983,
+      "received_at": "2026-12-31T18:55:53+09:00",
+      "sha256": "b4e37fd810929253d3bc38de99d0206288c9b733b6cc6c293b237295e6197254",
+      "symbol": "035420",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "ba39b235dbb51a8a1ae0d3a680782a33271b6fabffae5018ddeae898b6d75248",
+      "count": 260,
+      "name": "036930.xml",
+      "raw_bytes": 17710,
+      "received_at": "2026-12-31T18:55:53+09:00",
+      "sha256": "83e02fbc38faf8701ce3b706ec2d4a368921bfac6446577e546317d2286e08fa",
+      "symbol": "036930",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "f701e5b21a38b12c3af8605e2c8c8a4cf37b9e57163e625bf457003440ced5aa",
+      "count": 260,
+      "name": "039030.xml",
+      "raw_bytes": 17785,
+      "received_at": "2026-12-31T18:55:53+09:00",
+      "sha256": "cc49a348a1e279cde73e0ebdc41e563f6454090be7c703fae2ec683ac78813a3",
+      "symbol": "039030",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "8a782076ea9dd81e7c629b568ef0b9a31226097f92626f4d980b41d7ba3673d4",
+      "count": 260,
+      "name": "039490.xml",
+      "raw_bytes": 17784,
+      "received_at": "2026-12-31T18:55:53+09:00",
+      "sha256": "4a91e590e6a3cd2a734c95c4aedf783ba1b0c3ba9267dd9d580e7f531b4fa468",
+      "symbol": "039490",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "0b5dec35dfa321f9b4be3bfe018513fc60d5b187268613813bdfe78eab76735c",
+      "count": 260,
+      "name": "042660.xml",
+      "raw_bytes": 17568,
+      "received_at": "2026-12-31T18:55:53+09:00",
+      "sha256": "3c55efc97858c40b35387c21be3726eeec7e7ac5c3c0da7a9616d44ec002d0c8",
+      "symbol": "042660",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "bd6c15f7a05b3a35c0c14e81449862fafa8db25ebc1e21c7907a6f36bbf64aab",
+      "count": 260,
+      "name": "042700.xml",
+      "raw_bytes": 17978,
+      "received_at": "2026-12-31T18:55:54+09:00",
+      "sha256": "bd89320dde70c29ffbd42f668ed11fdd32f7b5e31366e1b121316161b8962816",
+      "symbol": "042700",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "073a0361aee8cde359a6f482cc7012829f4015f20d3c43bc48dcbbf720b97e3d",
+      "count": 260,
+      "name": "047040.xml",
+      "raw_bytes": 16938,
+      "received_at": "2026-12-31T18:55:54+09:00",
+      "sha256": "d6d60cc80f6d3a129e6f1316e08f00a9eba9f6e1f4f5eb218c409869e6a667e4",
+      "symbol": "047040",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "a2297fee7a8ae1779634b524fe58935de834826196a890346792ee5b40ceb454",
+      "count": 260,
+      "name": "047810.xml",
+      "raw_bytes": 17867,
+      "received_at": "2026-12-31T18:55:54+09:00",
+      "sha256": "8796dd1565cbf391a984f1dec330ed33b3f39428d73dda04723d2d874c9c013c",
+      "symbol": "047810",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "f44fd915c04f916c29345f8ce35024855d09fc90b8b944db1829760f7c964808",
+      "count": 260,
+      "name": "051900.xml",
+      "raw_bytes": 17660,
+      "received_at": "2026-12-31T18:55:54+09:00",
+      "sha256": "548ca18d0b5bd8f23959ffed1e28a0e087691ec7e9c49cd1ad49ce85e161a3a8",
+      "symbol": "051900",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "f3fdd08e582dd631dcd7252537421e30302c291e857711e0d6a4c0387d2de1bc",
+      "count": 260,
+      "name": "051910.xml",
+      "raw_bytes": 17884,
+      "received_at": "2026-12-31T18:55:54+09:00",
+      "sha256": "deff33b39f88dce666acf992c31578c9e562e78091efde3efd2f5a3cba27c4fe",
+      "symbol": "051910",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "06c951a4b51cb1a25c95d56d81414b5075ea0265afa2f768bb38b34ea45b2bab",
+      "count": 260,
+      "name": "052690.xml",
+      "raw_bytes": 17480,
+      "received_at": "2026-12-31T18:55:54+09:00",
+      "sha256": "df1a15220b1a53eef8280791f1a0d27f4111c6ba8fe9a4cb7b55cf47f1a0fa8c",
+      "symbol": "052690",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "72885df5ba731cea0b5fd98cc9af92b85855606edc1d60d59aa9d1c7797398e3",
+      "count": 260,
+      "name": "055550.xml",
+      "raw_bytes": 17362,
+      "received_at": "2026-12-31T18:55:54+09:00",
+      "sha256": "a3f921b2ef3c055444051769de2d31c690a177563108ce963e7ddb5611739274",
+      "symbol": "055550",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "d76f9a7104ea59698d666931579e78c0e76463665103ec963ef42862644f13b4",
+      "count": 260,
+      "name": "058470.xml",
+      "raw_bytes": 17161,
+      "received_at": "2026-12-31T18:55:54+09:00",
+      "sha256": "4d894765cf39ccf33f01ebfadedeca151fc1c3fbec9d2be55376f478fe595b0c",
+      "symbol": "058470",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "2dbfaf6a8c9eb00aa65ea34aa156de51a35e19ca6964fed0042386081164faae",
+      "count": 260,
+      "name": "058610.xml",
+      "raw_bytes": 17404,
+      "received_at": "2026-12-31T18:55:54+09:00",
+      "sha256": "138fe17b0dc64898e77b99fcfbc7a418746d6bbec26fa71c860949578740b4fa",
+      "symbol": "058610",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "a3f8750d1d8954234bbd21177598a65eca663538fdc436da88c281d917c92c87",
+      "count": 260,
+      "name": "062040.xml",
+      "raw_bytes": 17878,
+      "received_at": "2026-12-31T18:55:54+09:00",
+      "sha256": "240a4b52027eacabd2c5937ef71cd03de3b4165a14168125fc5ff967205b52ab",
+      "symbol": "062040",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "e1cdb2b6c4fd3a571832c0879834d0e689139ea61e96e762423c7ae6392c1b86",
+      "count": 260,
+      "name": "064350.xml",
+      "raw_bytes": 17692,
+      "received_at": "2026-12-31T18:55:55+09:00",
+      "sha256": "71e8ad1d5a69df0d95bcdcb09dea38ac5c2e71e973ee40ce4a229c4281e41703",
+      "symbol": "064350",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "27b08599cdd5825f5657638a585a3d02a6d2f652c09c66128ffd7821131cc86c",
+      "count": 260,
+      "name": "066570.xml",
+      "raw_bytes": 17890,
+      "received_at": "2026-12-31T18:55:54+09:00",
+      "sha256": "71e4a7ff356ef9f89a47ed6c894b9442b5d6734f203b50caefd31a4d3f3cae25",
+      "symbol": "066570",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "0c278f287f350790335f511b5e28b5987dae4f68f6dc4286d00421af75003b48",
+      "count": 260,
+      "name": "066970.xml",
+      "raw_bytes": 17596,
+      "received_at": "2026-12-31T18:55:55+09:00",
+      "sha256": "aca1fc9bd3a598ab2ff04511e44827f38ee8b4cd888a9a85335df85e1f01b83a",
+      "symbol": "066970",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "96b8e9ef07b729cc7a8a7ddedc59ad3340fd4fb740ed0bcb0ca9e00eff2238f6",
+      "count": 260,
+      "name": "068270.xml",
+      "raw_bytes": 17910,
+      "received_at": "2026-12-31T18:55:55+09:00",
+      "sha256": "b1ae6f51622181c0a28d30bbf87a07f574e321dd132f5a301969afff30ec964f",
+      "symbol": "068270",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "7d140c0fc980fcd1180c9b63022c442440b5902c5ec663eab95e6689d0c9fcc3",
+      "count": 260,
+      "name": "069500.xml",
+      "raw_bytes": 17752,
+      "received_at": "2026-12-31T18:55:44+09:00",
+      "sha256": "d98e7b2434005f5ce9c27b277d542c7077a719a6b56b6d72fd11fb50e82e835f",
+      "symbol": "069500",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "5725d852853e57f0b2f459a3d4b0f42f532627e47f9e75cc0cee998b4f737cca",
+      "count": 260,
+      "name": "071050.xml",
+      "raw_bytes": 17886,
+      "received_at": "2026-12-31T18:55:55+09:00",
+      "sha256": "82186b67bbbd5185df3d6b18a1bc3fb552aab217d5a6ee97fcd87bf012552930",
+      "symbol": "071050",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "bd32d9c6cdda628421ff037d4732914df9f93dc2027563c09e9d6e171bffc7ec",
+      "count": 260,
+      "name": "071970.xml",
+      "raw_bytes": 16875,
+      "received_at": "2026-12-31T18:55:55+09:00",
+      "sha256": "6dd75ba83f1f77074dd2bb0c6f08ce89b3644aed02dea1a48b0f4388b35710ad",
+      "symbol": "071970",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "cd0dde414157ce2d895feb931197bab193a6e729b6b27f2d24dcbb2b3394cc7d",
+      "count": 260,
+      "name": "079550.xml",
+      "raw_bytes": 17858,
+      "received_at": "2026-12-31T18:55:55+09:00",
+      "sha256": "6a6d45a10a5ceb1a63d83771d3107fcf59c6c4d8fed92aeefd3f492a4431b838",
+      "symbol": "079550",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "95e6fa25c2bd2e57555a849c25077e5a4eb3d828bb6bc213090a5f209b214f4c",
+      "count": 260,
+      "name": "082740.xml",
+      "raw_bytes": 16906,
+      "received_at": "2026-12-31T18:55:55+09:00",
+      "sha256": "6c83106289c2e3cbd3baf1e715ea1f19b4ebb82f4b2c20d842e56e70f4946575",
+      "symbol": "082740",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "34f26bab56b9284d3c74665dd72fddd9dd7ccaa0087d1f9a504f0fd7b848077a",
+      "count": 260,
+      "name": "086520.xml",
+      "raw_bytes": 17449,
+      "received_at": "2026-12-31T18:55:55+09:00",
+      "sha256": "975a2ff3295182cc0c6bc234cb34c41a9d5edf29d442db4ee8cce4e5584e2eb8",
+      "symbol": "086520",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "6406a21ae70599c7739e068d0c1b4a95f311d698360a15bde029dad50beedd6a",
+      "count": 260,
+      "name": "086790.xml",
+      "raw_bytes": 17840,
+      "received_at": "2026-12-31T18:55:55+09:00",
+      "sha256": "fb90825261d483c236b5fa2b0db9fd13762a9d317f875debbb58ea94a211a39d",
+      "symbol": "086790",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "6f29cb436bb5cf9af0f5df38cf6cc2988f01167c71a7781b2048203f2fbfaf04",
+      "count": 260,
+      "name": "090430.xml",
+      "raw_bytes": 17860,
+      "received_at": "2026-12-31T18:55:55+09:00",
+      "sha256": "93e7d625b4d0cc6a00a52a50141b2cc9ac79049c580961b29b35d0dad9fc872a",
+      "symbol": "090430",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "0c2466cad9eb11cf789f7fe11a1228042c27cb62470be6947aac2c9cc0efdc87",
+      "count": 260,
+      "name": "091180.xml",
+      "raw_bytes": 16903,
+      "received_at": "2026-12-31T18:55:45+09:00",
+      "sha256": "464519dda10741f5dfbd0a8ff8965c449830bf31505a64c161f26a378e241bbb",
+      "symbol": "091180",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "97231094647af5ca26a1d548c245b0a4fbc272aad913b37970441431d7758943",
+      "count": 260,
+      "name": "096770.xml",
+      "raw_bytes": 17772,
+      "received_at": "2026-12-31T18:55:55+09:00",
+      "sha256": "f3fb2f07d2696d0ff01c54149305e7910bf7a9c2a1fa4ff6774e90cd70cfb8a2",
+      "symbol": "096770",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "eed168109a6f1be5b4705f9a14b9468044ac437bbe215dff1791a07fd94d5deb",
+      "count": 260,
+      "name": "102970.xml",
+      "raw_bytes": 17013,
+      "received_at": "2026-12-31T18:55:45+09:00",
+      "sha256": "f1a17433325c0ab996921c4a769e44fb4880d7000eece7a610c03063c945e2f6",
+      "symbol": "102970",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "929d1957237b9dec4300db2001c0425ddac533e56d808fd6a51126e1273f2a54",
+      "count": 260,
+      "name": "103140.xml",
+      "raw_bytes": 17094,
+      "received_at": "2026-12-31T18:55:55+09:00",
+      "sha256": "1d99efb9251f5497c2820047c40564b7876426abd3c863b3d4cdbf86eb20fbe9",
+      "symbol": "103140",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "07c71318d067336682ae6ce8b627c5fec8391fed2c5885a4ec1f88aa8ed02662",
+      "count": 260,
+      "name": "103590.xml",
+      "raw_bytes": 16942,
+      "received_at": "2026-12-31T18:55:55+09:00",
+      "sha256": "be9e1a021e8522877a8e6d78afbf049cd78f5eaa4578eb98a288eb6c3ec8bea7",
+      "symbol": "103590",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "89b6f9664ce741b82d5166bdefdf9894a7f19c7a9113a79d87eb719bc31fa710",
+      "count": 260,
+      "name": "105560.xml",
+      "raw_bytes": 18027,
+      "received_at": "2026-12-31T18:55:56+09:00",
+      "sha256": "ee4557ea9416d19b3819101646bf6fc89c0c0b01715445fee82ab61d6b0ec13c",
+      "symbol": "105560",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "1b194003b809e1fa9798e14ce928f0d99610c773c726b408f413a9c7b3be4ec4",
+      "count": 260,
+      "name": "108490.xml",
+      "raw_bytes": 17894,
+      "received_at": "2026-12-31T18:55:56+09:00",
+      "sha256": "8e61fa653569f946eebd56061ad8e9a5c641a7dc94cbc4198d96a61673ec0e37",
+      "symbol": "108490",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "51c10d38ee62561d17d5b31ee2d003ade92be1d50f5f88296097776210ebff9a",
+      "count": 260,
+      "name": "117700.xml",
+      "raw_bytes": 16011,
+      "received_at": "2026-12-31T18:55:44+09:00",
+      "sha256": "28695daa789370e6f52f458e85dfb650e5388517bfb45b9fb8f9ea5d95ab3b30",
+      "symbol": "117700",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "3a35f908e96370ff5603e55621bd304735b83540155c310d5a50b48fb508be7c",
+      "count": 260,
+      "name": "121600.xml",
+      "raw_bytes": 16708,
+      "received_at": "2026-12-31T18:55:56+09:00",
+      "sha256": "04488d34c1570c92ebd67d5e27875f8594dfbe02b17188d53940ea1cc6c7d482",
+      "symbol": "121600",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "87d75494af23e672788717172997a754dc2183338f28caf0e5c07dcdafe8f2b6",
+      "count": 260,
+      "name": "128940.xml",
+      "raw_bytes": 17745,
+      "received_at": "2026-12-31T18:55:56+09:00",
+      "sha256": "aa1769a2eb72e17c7c5d037d7cc7bcb71305cafb12ba90bbca839ffb54916acb",
+      "symbol": "128940",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "bee4cbd0203e77921b012c440c8b8993e6185bf34290a338b4f5ad8b4d4c266e",
+      "count": 260,
+      "name": "138930.xml",
+      "raw_bytes": 16973,
+      "received_at": "2026-12-31T18:55:56+09:00",
+      "sha256": "596543e97479d9ecb9d7cd4f2337335b44e7044de9a899de1ed4746fd6892a6f",
+      "symbol": "138930",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "6a1011ec40130609c5b712c43630c6c418d28a85cf6e4986b941c088baaf1572",
+      "count": 260,
+      "name": "139130.xml",
+      "raw_bytes": 16870,
+      "received_at": "2026-12-31T18:55:56+09:00",
+      "sha256": "f90b0c910fb0d257f7fc0d0f1be73f7207fedd22a7342762c648f3fa1b853665",
+      "symbol": "139130",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "8dfa2be52fa240b45eccfd66696515adb0dfb696ca95ab4e50bb7634949884cd",
+      "count": 260,
+      "name": "161390.xml",
+      "raw_bytes": 16861,
+      "received_at": "2026-12-31T18:55:56+09:00",
+      "sha256": "ee8673bc53ba27e751469e84011e532f550ee96ad527d1ae647e348d2fcfc9ea",
+      "symbol": "161390",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "80465d68224ef6c162ec7d53c43920486b018d317581c719aa94f2e5e2c1982e",
+      "count": 260,
+      "name": "161890.xml",
+      "raw_bytes": 17308,
+      "received_at": "2026-12-31T18:55:56+09:00",
+      "sha256": "7765c0d34c5743d79f680af01355832d6bf9143777ead35bd4c3b297abd16683",
+      "symbol": "161890",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "1f473a6964b2b0f594aa14f9eff42113ec0aaa3062f5548b987e6ed6e05cca46",
+      "count": 260,
+      "name": "175330.xml",
+      "raw_bytes": 16862,
+      "received_at": "2026-12-31T18:55:56+09:00",
+      "sha256": "8d56e89407e2ec27f733e5a21747e82af688c930fe8dfcd8c7d1fa86884179c3",
+      "symbol": "175330",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "dc19730ed6622792d98935a00bd46ccad547e35d67dd7e8640de53129fd56bb1",
+      "count": 260,
+      "name": "189300.xml",
+      "raw_bytes": 17089,
+      "received_at": "2026-12-31T18:55:56+09:00",
+      "sha256": "a790c4d8d2660ff3ae526bf7eee5edb1865aca063955a03fd718794474f88246",
+      "symbol": "189300",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "0db1ae149c0270d614b82e8d6d53313926927772d3d479ef334480eeed8f325a",
+      "count": 260,
+      "name": "192820.xml",
+      "raw_bytes": 17721,
+      "received_at": "2026-12-31T18:55:56+09:00",
+      "sha256": "2c55aaeaf453025c350a4ceccf336002129509b7a44b591085716427088516bb",
+      "symbol": "192820",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "cd1909bcbad1f218f824a8fc1f50b0d8a30dcf19f35ffeea3ffd71ffd44b2ae7",
+      "count": 260,
+      "name": "196170.xml",
+      "raw_bytes": 17913,
+      "received_at": "2026-12-31T18:55:56+09:00",
+      "sha256": "277a931aec42e0d86d40863e35e8b8a9f0c49f67edef22e2f1c21c141aa8a26f",
+      "symbol": "196170",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "f4db9f697af65fb22f07d454dc8b4b122c7082b2e7b39ef1f6e72e47b81875d1",
+      "count": 260,
+      "name": "204320.xml",
+      "raw_bytes": 16897,
+      "received_at": "2026-12-31T18:55:56+09:00",
+      "sha256": "4859151484f29d7801a4854003a76e208f5d5cf742845a98447c1cd2676224b5",
+      "symbol": "204320",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "8d66ba0f690795f2e58a801bdca93f95de32666ac5a990db16fe077f26da2810",
+      "count": 260,
+      "name": "207940.xml",
+      "raw_bytes": 18695,
+      "received_at": "2026-12-31T18:55:57+09:00",
+      "sha256": "ed5a6def82a7dfef205ded6b8c795ba430b67e51da53f3f2bd04ce6a1de23e02",
+      "symbol": "207940",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "2d4707d30682f9742d75b3722b10211307316bd3114e959026cc4e4c876935dc",
+      "count": 260,
+      "name": "214430.xml",
+      "raw_bytes": 16792,
+      "received_at": "2026-12-31T18:55:57+09:00",
+      "sha256": "a55e0e30938714a170fe3d0c260e11e89ecf0bf37d624554da21f824734b5f63",
+      "symbol": "214430",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "5209cbe22c4c0506043978d2e0a0567bc784bc2af54eeaf067e420d64e5bb49e",
+      "count": 260,
+      "name": "214450.xml",
+      "raw_bytes": 17755,
+      "received_at": "2026-12-31T18:55:57+09:00",
+      "sha256": "06a5bf4d47faf78f50f7ba0305b396702d12429688b47fe2f2cc18033c33a479",
+      "symbol": "214450",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "b8e36752d9c3392284cd053e3c16b748c7f484bc63acd11185c7ff3e73168c56",
+      "count": 260,
+      "name": "228790.xml",
+      "raw_bytes": 16088,
+      "received_at": "2026-12-31T18:55:45+09:00",
+      "sha256": "c77050fb4d79c94dfa67cce5216a2ff11c50f27b8d2a6376f1e28354f012b17c",
+      "symbol": "228790",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "bc0bcbe90a934c532646f807570f6b3fa96765b0beffd8956a06882c31f51bb1",
+      "count": 260,
+      "name": "229640.xml",
+      "raw_bytes": 16801,
+      "received_at": "2026-12-31T18:55:57+09:00",
+      "sha256": "4f27ff292fd926b681d7bb4ae4b1420f47003c09fd67da4226592ae747f8e605",
+      "symbol": "229640",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "d7588f4d0b45cb885a9ca2eec43bf0cc8bec3cd7eedab993dbd00de3c854a5f8",
+      "count": 260,
+      "name": "240810.xml",
+      "raw_bytes": 17606,
+      "received_at": "2026-12-31T18:55:57+09:00",
+      "sha256": "19b939b374a45b6dc07d12afaa090f3ca08dde41a38660df2352acce92e86a99",
+      "symbol": "240810",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "a5e0b232f5f5c782c66e3b3799fcd8897bfd9f47aa4187f528ee86cc76070282",
+      "count": 260,
+      "name": "241710.xml",
+      "raw_bytes": 17050,
+      "received_at": "2026-12-31T18:55:57+09:00",
+      "sha256": "5d569c221152c71a80188116e00218ea1a3990f2d0a80d485bc7e235fa683b00",
+      "symbol": "241710",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "0c25707ea6046ad22bf9dd02a1982e4c982f6a2fe093e8df23276b3e73f903c2",
+      "count": 260,
+      "name": "247540.xml",
+      "raw_bytes": 17715,
+      "received_at": "2026-12-31T18:55:57+09:00",
+      "sha256": "c5a1eeb62fa91131ec3fbc8e650639aa7cf178e8f614a11c736d4f717cd4812d",
+      "symbol": "247540",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "a8134771643dc0fd05d9b91c518c7e0871e6c723f617f522115fa974e43b2ec9",
+      "count": 260,
+      "name": "251970.xml",
+      "raw_bytes": 16635,
+      "received_at": "2026-12-31T18:55:57+09:00",
+      "sha256": "7682ed33bbfc72295f5cc4a456933c58f20da66c4229d524dbee9b06383f314c",
+      "symbol": "251970",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "30ab1250443dd4c02d75af245bed8726154b99cdd517f127c75440d989ef3c0b",
+      "count": 260,
+      "name": "257720.xml",
+      "raw_bytes": 16889,
+      "received_at": "2026-12-31T18:55:57+09:00",
+      "sha256": "6b999832c0e34612d9ee6ad5ac5ded621b5375f8f655c24a541fd7f189ddd2c8",
+      "symbol": "257720",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "fc0a88ff8c6d495aee5fb4c92310cb80c01396de6852de4e6a5b35fb4da4c3f8",
+      "count": 260,
+      "name": "267260.xml",
+      "raw_bytes": 18056,
+      "received_at": "2026-12-31T18:55:57+09:00",
+      "sha256": "40cfbc7d73cf26d160493ddf9a57f985083536db82e3886c31251cacecc29684",
+      "symbol": "267260",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "d6dac38a25613f06fcf57ccaeb0f445d0110e943245a39b2ae59b727512d0c5b",
+      "count": 260,
+      "name": "272210.xml",
+      "raw_bytes": 17279,
+      "received_at": "2026-12-31T18:55:57+09:00",
+      "sha256": "d43b1fa36ef5208a357af0596be82047f15064429cceeb4926f5fabb9d183835",
+      "symbol": "272210",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "bed67187c34740450846a84b455145c35a6b411bab0b0f97dc5cbe0814c844e7",
+      "count": 260,
+      "name": "277810.xml",
+      "raw_bytes": 17813,
+      "received_at": "2026-12-31T18:55:57+09:00",
+      "sha256": "38ad6a6bf3bd08914712c73b4b3c32dbb4301dbfdf8bb27154da9b603bef5701",
+      "symbol": "277810",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "853e6caeb74dcec650284a37193afb55e9736e296166453351e1cc88eb30eb97",
+      "count": 260,
+      "name": "278470.xml",
+      "raw_bytes": 17889,
+      "received_at": "2026-12-31T18:55:58+09:00",
+      "sha256": "06f5dc3de76ed6d2e6d3bef2ff6100ac967a38e564772cc8bc7fac5acb8fb7f3",
+      "symbol": "278470",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "7b3d51638371e13062e4defde8b83d9df0a80c9795bb36fdd0486146473c6ae7",
+      "count": 260,
+      "name": "294870.xml",
+      "raw_bytes": 16830,
+      "received_at": "2026-12-31T18:55:58+09:00",
+      "sha256": "f7aaed7453808719acd35b9e9f91e3efb42b5ffc11de37d7b9cf083f283c3660",
+      "symbol": "294870",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "b4616f03543ab6d5b4f460667b51d89ae7148da550750b2df7eee75a646c2b86",
+      "count": 260,
+      "name": "298040.xml",
+      "raw_bytes": 18682,
+      "received_at": "2026-12-31T18:55:58+09:00",
+      "sha256": "72248f3a1a8eea2a5228a1e5906402e189e3949f812951cfbd95ce17ae113262",
+      "symbol": "298040",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "e3b26044bff93d7ac4644739deee82bd10d435eb35506204f59b1bc71c5853ef",
+      "count": 260,
+      "name": "298380.xml",
+      "raw_bytes": 17374,
+      "received_at": "2026-12-31T18:55:58+09:00",
+      "sha256": "0ed351b6faeb5d62e8e79fa9a7b0227d416499b306830598ee343adafef85850",
+      "symbol": "298380",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "dc074007efc9c00c368a406def3dea4d8fe8f606381f4efca0fbedad7ebd3fe5",
+      "count": 260,
+      "name": "305720.xml",
+      "raw_bytes": 17143,
+      "received_at": "2026-12-31T18:55:44+09:00",
+      "sha256": "30e2adf2f9bd98d8656b7cedf50e424317ff9e2687af1deadeff21de32834850",
+      "symbol": "305720",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "b0651482fb2a4425c7441333775edec8295c69ee952f54952b223a206346dab6",
+      "count": 260,
+      "name": "307950.xml",
+      "raw_bytes": 17774,
+      "received_at": "2026-12-31T18:55:58+09:00",
+      "sha256": "51f784f5f5f74eabd738151895e62d26346969b75fb142b3815e7c8393e2fc00",
+      "symbol": "307950",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "6956b9993dbffb6f1d519ad36f2c837584b11280edaf4eda011361eec34059b9",
+      "count": 260,
+      "name": "316140.xml",
+      "raw_bytes": 17099,
+      "received_at": "2026-12-31T18:55:58+09:00",
+      "sha256": "bedcedf856d1c55d14f4ea1ef665687117dd04db7096a4f169de9e7ec4bdcb10",
+      "symbol": "316140",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "895ea538312d3439f29cb44403d11b2483e29fe72ea8036da4272dc8fd4be3de",
+      "count": 260,
+      "name": "319400.xml",
+      "raw_bytes": 17004,
+      "received_at": "2026-12-31T18:55:58+09:00",
+      "sha256": "45b1a9cf5a230bfd3fcb444765a123891bc503c84a8d22822932bdc9c71b8583",
+      "symbol": "319400",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "f756bf7e7641bfa5107d021bef04e9f5d24ee8d4e04db359f2107379ffd438a5",
+      "count": 260,
+      "name": "326030.xml",
+      "raw_bytes": 17120,
+      "received_at": "2026-12-31T18:55:58+09:00",
+      "sha256": "fe8498d0680a14c1d8a269df023cdcb697021172fd79c0d0a3a0e02c5a28f244",
+      "symbol": "326030",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "a14fbeb0bfcf304a9cafea2f27a4173de035c69981b849e5ce32a04d53528c09",
+      "count": 260,
+      "name": "329180.xml",
+      "raw_bytes": 17890,
+      "received_at": "2026-12-31T18:55:58+09:00",
+      "sha256": "ae9d67a8044a9d8bd6342ae9075d39535f7a4b9f407bb5ed2f29b1bdca4e3492",
+      "symbol": "329180",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "78cd86d92a9e4700b48b1e1e643483e2056e1c09211b8bf8edacd377a7c9d979",
+      "count": 260,
+      "name": "347700.xml",
+      "raw_bytes": 16965,
+      "received_at": "2026-12-31T18:55:58+09:00",
+      "sha256": "b1685cdff86c7fd07c326c087d9b5df9361435eb886803a899051bf9d7e02572",
+      "symbol": "347700",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "a87ce3d156a17bb6cc38e1f02adc4719efbad8756dc54adf9da991bff4948fd1",
+      "count": 260,
+      "name": "360750.xml",
+      "raw_bytes": 17323,
+      "received_at": "2026-12-31T18:55:44+09:00",
+      "sha256": "66271829a15707a8f4f02017d63d9cf783dfbfebf24af29952ea086f3f3e0810",
+      "symbol": "360750",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "9bbcc942e03e6484df05b2ea9ebb2c440ff0626e5e835ebc328643de3a993484",
+      "count": 260,
+      "name": "364970.xml",
+      "raw_bytes": 15974,
+      "received_at": "2026-12-31T18:55:45+09:00",
+      "sha256": "a398390e73493ee796922694178cb4872e72ba60709c8c67eebb0537e7143d58",
+      "symbol": "364970",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "fd8545808f42a60bf6fe99c5c5192c75640c2fc88eb50c7f847aa60b424fc7fa",
+      "count": 260,
+      "name": "373220.xml",
+      "raw_bytes": 17898,
+      "received_at": "2026-12-31T18:55:59+09:00",
+      "sha256": "a12c758371c9a59c28929ef3dd5d56dee4ca97667c94a809b52140a7aa0ea71a",
+      "symbol": "373220",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "e2e1529e4099e6489c4fb7cf49bf1f355deaa76e07999f3b94df5e3b7c348cf1",
+      "count": 260,
+      "name": "375500.xml",
+      "raw_bytes": 16895,
+      "received_at": "2026-12-31T18:55:59+09:00",
+      "sha256": "d6b1183b1cacdf139b8cc2160ae85c7034005a08ebe7a43761a7ac9b28633fa5",
+      "symbol": "375500",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "51da35497a01b2e47faa911531db31e7690ffad99844be969d244a31806aeb9a",
+      "count": 260,
+      "name": "381170.xml",
+      "raw_bytes": 16998,
+      "received_at": "2026-12-31T18:55:46+09:00",
+      "sha256": "8522262fc5947bbcc99c1b4d211725f8e615b079ad894751be575f21cf57d32c",
+      "symbol": "381170",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "78e96da0114d7837d94168fd6244cdc62fb6dddb20d40d26feb23d41bbd74920",
+      "count": 260,
+      "name": "381180.xml",
+      "raw_bytes": 17109,
+      "received_at": "2026-12-31T18:55:46+09:00",
+      "sha256": "db729bebd78711c589a5b80be5c05b428f695af5543983a2b5f5024eb98ee637",
+      "symbol": "381180",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "a7e5af0142f609e2deff07399853c3883a2de503d101850661d72b2b2617867b",
+      "count": 260,
+      "name": "396500.xml",
+      "raw_bytes": 17318,
+      "received_at": "2026-12-31T18:55:45+09:00",
+      "sha256": "8638c16fde3aa6770f00fe1c0756524c477b70e3114573d15912c5cf87c34d52",
+      "symbol": "396500",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "79aa1e4ea706ed4022d899729a132bdeea7d8e7b5ed5c4c32cca14be1dbb54c7",
+      "count": 260,
+      "name": "402340.xml",
+      "raw_bytes": 18309,
+      "received_at": "2026-12-31T18:55:59+09:00",
+      "sha256": "c5d74c03a2e8c6612a9acf259e3a4f9cd6f9c4bdbe7c3e70a7d37f1c9a797cbd",
+      "symbol": "402340",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "6b365e9cb3adbe384bb58d4d636062ad12caac75ca482a6bee0c828a675560c1",
+      "count": 260,
+      "name": "434730.xml",
+      "raw_bytes": 16856,
+      "received_at": "2026-12-31T18:55:45+09:00",
+      "sha256": "54466b7ec3c82028c3d61d7a4a3c51595c357f5b06a2bf0140610d6122a912cf",
+      "symbol": "434730",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "2e73ca40720f8e8cefdf69fae4224c54df81d88fd73d653465f91fffdd628ff5",
+      "count": 260,
+      "name": "437730.xml",
+      "raw_bytes": 16856,
+      "received_at": "2026-12-31T18:55:59+09:00",
+      "sha256": "c65a6006b08c14629bd4573c85877554668bc6b90218b8b5f87a6164a00952f0",
+      "symbol": "437730",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "a174976873810eb49f25811fe042ad3c9807c928a850b9807982d38c2127d92f",
+      "count": 260,
+      "name": "439260.xml",
+      "raw_bytes": 16726,
+      "received_at": "2026-12-31T18:55:59+09:00",
+      "sha256": "83de555d9ada860cbf18d7874755023476de6528e58cc363761f41955a9c8eb9",
+      "symbol": "439260",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "39488c54b890a0deb9af1b49142af830fa7f9fe09a5852020d6750cf893dd0f9",
+      "count": 260,
+      "name": "443060.xml",
+      "raw_bytes": 17786,
+      "received_at": "2026-12-31T18:55:59+09:00",
+      "sha256": "202d6d103c6ebb04809650505d60820388ad29d3410aba1120f03a0754550898",
+      "symbol": "443060",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "c886931273dd95878e45a367dc8e4e6f1546778ef08c76742be731688702e34a",
+      "count": 260,
+      "name": "445290.xml",
+      "raw_bytes": 16954,
+      "received_at": "2026-12-31T18:55:45+09:00",
+      "sha256": "790a8c06d82f487155114a54e8642bf50e7493e919cb286bca345cc1f1db8184",
+      "symbol": "445290",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "8d3dc577f49f77ca3797b4c9076eaf6a373fb667ddc43b8bab504870e2ab8e84",
+      "count": 260,
+      "name": "458730.xml",
+      "raw_bytes": 17113,
+      "received_at": "2026-12-31T18:55:46+09:00",
+      "sha256": "fc71ae556dc7e9b426d3a641f784ffb7b9ace5b4479f4bbeaba675b49e20f608",
+      "symbol": "458730",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "708d50ac0123f5a46f28f683949575fd533f02c4ebada6ecbdb8be83eed725d8",
+      "count": 260,
+      "name": "466920.xml",
+      "raw_bytes": 17069,
+      "received_at": "2026-12-31T18:55:45+09:00",
+      "sha256": "f13da09b1f964b4d8cb4e1ab43c9656add4d69bda826bdf45a2014cc0a3aa2a4",
+      "symbol": "466920",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "20a8edca46847989f43948de461f710f87e7ec4b2199dece4e60f6344bea06be",
+      "count": 260,
+      "name": "466940.xml",
+      "raw_bytes": 16944,
+      "received_at": "2026-12-31T18:55:45+09:00",
+      "sha256": "f0a33bbb6cd162652f462c354a215f148ae9bfc57f45b2dfaac5eada8bb1431c",
+      "symbol": "466940",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "c7c927b2d18d9402a6e02bc5116a9e0e136fc784bba4b10101f013828a761e4a",
+      "count": 260,
+      "name": "483650.xml",
+      "raw_bytes": 17822,
+      "received_at": "2026-12-31T18:55:59+09:00",
+      "sha256": "009d100b43ddebe2637e348f7bb100ef2003b9006712c5d847a7e698b25d98a1",
+      "symbol": "483650",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "1862106cb67e9e0d31b8d198c1773e000873e2795f7ebd3bbc13dab16512b52c",
+      "count": 260,
+      "name": "487230.xml",
+      "raw_bytes": 17024,
+      "received_at": "2026-12-31T18:55:46+09:00",
+      "sha256": "3fa53534e5ac3ea40375989cd5a2136beadf2ffd7a54ef297d87622b929bdd79",
+      "symbol": "487230",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "e80151d33551df9fdebd946769e98a0af4b4447f0ae8774fb6e03f3c2972eb8d",
+      "count": 260,
+      "name": "487240.xml",
+      "raw_bytes": 17134,
+      "received_at": "2026-12-31T18:55:45+09:00",
+      "sha256": "e12adb04207d210db6956cc67e4e4460e38acdf5be32051d3b38ccc7afc59402",
+      "symbol": "487240",
+      "url": "https://fchart.stock.naver.com/sise.nhn"
+    },
+    {
+      "archived_gzip_sha256": "961d203ab1995618bf3977af37005497007d5e71b0f0a03622f85a882b725ce5",
+      "name": "constituents_0080G0.json",
+      "raw_bytes": 4675,
+      "received_at": "2026-12-31T18:55:47+09:00",
+      "sector": "방산",
+      "sha256": "962bd4c35dfbde4dbefba7fe0e7942570292e44c5aa5bcccf4d3327f12e41b89",
+      "url": "https://m.stock.naver.com/api/stock/0080G0/etfAnalysis"
+    },
+    {
+      "archived_gzip_sha256": "0163e1a18a88608a93210f8facf2eead8245fbde3b11fbab3d196375b44a99ca",
+      "name": "constituents_091180.json",
+      "raw_bytes": 4951,
+      "received_at": "2026-12-31T18:55:48+09:00",
+      "sector": "자동차",
+      "sha256": "3c05f0e8935fb13c033cd518591c8ddbcfaa9a6f80aa6853f80568f7e532a488",
+      "url": "https://m.stock.naver.com/api/stock/091180/etfAnalysis"
+    },
+    {
+      "archived_gzip_sha256": "84c83ceb2a45ebe665c3b454a8bf9aa1eb711a1b03ad448530741a73f1e13694",
+      "name": "constituents_102970.json",
+      "raw_bytes": 4953,
+      "received_at": "2026-12-31T18:55:49+09:00",
+      "sector": "증권",
+      "sha256": "4adc4b44c115a2434ea100b87332e4b51843766f1db5e6375369cc64f22a9439",
+      "url": "https://m.stock.naver.com/api/stock/102970/etfAnalysis"
+    },
+    {
+      "archived_gzip_sha256": "2a4144f5f1eb00d0fe6020c02024a4f85d964c6be39fab6e4ed991d7b69524c0",
+      "name": "constituents_117700.json",
+      "raw_bytes": 4914,
+      "received_at": "2026-12-31T18:55:47+09:00",
+      "sector": "건설",
+      "sha256": "2f6fc870a36b40b7ee1176cbe2712506d8a8ebad01bce4b95d0a4f958df77ee4",
+      "url": "https://m.stock.naver.com/api/stock/117700/etfAnalysis"
+    },
+    {
+      "archived_gzip_sha256": "316be83936293c74c251a595493531399bd039a4c0a5f968f5ed5acccbb87a94",
+      "name": "constituents_228790.json",
+      "raw_bytes": 4749,
+      "received_at": "2026-12-31T18:55:49+09:00",
+      "sector": "화장품/소비재",
+      "sha256": "dec9fd06119e1b911d022085250b5c90c24a23964401ab5ed6967cd7029ce3a2",
+      "url": "https://m.stock.naver.com/api/stock/228790/etfAnalysis"
+    },
+    {
+      "archived_gzip_sha256": "0192968076eee5f242b6e68dac5721bb0db40ff65020e77b7f8bac3f6147e56b",
+      "name": "constituents_305720.json",
+      "raw_bytes": 4510,
+      "received_at": "2026-12-31T18:55:46+09:00",
+      "sector": "2차전지",
+      "sha256": "6abcfc40493377c703899a3ed3ee24dcc9c54673d4b0f547499a88b171e01fc1",
+      "url": "https://m.stock.naver.com/api/stock/305720/etfAnalysis"
+    },
+    {
+      "archived_gzip_sha256": "ed56976c21144ab2e7f9ad16015eb89b0891b9c66103d1c6d46607697de7fd1f",
+      "name": "constituents_364970.json",
+      "raw_bytes": 4782,
+      "received_at": "2026-12-31T18:55:47+09:00",
+      "sector": "바이오/헬스케어",
+      "sha256": "0a09c129c3fde182ec76632e3b96b9fcb343ca9e238c26ec4ea2ba728ae9e430",
+      "url": "https://m.stock.naver.com/api/stock/364970/etfAnalysis"
+    },
+    {
+      "archived_gzip_sha256": "2cd3419d3d6ac06609c4c3e6acff3d6712af07e47659138e58974b3fd02ff50b",
+      "name": "constituents_396500.json",
+      "raw_bytes": 5044,
+      "received_at": "2026-12-31T18:55:47+09:00",
+      "sector": "반도체",
+      "sha256": "8b6e271f07b72e47a64594cc6ff6bd9f9c02e2baee47291a3007f96b917fdd65",
+      "url": "https://m.stock.naver.com/api/stock/396500/etfAnalysis"
+    },
+    {
+      "archived_gzip_sha256": "d7ff76bc30a0dca6efe34d39239fe9a16246b948594f9d641c0dcd24effe706c",
+      "name": "constituents_434730.json",
+      "raw_bytes": 4775,
+      "received_at": "2026-12-31T18:55:48+09:00",
+      "sector": "원자력",
+      "sha256": "dd95be3297e4afc1c9e11ca7b06d499c79f78b684b053749013bd81eae64de86",
+      "url": "https://m.stock.naver.com/api/stock/434730/etfAnalysis"
+    },
+    {
+      "archived_gzip_sha256": "11323b58f11bba6e4e3cb9a1856209c95fc3411c28f2e6cd68985a31c0477613",
+      "name": "constituents_445290.json",
+      "raw_bytes": 4707,
+      "received_at": "2026-12-31T18:55:47+09:00",
+      "sector": "로봇/자동화",
+      "sha256": "2ba4e08f3c7305b278c6bf1578a295576d5ced99700b22085f894e1fa93e022b",
+      "url": "https://m.stock.naver.com/api/stock/445290/etfAnalysis"
+    },
+    {
+      "archived_gzip_sha256": "b16c83f61abf112ebb375ef0c6532fd63cd431e5e9b6697eecc63a5e7c63bfe2",
+      "name": "constituents_466920.json",
+      "raw_bytes": 7074,
+      "received_at": "2026-12-31T18:55:48+09:00",
+      "sector": "조선",
+      "sha256": "7abbc0e2d9a48981464b9c9f9c35f4504ddff1cdd2c8f9e352f3c58d25e7420b",
+      "url": "https://m.stock.naver.com/api/stock/466920/etfAnalysis"
+    },
+    {
+      "archived_gzip_sha256": "2cbab8fafe91418506fbffd4b5b6f84050197ccfc6a6cab74f458fcdea4f42cf",
+      "name": "constituents_466940.json",
+      "raw_bytes": 4941,
+      "received_at": "2026-12-31T18:55:48+09:00",
+      "sector": "은행",
+      "sha256": "35e01970e813df0b31a4fb6ebb6e82bd5ecbac271d437f4987cd3ca0a9940d94",
+      "url": "https://m.stock.naver.com/api/stock/466940/etfAnalysis"
+    },
+    {
+      "archived_gzip_sha256": "33613a550a4c804a0d94fb8139a7b4bb29e99b04970d032e311fe309bfbf0ef8",
+      "name": "constituents_487240.json",
+      "raw_bytes": 4686,
+      "received_at": "2026-12-31T18:55:48+09:00",
+      "sector": "전력설비",
+      "sha256": "6d34e4dcfa0e0b3437c5ae542107682185ceefb0c1b2d6330ddd361139eea6fb",
+      "url": "https://m.stock.naver.com/api/stock/487240/etfAnalysis"
+    },
+    {
+      "archived_gzip_sha256": "e3122fc764cf75585255f0917ba7b4c8b3d6281641fe3843f968b3e7e05e2b2b",
+      "name": "etf_list.json",
+      "raw_bytes": 268958,
+      "received_at": "2026-12-31T18:55:44+09:00",
+      "sha256": "d147fdd1eacbb01102fd56e834d566d978a107500ee198fe8aac59d88d2d13b1",
+      "url": "https://finance.naver.com/api/sise/etfItemList.nhn"
+    }
+  ],
+  "mapping_version": "v1.0-public-obs-2026H2",
+  "observation_schema_version": "1.3",
+  "pension_screen_codes": [
+    "0041D0",
+    "0080G0",
+    "0173Y0",
+    "0183J0",
+    "069500",
+    "091180",
+    "102970",
+    "117700",
+    "228790",
+    "305720",
+    "360750",
+    "364970",
+    "381170",
+    "381180",
+    "396500",
+    "434730",
+    "445290",
+    "458730",
+    "466920",
+    "466940",
+    "487230",
+    "487240"
+  ],
+  "provenance": {
+    "constituent_source": "https://m.stock.naver.com/api/stock/{code}/etfAnalysis",
+    "constituents_pit_verified": false,
+    "constituents_scope": "KR only; contemporaneous public ETF top-10 holdings snapshot on fetch date (not historical survivorship-free PIT). US individual stocks not implemented (§4).",
+    "corporate_actions_verified": false,
+    "daily_source": "https://fchart.stock.naver.com/sise.nhn",
+    "list_source": "https://finance.naver.com/api/sise/etfItemList.nhn",
+    "mapping_pit_verified": false,
+    "note": "Public KRX daily raw price bars for forward observation & E1 check band only; not total-return backtest proof.",
+    "price_unit": "KRW",
+    "total_return_verified": false,
+    "volume_unit": "shares"
+  },
+  "requested_constituent_stock_count": 118,
+  "requested_symbol_count": 22,
+  "result": {
+    "benchmarks": {
+      "KR": {
+        "benchmark_code": "069500",
+        "benchmark_name": "KODEX 200",
+        "close": 79720.0,
+        "coverage_ok": true,
+        "coverage_ratio": 1.0,
+        "regime_bullish": false,
+        "region_status": "HALTED_BEAR_REGIME",
+        "scheduled_representatives": 13,
+        "sma120": 94904.725,
+        "sma20": 80352.0,
+        "sma20_prev5": 79529.75,
+        "sma20_slope_5d_pct": 1.0339,
+        "sub_regime": "SIDE",
+        "valid_representatives": 13
+      },
+      "US": {
+        "benchmark_code": "360750",
+        "benchmark_name": "TIGER 미국S&P500",
+        "close": 24510.0,
+        "coverage_ok": true,
+        "coverage_ratio": 1.0,
+        "regime_bullish": false,
+        "region_status": "HALTED_BEAR_REGIME",
+        "scheduled_representatives": 7,
+        "sma120": 25615.0,
+        "sma20": 23921.75,
+        "sma20_prev5": 23824.0,
+        "sma20_slope_5d_pct": 0.4103,
+        "sub_regime": "SIDE",
+        "valid_representatives": 7
+      }
+    },
+    "blocked_representatives": [],
+    "c_region_notes": {
+      "KR": "CONTEMPORANEOUS_PUBLIC_ETF_CONSTITUENTS_NOT_HISTORICAL_PIT",
+      "US": "NOT_IMPLEMENTED_OVERSEAS_CONSTITUENTS"
+    },
+    "counts": {
+      "entry_qualified_before_regime": 3,
+      "evaluated_sectors": 20,
+      "high_winrate_actionable_candidates": 0,
+      "high_winrate_preview_candidates": 0,
+      "kr_sectors_evaluated": 13,
+      "kr_sectors_with_outperforming_leader": 13,
+      "kr_sectors_with_stock_gate_leader": 8,
+      "observed_improving_sectors": 5,
+      "scheduled_sectors": 20,
+      "v11_qualified_before_regime": 5,
+      "weekly_actionable_candidates": 0,
+      "weekly_actionable_candidates_b_v11": 0,
+      "weekly_actionable_candidates_c": 0,
+      "weekly_actionable_candidates_c_v11": 0,
+      "weekly_preview_candidates": 0,
+      "weekly_preview_candidates_b_v11": 0,
+      "weekly_preview_candidates_c": 0,
+      "weekly_preview_candidates_c_v11": 0
+    },
+    "defensive_observation": {
+      "assets": [
+        {
+          "bars_count": 0,
+          "close": null,
+          "code": "153130",
+          "eligible": false,
+          "excess_vs_parking_pct": null,
+          "name": "KODEX 단기채권",
+          "reason": "DATA_MISSING",
+          "ret60_pct": null,
+          "role": "PARKING_SHORT_BOND",
+          "shadow_tags": [
+            "기본 상시파킹",
+            "관찰 TOP1",
+            "관찰 TOP2"
+          ]
+        },
+        {
+          "bars_count": 0,
+          "close": null,
+          "code": "114260",
+          "eligible": false,
+          "excess_vs_parking_pct": null,
+          "name": "KODEX 국고채3년",
+          "reason": "DATA_MISSING",
+          "ret60_pct": null,
+          "role": "KR_BOND_3Y",
+          "shadow_tags": []
+        },
+        {
+          "bars_count": 0,
+          "close": null,
+          "code": "148070",
+          "eligible": false,
+          "excess_vs_parking_pct": null,
+          "name": "KIWOOM 국고채10년",
+          "reason": "DATA_MISSING",
+          "ret60_pct": null,
+          "role": "KR_BOND_10Y",
+          "shadow_tags": []
+        },
+        {
+          "bars_count": 0,
+          "close": null,
+          "code": "329750",
+          "eligible": false,
+          "excess_vs_parking_pct": null,
+          "name": "TIGER 미국달러단기채권액티브",
+          "reason": "DATA_MISSING",
+          "ret60_pct": null,
+          "role": "US_USD_SHORT_BOND",
+          "shadow_tags": []
+        },
+        {
+          "bars_count": 0,
+          "close": null,
+          "code": "411060",
+          "eligible": false,
+          "excess_vs_parking_pct": null,
+          "name": "ACE KRX금현물",
+          "reason": "DATA_MISSING",
+          "ret60_pct": null,
+          "role": "KRX_GOLD_SPOT",
+          "shadow_tags": []
+        }
+      ],
+      "both_regions_bear": true,
+      "evaluated_count": 0,
+      "parking_code": "153130",
+      "parking_name": "KODEX 단기채권",
+      "requested_count": 5,
+      "shadow_top1_code": "153130",
+      "shadow_top2_codes": [
+        "153130"
+      ]
+    },
+    "eval_date": "2026-12-30",
+    "high_winrate_recommendations": [],
+    "mapping_valid_from": "2026-11-06",
+    "mapping_valid_until": "2027-05-07",
+    "mapping_version": "v1.0-public-obs-2026H2",
+    "observation_schema_version": "1.3",
+    "observations": [
+      {
+        "atr20": 792.92,
+        "close": 26040.0,
+        "code": "091180",
+        "eval_date": "2026-12-30",
+        "ext_atr20": 2.5573,
+        "gate_failure_reasons": [
+          "지역 레짐 차단(<SMA120)",
+          "2ATR 이격 초과"
+        ],
+        "is_entry_qualified": false,
+        "is_high_winrate_sector": false,
+        "is_observed": true,
+        "leader_observation": {
+          "evaluated_constituent_count": 10,
+          "leader": {
+            "atr20": 21314.74,
+            "close": 464000.0,
+            "code": "012330",
+            "e1_check_lower_exclusive_sma20": 400325.0,
+            "e1_check_upper_inclusive": 474657.36902637134,
+            "ext_atr20": 2.9874,
+            "is_high_winrate_leader": false,
+            "is_non_overheated_08atr": false,
+            "is_pullback_5d": false,
+            "is_stock_qualified": false,
+            "name": "현대모비스",
+            "reference_qty_30m_krw": 3,
+            "reference_stop_close_minus_2atr": 421370.52,
+            "rs20_vs_sector": 0.154468,
+            "rs20_vs_sector_improvement_5d": 0.040569,
+            "sma20": 400325.0,
+            "sma60": 365008.33,
+            "stock_gate_failures": [
+              "2ATR 이격 초과"
+            ],
+            "stop_price_minus_5pct": 440800.0,
+            "target_price_plus_10pct": 510400.0,
+            "turnover20_median_krw": 138421933250.0
+          },
+          "outperforming_top5_count": 2,
+          "pullback_leader": null,
+          "reason": "2ATR 이격 초과",
+          "status": "OUTPERFORMING_SECTOR_WATCH",
+          "top5_liquid_count": 5
+        },
+        "name": "KODEX 자동차",
+        "regime_bullish": false,
+        "region": "KR",
+        "region_coverage_ok": true,
+        "ret60_total": 0.021617,
+        "rs20": 0.201921,
+        "rs20_improvement_5d": 0.067804,
+        "rs_transition_label": "강세 지속",
+        "sector": "자동차",
+        "sma20": 24012.25,
+        "sma60": 23176.25
+      },
+      {
+        "atr20": 247.69,
+        "close": 6190.0,
+        "code": "117700",
+        "eval_date": "2026-12-30",
+        "ext_atr20": 0.8567,
+        "gate_failure_reasons": [
+          "지역 레짐 차단(<SMA120)"
+        ],
+        "is_entry_qualified": true,
+        "is_high_winrate_sector": true,
+        "is_observed": true,
+        "leader_observation": {
+          "evaluated_constituent_count": 10,
+          "leader": {
+            "atr20": 5069.75,
+            "close": 90700.0,
+            "code": "000720",
+            "e1_check_lower_exclusive_sma20": 82805.0,
+            "e1_check_upper_inclusive": 93234.87454074065,
+            "ext_atr20": 1.5573,
+            "is_high_winrate_leader": false,
+            "is_non_overheated_08atr": false,
+            "is_pullback_5d": true,
+            "is_stock_qualified": true,
+            "name": "현대건설",
+            "reference_qty_30m_krw": 14,
+            "reference_stop_close_minus_2atr": 80560.5,
+            "rs20_vs_sector": 0.048433,
+            "rs20_vs_sector_improvement_5d": -0.021589,
+            "sma20": 82805.0,
+            "sma60": 84943.33,
+            "stock_gate_failures": [],
+            "stop_price_minus_5pct": 86165.0,
+            "target_price_plus_10pct": 99770.0,
+            "turnover20_median_krw": 28297951850.0
+          },
+          "outperforming_top5_count": 2,
+          "pullback_leader": {
+            "atr20": 3441.39,
+            "close": 68200.0,
+            "code": "028050",
+            "e1_check_lower_exclusive_sma20": 68030.0,
+            "e1_check_upper_inclusive": 69920.69619465241,
+            "ext_atr20": 0.0494,
+            "is_high_winrate_leader": true,
+            "is_non_overheated_08atr": true,
+            "is_pullback_5d": true,
+            "is_stock_qualified": true,
+            "name": "삼성E&A",
+            "reference_qty_30m_krw": 21,
+            "reference_stop_close_minus_2atr": 61317.22,
+            "rs20_vs_sector": 0.000645,
+            "rs20_vs_sector_improvement_5d": -0.057881,
+            "sma20": 68030.0,
+            "sma60": 61081.67,
+            "stock_gate_failures": [],
+            "stop_price_minus_5pct": 64790.0,
+            "target_price_plus_10pct": 75020.0,
+            "turnover20_median_krw": 99965522750.0
+          },
+          "reason": "개별주 추세·비과열 통과",
+          "status": "QUALIFIED_STOCK_GATE",
+          "top5_liquid_count": 5
+        },
+        "name": "KODEX 건설",
+        "regime_bullish": false,
+        "region": "KR",
+        "region_coverage_ok": true,
+        "ret60_total": -0.072937,
+        "rs20": 0.152965,
+        "rs20_improvement_5d": 0.011379,
+        "rs_transition_label": "강세 지속",
+        "sector": "건설",
+        "sma20": 5977.8,
+        "sma60": 5850.23
+      },
+      {
+        "atr20": 616.99,
+        "close": 14030.0,
+        "code": "305720",
+        "eval_date": "2026-12-30",
+        "ext_atr20": 1.6852,
+        "gate_failure_reasons": [
+          "지역 레짐 차단(<SMA120)"
+        ],
+        "is_entry_qualified": true,
+        "is_high_winrate_sector": false,
+        "is_observed": true,
+        "leader_observation": {
+          "evaluated_constituent_count": 10,
+          "leader": {
+            "atr20": 13829.58,
+            "close": 287500.0,
+            "code": "051910",
+            "e1_check_lower_exclusive_sma20": 256225.0,
+            "e1_check_upper_inclusive": 294414.78811786784,
+            "ext_atr20": 2.2615,
+            "is_high_winrate_leader": false,
+            "is_non_overheated_08atr": false,
+            "is_pullback_5d": true,
+            "is_stock_qualified": false,
+            "name": "LG화학",
+            "reference_qty_30m_krw": 5,
+            "reference_stop_close_minus_2atr": 259840.85,
+            "rs20_vs_sector": 0.145637,
+            "rs20_vs_sector_improvement_5d": -0.044763,
+            "sma20": 256225.0,
+            "sma60": 243078.33,
+            "stock_gate_failures": [
+              "2ATR 이격 초과"
+            ],
+            "stop_price_minus_5pct": 273125.0,
+            "target_price_plus_10pct": 316250.0,
+            "turnover20_median_krw": 43963701500.0
+          },
+          "outperforming_top5_count": 2,
+          "pullback_leader": null,
+          "reason": "2ATR 이격 초과",
+          "status": "OUTPERFORMING_SECTOR_WATCH",
+          "top5_liquid_count": 5
+        },
+        "name": "KODEX 2차전지산업",
+        "regime_bullish": false,
+        "region": "KR",
+        "region_coverage_ok": true,
+        "ret60_total": -0.069629,
+        "rs20": 0.143962,
+        "rs20_improvement_5d": 0.09208,
+        "rs_transition_label": "최근 상대강도 전환",
+        "sector": "2차전지",
+        "sma20": 12990.25,
+        "sma60": 13283.92
+      },
+      {
+        "atr20": 225.08,
+        "close": 7240.0,
+        "code": "364970",
+        "eval_date": "2026-12-30",
+        "ext_atr20": 2.5725,
+        "gate_failure_reasons": [
+          "지역 레짐 차단(<SMA120)",
+          "2ATR 이격 초과"
+        ],
+        "is_entry_qualified": false,
+        "is_high_winrate_sector": false,
+        "is_observed": true,
+        "leader_observation": {
+          "evaluated_constituent_count": 10,
+          "leader": {
+            "atr20": 60923.66,
+            "close": 1588000.0,
+            "code": "207940",
+            "e1_check_lower_exclusive_sma20": 1411400.0,
+            "e1_check_upper_inclusive": 1618461.8320027315,
+            "ext_atr20": 2.8987,
+            "is_high_winrate_leader": false,
+            "is_non_overheated_08atr": false,
+            "is_pullback_5d": false,
+            "is_stock_qualified": false,
+            "name": "삼성바이오로직스",
+            "reference_qty_30m_krw": 1,
+            "reference_stop_close_minus_2atr": 1466152.67,
+            "rs20_vs_sector": 0.11934,
+            "rs20_vs_sector_improvement_5d": 0.101727,
+            "sma20": 1411400.0,
+            "sma60": 1383450.0,
+            "stock_gate_failures": [
+              "2ATR 이격 초과"
+            ],
+            "stop_price_minus_5pct": 1508600.0,
+            "target_price_plus_10pct": 1746800.0,
+            "turnover20_median_krw": 82732902000.0
+          },
+          "outperforming_top5_count": 2,
+          "pullback_leader": null,
+          "reason": "2ATR 이격 초과",
+          "status": "OUTPERFORMING_SECTOR_WATCH",
+          "top5_liquid_count": 5
+        },
+        "name": "TIGER 바이오TOP10",
+        "regime_bullish": false,
+        "region": "KR",
+        "region_coverage_ok": true,
+        "ret60_total": 0.05848,
+        "rs20": 0.118258,
+        "rs20_improvement_5d": 0.064245,
+        "rs_transition_label": "최근 상대강도 전환",
+        "sector": "바이오/헬스케어",
+        "sma20": 6661.0,
+        "sma60": 6600.83
+      },
+      {
+        "atr20": 1214.74,
+        "close": 30050.0,
+        "code": "445290",
+        "eval_date": "2026-12-30",
+        "ext_atr20": 1.0338,
+        "gate_failure_reasons": [
+          "지역 레짐 차단(<SMA120)"
+        ],
+        "is_entry_qualified": true,
+        "is_high_winrate_sector": true,
+        "is_observed": true,
+        "leader_observation": {
+          "evaluated_constituent_count": 10,
+          "leader": {
+            "atr20": 18986.59,
+            "close": 299000.0,
+            "code": "018260",
+            "e1_check_lower_exclusive_sma20": 278250.0,
+            "e1_check_upper_inclusive": 308493.29409342224,
+            "ext_atr20": 1.0929,
+            "is_high_winrate_leader": false,
+            "is_non_overheated_08atr": false,
+            "is_pullback_5d": true,
+            "is_stock_qualified": true,
+            "name": "삼성에스디에스",
+            "reference_qty_30m_krw": 3,
+            "reference_stop_close_minus_2atr": 261026.82,
+            "rs20_vs_sector": 0.303855,
+            "rs20_vs_sector_improvement_5d": -0.162046,
+            "sma20": 278250.0,
+            "sma60": 231650.0,
+            "stock_gate_failures": [],
+            "stop_price_minus_5pct": 284050.0,
+            "target_price_plus_10pct": 328900.0,
+            "turnover20_median_krw": 167198507500.0
+          },
+          "outperforming_top5_count": 3,
+          "pullback_leader": null,
+          "reason": "개별주 추세·비과열 통과",
+          "status": "QUALIFIED_STOCK_GATE",
+          "top5_liquid_count": 5
+        },
+        "name": "KODEX 로봇액티브",
+        "regime_bullish": false,
+        "region": "KR",
+        "region_coverage_ok": true,
+        "ret60_total": -0.046123,
+        "rs20": 0.101397,
+        "rs20_improvement_5d": 0.01753,
+        "rs_transition_label": "강세 지속",
+        "sector": "로봇/자동화",
+        "sma20": 28794.2,
+        "sma60": 26856.25
+      },
+      {
+        "atr20": 1526.91,
+        "close": 28350.0,
+        "code": "487240",
+        "eval_date": "2026-12-30",
+        "ext_atr20": 0.5843,
+        "gate_failure_reasons": [
+          "지역 레짐 차단(<SMA120)",
+          "5일 개선≤0"
+        ],
+        "is_entry_qualified": false,
+        "is_high_winrate_sector": false,
+        "is_observed": false,
+        "leader_observation": {
+          "evaluated_constituent_count": 10,
+          "leader": {
+            "atr20": 14222.55,
+            "close": 232000.0,
+            "code": "006260",
+            "e1_check_lower_exclusive_sma20": 226800.0,
+            "e1_check_upper_inclusive": 239111.2743685826,
+            "ext_atr20": 0.3656,
+            "is_high_winrate_leader": true,
+            "is_non_overheated_08atr": true,
+            "is_pullback_5d": true,
+            "is_stock_qualified": true,
+            "name": "LS",
+            "reference_qty_30m_krw": 5,
+            "reference_stop_close_minus_2atr": 203554.9,
+            "rs20_vs_sector": 0.064144,
+            "rs20_vs_sector_improvement_5d": -0.004552,
+            "sma20": 226800.0,
+            "sma60": 212171.67,
+            "stock_gate_failures": [],
+            "stop_price_minus_5pct": 220400.0,
+            "target_price_plus_10pct": 255200.0,
+            "turnover20_median_krw": 32623538750.0
+          },
+          "outperforming_top5_count": 2,
+          "pullback_leader": {
+            "atr20": 14222.55,
+            "close": 232000.0,
+            "code": "006260",
+            "e1_check_lower_exclusive_sma20": 226800.0,
+            "e1_check_upper_inclusive": 239111.2743685826,
+            "ext_atr20": 0.3656,
+            "is_high_winrate_leader": true,
+            "is_non_overheated_08atr": true,
+            "is_pullback_5d": true,
+            "is_stock_qualified": true,
+            "name": "LS",
+            "reference_qty_30m_krw": 5,
+            "reference_stop_close_minus_2atr": 203554.9,
+            "rs20_vs_sector": 0.064144,
+            "rs20_vs_sector_improvement_5d": -0.004552,
+            "sma20": 226800.0,
+            "sma60": 212171.67,
+            "stock_gate_failures": [],
+            "stop_price_minus_5pct": 220400.0,
+            "target_price_plus_10pct": 255200.0,
+            "turnover20_median_krw": 32623538750.0
+          },
+          "reason": "개별주 추세·비과열 통과",
+          "status": "QUALIFIED_STOCK_GATE",
+          "top5_liquid_count": 5
+        },
+        "name": "KODEX AI전력핵심설비",
+        "regime_bullish": false,
+        "region": "KR",
+        "region_coverage_ok": true,
+        "ret60_total": -0.231416,
+        "rs20": 0.172253,
+        "rs20_improvement_5d": -0.048897,
+        "rs_transition_label": "강세 지속",
+        "sector": "전력설비",
+        "sma20": 27457.85,
+        "sma60": 26053.42
+      },
+      {
+        "atr20": 2045.23,
+        "close": 44030.0,
+        "code": "434730",
+        "eval_date": "2026-12-30",
+        "ext_atr20": 1.0853,
+        "gate_failure_reasons": [
+          "지역 레짐 차단(<SMA120)",
+          "5일 개선≤0"
+        ],
+        "is_entry_qualified": false,
+        "is_high_winrate_sector": false,
+        "is_observed": false,
+        "leader_observation": {
+          "evaluated_constituent_count": 10,
+          "leader": {
+            "atr20": 36146.94,
+            "close": 574000.0,
+            "code": "267260",
+            "e1_check_lower_exclusive_sma20": 544150.0,
+            "e1_check_upper_inclusive": 592073.4690756552,
+            "ext_atr20": 0.8258,
+            "is_high_winrate_leader": false,
+            "is_non_overheated_08atr": false,
+            "is_pullback_5d": true,
+            "is_stock_qualified": true,
+            "name": "HD현대일렉트릭",
+            "reference_qty_30m_krw": 2,
+            "reference_stop_close_minus_2atr": 501706.12,
+            "rs20_vs_sector": 0.033396,
+            "rs20_vs_sector_improvement_5d": -0.141222,
+            "sma20": 544150.0,
+            "sma60": 485400.0,
+            "stock_gate_failures": [],
+            "stop_price_minus_5pct": 545300.0,
+            "target_price_plus_10pct": 631400.0,
+            "turnover20_median_krw": 98314151500.0
+          },
+          "outperforming_top5_count": 2,
+          "pullback_leader": null,
+          "reason": "개별주 추세·비과열 통과",
+          "status": "QUALIFIED_STOCK_GATE",
+          "top5_liquid_count": 5
+        },
+        "name": "HANARO 원자력iSelect",
+        "regime_bullish": false,
+        "region": "KR",
+        "region_coverage_ok": true,
+        "ret60_total": -0.232459,
+        "rs20": 0.161898,
+        "rs20_improvement_5d": -0.028134,
+        "rs_transition_label": "강세 지속",
+        "sector": "원자력",
+        "sma20": 41810.25,
+        "sma60": 41241.0
+      },
+      {
+        "atr20": 375.3,
+        "close": 13710.0,
+        "code": "0041D0",
+        "eval_date": "2026-12-30",
+        "ext_atr20": 2.3608,
+        "gate_failure_reasons": [
+          "지역 레짐 차단(<SMA120)",
+          "5일 개선≤0",
+          "2ATR 이격 초과"
+        ],
+        "is_entry_qualified": false,
+        "is_high_winrate_sector": false,
+        "is_observed": false,
+        "leader_observation": {
+          "evaluated_constituent_count": 0,
+          "leader": null,
+          "outperforming_top5_count": 0,
+          "pullback_leader": null,
+          "reason": "해외 개별주 C 미실시 (§4 · 대표 ETF 전용)",
+          "status": "NOT_APPLICABLE_OVERSEAS_ETF_ONLY",
+          "top5_liquid_count": 0
+        },
+        "name": "KODEX 미국AI소프트웨어TOP10",
+        "regime_bullish": false,
+        "region": "US",
+        "region_coverage_ok": true,
+        "ret60_total": -0.0442,
+        "rs20": 0.125725,
+        "rs20_improvement_5d": -0.037242,
+        "rs_transition_label": "강세 지속",
+        "sector": "AI소프트웨어",
+        "sma20": 12824.0,
+        "sma60": 12792.62
+      },
+      {
+        "atr20": 372.77,
+        "close": 7800.0,
+        "code": "0080G0",
+        "eval_date": "2026-12-30",
+        "ext_atr20": 1.4694,
+        "gate_failure_reasons": [
+          "지역 레짐 차단(<SMA120)",
+          "5일 개선≤0"
+        ],
+        "is_entry_qualified": false,
+        "is_high_winrate_sector": false,
+        "is_observed": false,
+        "leader_observation": {
+          "evaluated_constituent_count": 10,
+          "leader": {
+            "atr20": 4683.09,
+            "close": 81100.0,
+            "code": "272210",
+            "e1_check_lower_exclusive_sma20": 68950.0,
+            "e1_check_upper_inclusive": 83441.54339016449,
+            "ext_atr20": 2.5944,
+            "is_high_winrate_leader": false,
+            "is_non_overheated_08atr": false,
+            "is_pullback_5d": true,
+            "is_stock_qualified": false,
+            "name": "한화시스템",
+            "reference_qty_30m_krw": 16,
+            "reference_stop_close_minus_2atr": 71733.83,
+            "rs20_vs_sector": 0.182129,
+            "rs20_vs_sector_improvement_5d": -0.119624,
+            "sma20": 68950.0,
+            "sma60": 64302.5,
+            "stock_gate_failures": [
+              "2ATR 이격 초과"
+            ],
+            "stop_price_minus_5pct": 77045.0,
+            "target_price_plus_10pct": 89210.0,
+            "turnover20_median_krw": 33993864000.0
+          },
+          "outperforming_top5_count": 2,
+          "pullback_leader": null,
+          "reason": "2ATR 이격 초과",
+          "status": "OUTPERFORMING_SECTOR_WATCH",
+          "top5_liquid_count": 5
+        },
+        "name": "KODEX 방산TOP10",
+        "regime_bullish": false,
+        "region": "KR",
+        "region_coverage_ok": true,
+        "ret60_total": -0.262411,
+        "rs20": 0.125449,
+        "rs20_improvement_5d": -0.043551,
+        "rs_transition_label": "강세 지속",
+        "sector": "방산",
+        "sma20": 7252.25,
+        "sma60": 7313.08
+      },
+      {
+        "atr20": 799.53,
+        "close": 19535.0,
+        "code": "466920",
+        "eval_date": "2026-12-30",
+        "ext_atr20": 0.9018,
+        "gate_failure_reasons": [
+          "지역 레짐 차단(<SMA120)",
+          "5일 개선≤0"
+        ],
+        "is_entry_qualified": false,
+        "is_high_winrate_sector": false,
+        "is_observed": false,
+        "leader_observation": {
+          "evaluated_constituent_count": 10,
+          "leader": {
+            "atr20": 1994.76,
+            "close": 30400.0,
+            "code": "082740",
+            "e1_check_lower_exclusive_sma20": 28887.5,
+            "e1_check_upper_inclusive": 31397.37995518778,
+            "ext_atr20": 0.7582,
+            "is_high_winrate_leader": true,
+            "is_non_overheated_08atr": true,
+            "is_pullback_5d": true,
+            "is_stock_qualified": true,
+            "name": "한화엔진",
+            "reference_qty_30m_krw": 37,
+            "reference_stop_close_minus_2atr": 26410.48,
+            "rs20_vs_sector": 0.049336,
+            "rs20_vs_sector_improvement_5d": -0.198311,
+            "sma20": 28887.5,
+            "sma60": 29860.83,
+            "stock_gate_failures": [],
+            "stop_price_minus_5pct": 28880.0,
+            "target_price_plus_10pct": 33440.0,
+            "turnover20_median_krw": 12625974000.0
+          },
+          "outperforming_top5_count": 4,
+          "pullback_leader": {
+            "atr20": 1994.76,
+            "close": 30400.0,
+            "code": "082740",
+            "e1_check_lower_exclusive_sma20": 28887.5,
+            "e1_check_upper_inclusive": 31397.37995518778,
+            "ext_atr20": 0.7582,
+            "is_high_winrate_leader": true,
+            "is_non_overheated_08atr": true,
+            "is_pullback_5d": true,
+            "is_stock_qualified": true,
+            "name": "한화엔진",
+            "reference_qty_30m_krw": 37,
+            "reference_stop_close_minus_2atr": 26410.48,
+            "rs20_vs_sector": 0.049336,
+            "rs20_vs_sector_improvement_5d": -0.198311,
+            "sma20": 28887.5,
+            "sma60": 29860.83,
+            "stock_gate_failures": [],
+            "stop_price_minus_5pct": 28880.0,
+            "target_price_plus_10pct": 33440.0,
+            "turnover20_median_krw": 12625974000.0
+          },
+          "reason": "개별주 추세·비과열 통과",
+          "status": "QUALIFIED_STOCK_GATE",
+          "top5_liquid_count": 5
+        },
+        "name": "SOL 조선TOP3플러스",
+        "regime_bullish": false,
+        "region": "KR",
+        "region_coverage_ok": true,
+        "ret60_total": -0.252535,
+        "rs20": 0.111589,
+        "rs20_improvement_5d": -0.008601,
+        "rs_transition_label": "강세 지속",
+        "sector": "조선",
+        "sma20": 18814.0,
+        "sma60": 19239.67
+      },
+      {
+        "atr20": 591.47,
+        "close": 14965.0,
+        "code": "487230",
+        "eval_date": "2026-12-30",
+        "ext_atr20": 0.8487,
+        "gate_failure_reasons": [
+          "지역 레짐 차단(<SMA120)",
+          "5일 개선≤0",
+          "SMA60 하회"
+        ],
+        "is_entry_qualified": false,
+        "is_high_winrate_sector": false,
+        "is_observed": false,
+        "leader_observation": {
+          "evaluated_constituent_count": 0,
+          "leader": null,
+          "outperforming_top5_count": 0,
+          "pullback_leader": null,
+          "reason": "해외 개별주 C 미실시 (§4 · 대표 ETF 전용)",
+          "status": "NOT_APPLICABLE_OVERSEAS_ETF_ONLY",
+          "top5_liquid_count": 0
+        },
+        "name": "KODEX 미국AI전력핵심인프라",
+        "regime_bullish": false,
+        "region": "US",
+        "region_coverage_ok": true,
+        "ret60_total": -0.238461,
+        "rs20": 0.043782,
+        "rs20_improvement_5d": -0.021115,
+        "rs_transition_label": "강세 지속",
+        "sector": "전력/인프라",
+        "sma20": 14463.0,
+        "sma60": 15328.08
+      },
+      {
+        "atr20": 459.91,
+        "close": 7735.0,
+        "code": "0173Y0",
+        "eval_date": "2026-12-30",
+        "ext_atr20": 0.1625,
+        "gate_failure_reasons": [
+          "지역 레짐 차단(<SMA120)",
+          "5일 개선≤0",
+          "SMA60 하회"
+        ],
+        "is_entry_qualified": false,
+        "is_high_winrate_sector": false,
+        "is_observed": false,
+        "leader_observation": {
+          "evaluated_constituent_count": 0,
+          "leader": null,
+          "outperforming_top5_count": 0,
+          "pullback_leader": null,
+          "reason": "해외 개별주 C 미실시 (§4 · 대표 ETF 전용)",
+          "status": "NOT_APPLICABLE_OVERSEAS_ETF_ONLY",
+          "top5_liquid_count": 0
+        },
+        "name": "KODEX 미국AI광통신네트워크",
+        "regime_bullish": false,
+        "region": "US",
+        "region_coverage_ok": true,
+        "ret60_total": -0.337757,
+        "rs20": 0.033253,
+        "rs20_improvement_5d": -0.106371,
+        "rs_transition_label": "강세 지속",
+        "sector": "광통신/네트워크",
+        "sma20": 7660.25,
+        "sma60": 8302.08
+      },
+      {
+        "atr20": 594.63,
+        "close": 15665.0,
+        "code": "102970",
+        "eval_date": "2026-12-30",
+        "ext_atr20": 0.7112,
+        "gate_failure_reasons": [
+          "지역 레짐 차단(<SMA120)",
+          "5일 개선≤0"
+        ],
+        "is_entry_qualified": false,
+        "is_high_winrate_sector": false,
+        "is_observed": false,
+        "leader_observation": {
+          "evaluated_constituent_count": 10,
+          "leader": {
+            "atr20": 1610.95,
+            "close": 27350.0,
+            "code": "006800",
+            "e1_check_lower_exclusive_sma20": 25495.0,
+            "e1_check_upper_inclusive": 28155.473360966553,
+            "ext_atr20": 1.1515,
+            "is_high_winrate_leader": false,
+            "is_non_overheated_08atr": false,
+            "is_pullback_5d": true,
+            "is_stock_qualified": true,
+            "name": "미래에셋증권",
+            "reference_qty_30m_krw": 46,
+            "reference_stop_close_minus_2atr": 24128.11,
+            "rs20_vs_sector": 0.061849,
+            "rs20_vs_sector_improvement_5d": -0.072556,
+            "sma20": 25495.0,
+            "sma60": 24398.0,
+            "stock_gate_failures": [],
+            "stop_price_minus_5pct": 25982.5,
+            "target_price_plus_10pct": 30085.0,
+            "turnover20_median_krw": 34529167175.0
+          },
+          "outperforming_top5_count": 2,
+          "pullback_leader": null,
+          "reason": "개별주 추세·비과열 통과",
+          "status": "QUALIFIED_STOCK_GATE",
+          "top5_liquid_count": 5
+        },
+        "name": "KODEX 증권",
+        "regime_bullish": false,
+        "region": "KR",
+        "region_coverage_ok": true,
+        "ret60_total": -0.106083,
+        "rs20": 0.024528,
+        "rs20_improvement_5d": -0.125485,
+        "rs_transition_label": "강세 지속",
+        "sector": "증권",
+        "sma20": 15242.1,
+        "sma60": 14720.5
+      },
+      {
+        "atr20": 1401.71,
+        "close": 33700.0,
+        "code": "381180",
+        "eval_date": "2026-12-30",
+        "ext_atr20": 0.7776,
+        "gate_failure_reasons": [
+          "지역 레짐 차단(<SMA120)",
+          "5일 개선≤0",
+          "SMA60 하회"
+        ],
+        "is_entry_qualified": false,
+        "is_high_winrate_sector": false,
+        "is_observed": false,
+        "leader_observation": {
+          "evaluated_constituent_count": 0,
+          "leader": null,
+          "outperforming_top5_count": 0,
+          "pullback_leader": null,
+          "reason": "해외 개별주 C 미실시 (§4 · 대표 ETF 전용)",
+          "status": "NOT_APPLICABLE_OVERSEAS_ETF_ONLY",
+          "top5_liquid_count": 0
+        },
+        "name": "TIGER 미국필라델피아반도체나스닥",
+        "regime_bullish": false,
+        "region": "US",
+        "region_coverage_ok": true,
+        "ret60_total": -0.254557,
+        "rs20": 0.022105,
+        "rs20_improvement_5d": -0.000655,
+        "rs_transition_label": "최근 상대강도 전환",
+        "sector": "반도체",
+        "sma20": 32610.0,
+        "sma60": 35446.68
+      },
+      {
+        "atr20": 628.03,
+        "close": 22345.0,
+        "code": "466940",
+        "eval_date": "2026-12-30",
+        "ext_atr20": -0.2019,
+        "gate_failure_reasons": [
+          "지역 레짐 차단(<SMA120)",
+          "RS20≤0",
+          "SMA60 하회"
+        ],
+        "is_entry_qualified": false,
+        "is_high_winrate_sector": false,
+        "is_observed": false,
+        "leader_observation": {
+          "evaluated_constituent_count": 10,
+          "leader": {
+            "atr20": 7306.5,
+            "close": 177600.0,
+            "code": "005830",
+            "e1_check_lower_exclusive_sma20": 168430.0,
+            "e1_check_upper_inclusive": 181253.2491610589,
+            "ext_atr20": 1.255,
+            "is_high_winrate_leader": false,
+            "is_non_overheated_08atr": false,
+            "is_pullback_5d": false,
+            "is_stock_qualified": true,
+            "name": "DB손해보험",
+            "reference_qty_30m_krw": 10,
+            "reference_stop_close_minus_2atr": 162987.0,
+            "rs20_vs_sector": 0.118309,
+            "rs20_vs_sector_improvement_5d": 0.022896,
+            "sma20": 168430.0,
+            "sma60": 173448.33,
+            "stock_gate_failures": [],
+            "stop_price_minus_5pct": 168720.0,
+            "target_price_plus_10pct": 195360.0,
+            "turnover20_median_krw": 33038994900.0
+          },
+          "outperforming_top5_count": 2,
+          "pullback_leader": null,
+          "reason": "개별주 추세·비과열 통과",
+          "status": "QUALIFIED_STOCK_GATE",
+          "top5_liquid_count": 5
+        },
+        "name": "TIGER 은행고배당플러스TOP10",
+        "regime_bullish": false,
+        "region": "KR",
+        "region_coverage_ok": true,
+        "ret60_total": -0.125748,
+        "rs20": -0.001768,
+        "rs20_improvement_5d": 0.06301,
+        "rs_transition_label": "RS_NON_POSITIVE",
+        "sector": "은행",
+        "sma20": 22471.8,
+        "sma60": 23035.92
+      },
+      {
+        "atr20": 229.47,
+        "close": 5795.0,
+        "code": "0183J0",
+        "eval_date": "2026-12-30",
+        "ext_atr20": 0.0643,
+        "gate_failure_reasons": [
+          "지역 레짐 차단(<SMA120)",
+          "RS20≤0",
+          "5일 개선≤0",
+          "SMA60 하회"
+        ],
+        "is_entry_qualified": false,
+        "is_high_winrate_sector": false,
+        "is_observed": false,
+        "leader_observation": {
+          "evaluated_constituent_count": 0,
+          "leader": null,
+          "outperforming_top5_count": 0,
+          "pullback_leader": null,
+          "reason": "해외 개별주 C 미실시 (§4 · 대표 ETF 전용)",
+          "status": "NOT_APPLICABLE_OVERSEAS_ETF_ONLY",
+          "top5_liquid_count": 0
+        },
+        "name": "TIGER 미국우주테크",
+        "regime_bullish": false,
+        "region": "US",
+        "region_coverage_ok": true,
+        "ret60_total": -0.212636,
+        "rs20": -0.003466,
+        "rs20_improvement_5d": -0.13324,
+        "rs_transition_label": "RS_NON_POSITIVE",
+        "sector": "우주항공/방산",
+        "sma20": 5780.25,
+        "sma60": 6032.83
+      },
+      {
+        "atr20": 524.05,
+        "close": 27405.0,
+        "code": "381170",
+        "eval_date": "2026-12-30",
+        "ext_atr20": 1.6396,
+        "gate_failure_reasons": [
+          "지역 레짐 차단(<SMA120)",
+          "RS20≤0",
+          "SMA60 하회"
+        ],
+        "is_entry_qualified": false,
+        "is_high_winrate_sector": false,
+        "is_observed": false,
+        "leader_observation": {
+          "evaluated_constituent_count": 0,
+          "leader": null,
+          "outperforming_top5_count": 0,
+          "pullback_leader": null,
+          "reason": "해외 개별주 C 미실시 (§4 · 대표 ETF 전용)",
+          "status": "NOT_APPLICABLE_OVERSEAS_ETF_ONLY",
+          "top5_liquid_count": 0
+        },
+        "name": "TIGER 미국테크TOP10 INDXX",
+        "regime_bullish": false,
+        "region": "US",
+        "region_coverage_ok": true,
+        "ret60_total": -0.121916,
+        "rs20": -0.004791,
+        "rs20_improvement_5d": 0.002222,
+        "rs_transition_label": "RS_NON_POSITIVE",
+        "sector": "빅테크/플랫폼",
+        "sma20": 26545.75,
+        "sma60": 28210.63
+      },
+      {
+        "atr20": 160.45,
+        "close": 14850.0,
+        "code": "458730",
+        "eval_date": "2026-12-30",
+        "ext_atr20": 1.5796,
+        "gate_failure_reasons": [
+          "지역 레짐 차단(<SMA120)",
+          "RS20≤0",
+          "5일 개선≤0"
+        ],
+        "is_entry_qualified": false,
+        "is_high_winrate_sector": false,
+        "is_observed": false,
+        "leader_observation": {
+          "evaluated_constituent_count": 0,
+          "leader": null,
+          "outperforming_top5_count": 0,
+          "pullback_leader": null,
+          "reason": "해외 개별주 C 미실시 (§4 · 대표 ETF 전용)",
+          "status": "NOT_APPLICABLE_OVERSEAS_ETF_ONLY",
+          "top5_liquid_count": 0
+        },
+        "name": "TIGER 미국배당다우존스",
+        "regime_bullish": false,
+        "region": "US",
+        "region_coverage_ok": true,
+        "ret60_total": 0.063906,
+        "rs20": -0.011376,
+        "rs20_improvement_5d": -0.002011,
+        "rs_transition_label": "RS_NON_POSITIVE",
+        "sector": "배당/가치주",
+        "sma20": 14596.55,
+        "sma60": 14657.75
+      },
+      {
+        "atr20": 139.76,
+        "close": 3745.0,
+        "code": "228790",
+        "eval_date": "2026-12-30",
+        "ext_atr20": -0.7727,
+        "gate_failure_reasons": [
+          "지역 레짐 차단(<SMA120)",
+          "RS20≤0",
+          "5일 개선≤0",
+          "SMA60 하회"
+        ],
+        "is_entry_qualified": false,
+        "is_high_winrate_sector": false,
+        "is_observed": false,
+        "leader_observation": {
+          "evaluated_constituent_count": 10,
+          "leader": {
+            "atr20": 18169.9,
+            "close": 329000.0,
+            "code": "192820",
+            "e1_check_lower_exclusive_sma20": 340075.0,
+            "e1_check_upper_inclusive": 338084.95171266346,
+            "ext_atr20": -0.6095,
+            "is_high_winrate_leader": false,
+            "is_non_overheated_08atr": false,
+            "is_pullback_5d": true,
+            "is_stock_qualified": true,
+            "name": "코스맥스",
+            "reference_qty_30m_krw": 4,
+            "reference_stop_close_minus_2atr": 292660.19,
+            "rs20_vs_sector": 0.058504,
+            "rs20_vs_sector_improvement_5d": -0.115858,
+            "sma20": 340075.0,
+            "sma60": 300541.67,
+            "stock_gate_failures": [],
+            "stop_price_minus_5pct": 312550.0,
+            "target_price_plus_10pct": 361900.0,
+            "turnover20_median_krw": 24494027250.0
+          },
+          "outperforming_top5_count": 3,
+          "pullback_leader": null,
+          "reason": "개별주 추세·비과열 통과",
+          "status": "QUALIFIED_STOCK_GATE",
+          "top5_liquid_count": 5
+        },
+        "name": "TIGER 화장품",
+        "regime_bullish": false,
+        "region": "KR",
+        "region_coverage_ok": true,
+        "ret60_total": -0.080982,
+        "rs20": -0.02077,
+        "rs20_improvement_5d": -0.031597,
+        "rs_transition_label": "RS_NON_POSITIVE",
+        "sector": "화장품/소비재",
+        "sma20": 3853.0,
+        "sma60": 3748.5
+      },
+      {
+        "atr20": 1502.22,
+        "close": 24685.0,
+        "code": "396500",
+        "eval_date": "2026-12-30",
+        "ext_atr20": -0.6778,
+        "gate_failure_reasons": [
+          "지역 레짐 차단(<SMA120)",
+          "RS20≤0",
+          "5일 개선≤0",
+          "SMA60 하회"
+        ],
+        "is_entry_qualified": false,
+        "is_high_winrate_sector": false,
+        "is_observed": false,
+        "leader_observation": {
+          "evaluated_constituent_count": 10,
+          "leader": {
+            "atr20": 11462.41,
+            "close": 162000.0,
+            "code": "042700",
+            "e1_check_lower_exclusive_sma20": 168955.0,
+            "e1_check_upper_inclusive": 167731.2049871357,
+            "ext_atr20": -0.6068,
+            "is_high_winrate_leader": false,
+            "is_non_overheated_08atr": false,
+            "is_pullback_5d": true,
+            "is_stock_qualified": false,
+            "name": "한미반도체",
+            "reference_qty_30m_krw": 6,
+            "reference_stop_close_minus_2atr": 139075.18,
+            "rs20_vs_sector": 0.013895,
+            "rs20_vs_sector_improvement_5d": -0.069605,
+            "sma20": 168955.0,
+            "sma60": 182291.67,
+            "stock_gate_failures": [
+              "SMA60 하회"
+            ],
+            "stop_price_minus_5pct": 153900.0,
+            "target_price_plus_10pct": 178200.0,
+            "turnover20_median_krw": 83530969000.0
+          },
+          "outperforming_top5_count": 1,
+          "pullback_leader": null,
+          "reason": "SMA60 하회",
+          "status": "OUTPERFORMING_SECTOR_WATCH",
+          "top5_liquid_count": 5
+        },
+        "name": "TIGER 반도체TOP10",
+        "regime_bullish": false,
+        "region": "KR",
+        "region_coverage_ok": true,
+        "ret60_total": -0.379228,
+        "rs20": -0.063662,
+        "rs20_improvement_5d": -0.033859,
+        "rs_transition_label": "RS_NON_POSITIVE",
+        "sector": "반도체",
+        "sma20": 25703.25,
+        "sma60": 27749.58
+      }
+    ],
+    "reference_capital_krw": 30000000.0,
+    "region_status": {
+      "KR": "HALTED_BEAR_REGIME",
+      "US": "HALTED_BEAR_REGIME"
+    },
+    "spec_task_id": "T-145",
+    "spec_version": "1.0",
+    "v11_research_task_id": "T-189",
+    "weekly_candidates_b": [],
+    "weekly_candidates_b_v11": [],
+    "weekly_candidates_c": [],
+    "weekly_candidates_c_v11": [],
+    "weekly_rebalance_confirmed": false,
+    "weekly_selection_mode": "MIDWEEK_OBSERVATION_ONLY"
+  },
+  "run_id": "20261231T185543848539",
+  "session_dates": [
+    "2026-11-18",
+    "2026-11-19",
+    "2026-11-20",
+    "2026-11-23",
+    "2026-11-24",
+    "2026-11-25",
+    "2026-11-26",
+    "2026-11-27",
+    "2026-11-30",
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-07",
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10",
+    "2026-12-11",
+    "2026-12-14",
+    "2026-12-15",
+    "2026-12-16",
+    "2026-12-17",
+    "2026-12-18",
+    "2026-12-21",
+    "2026-12-22",
+    "2026-12-23",
+    "2026-12-24",
+    "2026-12-28",
+    "2026-12-29",
+    "2026-12-30"
+  ],
+  "spec_task_id": "T-145",
+  "spec_version": "1.0",
+  "status": "OK",
+  "unlisted_frozen_codes": []
+}
