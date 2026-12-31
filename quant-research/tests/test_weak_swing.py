@@ -68,6 +68,13 @@ def test_order_window_and_limit_lock():
 
 def test_seal_reuse_late_and_completed_ledger(records,tmp_path,monkeypatch):
     b,s,e = records
+    # The journal's own creation time also counts towards the publication deadline.
+    class FixtureClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime.fromisoformat(b['created_at']).astimezone(tz)
+
+    monkeypatch.setattr(app, 'datetime', FixtureClock)
     monkeypatch.setattr(app,'QR',tmp_path/'quant-research')
     folder = tmp_path/'T-207'
     monkeypatch.setattr(app,'commits',lambda p:{})

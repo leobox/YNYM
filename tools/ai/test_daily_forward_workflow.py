@@ -156,6 +156,24 @@ python() {
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertFalse(any(re.match(r'(commit|pull|push) ', c) for c in calls))
 
+    def test_clock_rejection_is_visible_and_stops_collection(self):
+        for code in (1, 0):
+            with self.subTest(code=code):
+                result = self.run_shell('Check closed session', '''
+python() {
+  test "$1" = quant-research/scripts/close_window.py || return 2
+  echo "clock-test"
+  return "$CLOCK_RESULT"
+}
+''', CLOCK_RESULT=str(code), GITHUB_OUTPUT='clock.out', GITHUB_STEP_SUMMARY='clock.md')
+                self.assertEqual(code, result.returncode, result.stderr)
+                self.assertIn('clock-test', (self.root/'clock.md').read_text(encoding='utf8'))
+                if code:
+                    self.assertIn('::error::', result.stdout)
+                    self.assertFalse((self.root/'clock.out').exists())
+                else:
+                    self.assertIn('closed=true', (self.root/'clock.out').read_text())
+
     def test_workflow_declares_dispatch_panel_isolation_and_summary_gate(self):
         source = WORKFLOW.read_text(encoding='utf-8')
         self.assertIn('workflow_dispatch:', source)
@@ -165,7 +183,7 @@ python() {
         self.assertIn('git add quant-research/data/research/T-205', source)
         self.assertIn("cron: '17 11 * * 1-5'", source)
         self.assertIn("cron: '43 13 * * 1-5'", source)
-        self.assertIn('hour >= 20 || hour < 8', source)
+        self.assertIn('python quant-research/scripts/close_window.py', source)
         watch_failed = self.run_shell(
             'Summarize panel outcomes', '', STOCK_OUTCOME='success', SECTOR_OUTCOME='success',
             WATCH_OUTCOME='failure', PUBLISH_OUTCOME='success')

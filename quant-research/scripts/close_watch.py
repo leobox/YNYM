@@ -1,7 +1,7 @@
 """Daily append-only watch journal and close dashboard. Run from repository root."""
 import argparse
 import csv
-from datetime import datetime
+from datetime import date, datetime
 import json
 from pathlib import Path
 import subprocess
@@ -14,6 +14,7 @@ sys.path.insert(0, str(QR))
 from research import weak_swing
 from research.memory_watch import features, metrics, outcome
 from scripts import watch_sources as source
+from scripts.close_window import check_window
 from scripts.next_session_brief import DATA, HISTORY, KST, read, receipt, load_effective_record
 from scripts.watch_display import publish
 
@@ -198,8 +199,9 @@ def swing_journal(folder, book, stock, sector, carry):
 
 def run(stock_path, etf_path, cache=None):
     day = receipt(stock_path,{'CAPTURED','BACKFILLED','REUSED'})
-    if day != receipt(etf_path,{'OK'}) or 8 <= datetime.now(KST).hour < 20:
-        raise ValueError('session mismatch or market open')
+    if day != receipt(etf_path,{'OK'}):
+        raise ValueError('session mismatch')
+    check_window(datetime.now(KST), date.fromisoformat(day))
     sector = read(HISTORY/'T-150/runs'/(day+'.json'))
     stock = load_effective_record(HISTORY/'T-110/runs', day)
     if sector['status'] != 'OK' or day != sector['as_of'] or stock['as_of'] != day:

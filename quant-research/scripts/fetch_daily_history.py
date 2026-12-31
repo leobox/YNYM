@@ -25,6 +25,7 @@ sys.path.insert(0, str(ROOT / "quant-research"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from run_vcp_scanner import get_json, get_universe, get_universe_with_meta  # noqa: E402  (유한 timeout + 지수 backoff 재시도)
+from scripts.close_window import closed_day, latest_session  # noqa: E402
 
 SNAP_DIR = ROOT / "quant-research" / "data" / "vcp_snapshots"
 DATA_DIR = ROOT / "quant-research" / "data"
@@ -166,7 +167,9 @@ def include_unresolved(universe: pd.DataFrame, runs_dir: Path | None) -> tuple[p
 
 
 def quarterly_universe_path(dt: datetime) -> tuple[str, Path]:
-    quarter = f"{dt.year}Q{(dt.month - 1) // 3 + 1}"
+    local = dt.astimezone(KST)
+    session = latest_session(local) if local.hour < 16 or closed_day(local.date()) else local.date()
+    quarter = f"{session.year}Q{(session.month - 1) // 3 + 1}"
     return quarter, SNAP_DIR / f"universe_quarterly_{quarter}.csv"
 
 
