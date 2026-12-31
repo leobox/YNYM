@@ -163,6 +163,10 @@ def ledger(files, stamps, *, swing=False):
                     bars = [books.get(d,{}).get('bars',{}).get(c) for d in after]
                     result = (weak_swing.evaluate(s,bars) if swing else
                               outcome(book['bars'][c][3], bars, s['track']=='장후'))
+                    if swing and 'morning' in s:
+                        # A daily bar gives us the open, never the user's first quote.
+                        opening = bars[0][0] if bars[0] else None
+                        result['morning_status'] = weak_swing.morning_decision(s, opening)
             rows.append(dict(s,day=day,name=book['names'][c],
                              published=published.isoformat() if published else None, **result))
     return dict(rows=rows, stats={t:metrics([x for x in rows if x['track']==t])
@@ -180,6 +184,8 @@ def swing_journal(folder, book, stock, sector, carry):
         state, pick = weak_swing.decide(book,stock,sector)
         codes = set(carry)
         if pick:
+            # Preserve the reference execution model. Never rewrite earlier signals.
+            pick = dict(pick, morning=weak_swing.morning_band(pick))
             codes.add(pick['code'])
         write(target, dict(as_of=day, state=state, signals=[pick] if pick else [],
                            names={c:book['names'][c] for c in codes if c in book['names']},

@@ -4,6 +4,7 @@ import json
 from math import isfinite
 
 from research.etf_observer import EXCLUDED, PENSION_INELIGIBLE
+from research.weak_swing import morning_band, morning_decision
 from scripts.next_session_brief import funds, overlap, safe, stocks
 
 BASE = 'quant-research/data/research/T-205'
@@ -264,25 +265,25 @@ def planned_session(as_of, offset=1):
 
 def swing_lines(pick, as_of):
     name = link(pick['code'],pick['name'])
-    floor, cap = won(pick['floor']), won(pick['close'])
+    band = morning_band(pick)
+    if pick.get('morning', band) != band:
+        raise ValueError('inconsistent morning rule')
+    floor, cap = won(band['lower_exclusive']), won(band['upper_inclusive'])
     expiry = planned_session(as_of, 5)
     session = planned_session(as_of)
     target = session or "다음 거래일"
     on = f" · {expiry} 예정" if expiry else ''
     return [
-        f"### {name} · {target} 하루만", '',
-        f"**시가 {floor} 초과 ~ {cap} 이하일 때만 시가에 모의 매수합니다.**", '',
-        f"| {target} 시가 | 모의 판단 |",
-        "|:---|:---|",
-        f"| {floor} 초과 ~ {cap} 이하 | **시가에 모의 매수** |",
-        f"| {cap} 초과 | **시가에는 대기** · 당일 {cap}까지 내리면 {cap}에 모의 매수. 안 오면 당일 취소 |",
-        f"| {floor} 이하 | **당일 취소** · 반등해도 진입하지 않음 |", '',
-        "**오전에 한 번만 본다면** 오늘 일봉의 **시가**부터 보세요. "
-        "개장 10분 뒤 처음 봤다면 현재가로 따라 사는 신호는 없습니다.", '',
-        f"시가가 상한(전일 종가 {cap})보다 높았을 때만 **오늘 저가**도 보세요. "
-        "저가가 상한보다 높으면 아직 미체결, 상한 이하면 모의 기록상 체결입니다.", '',
-        f"진입 후 **별도 손절 없음** · 진입일 포함 5거래일째 종가로 평가{on}", '',
-        f"> 약세장 모의 검토 전용 · {safe(pick['sector'])} ETF 대비 20일 상대강도 {pick['stock_rs']:+.1%} · 최근 5일 개선", ''
+        f"### {name} · {target} 오전 한 번", '',
+        f"**{floor} 초과 ~ {cap} 이하**", '',
+        "증권 앱에서 개장 후 처음 볼 때 **오늘 시가와 지금 현재가**를 함께 확인하세요.", '',
+        "- **둘 다 범위 안** → 지금 확인한 가격으로만 진입 검토",
+        "- **하나라도 범위 밖** → 오늘은 건너뛰기. 나중에 돌아와도 재확인하지 않습니다.",
+        "- 가격이 불분명하거나 오전을 놓쳤으면 건너뜁니다.", '',
+        f"하한은 전일 20일선, 상한은 전일 종가 {won(pick['close'])}보다 2% 높은 가격입니다. "
+        "장중 저가는 확인할 필요가 없습니다.", '',
+        f"연구 기준 · **별도 손절 없음** · 진입일 포함 5거래일째 종가로 평가{on}", '',
+        f"> 약세장 단기 관찰 · {safe(pick['sector'])} ETF 대비 20일 상대강도 {pick['stock_rs']:+.1%} · 최근 5일 개선", ''
     ]
 
 def missed_open(review, rows):
@@ -302,9 +303,14 @@ def missed_open(review, rows):
     opening, high, low, close = bar
     if not cap < low <= min(opening, close) <= max(opening, close) <= high:
         return []
+    gate = morning_decision(row, opening)
+    note = ("시가부터 범위를 벗어나 당일 제외입니다." if gate == 'skip_open'
+            else "시가는 범위 안이지만 오전 확인 가격이 없어 진입 여부는 알 수 없습니다.")
+    label = '오전 1회 기준' if 'morning' in row else '오전 1회 기준 적용 예시'
     return [
-        f"### {days[-1]} 마감 복기 · {safe(row['name'])} 미체결", '',
-        f"당일 저가 {won(low)}이 모의 매수 상한 {won(cap)}보다 **{won(low-cap)} 높았습니다.**", '',
+        f"### {days[-1]} 마감 복기 · {safe(row['name'])} 미체결 (기존 모의 규칙)", '',
+        f"당일 저가 {won(low)}이 기존 모의 매수 상한 {won(cap)}보다 **{won(low-cap)} 높았습니다.**", '',
+        f"**{label}** · 상한 {won(morning_band(row)['upper_inclusive'])}. {note}", '',
         f"시가 {won(opening)} → 종가 {won(close)} · **{close/opening-1:+.2%}** "
         "(비용 전). 시가에 샀다고 가정한 당일 등락률입니다. 5일 모의 성과에는 포함하지 않습니다.", ''
     ]
@@ -348,6 +354,8 @@ def render(root,b,results,stock,sector,swing=None,swing_rows=()):
              f'| 연금 ETF | **{pension}** | {why} |','']
     if general.startswith('🔴') and pension.startswith('🔴'):
         lines += ['**오전 확인 끝** · 두 계좌 모두 신규 진입 신호가 없습니다. 관심종목은 관찰용입니다.', '']
+        if swing and review['state'] == 'empty':
+            lines += ['약세장 단기 후보가 있는 날에는 오전에 한 번, 시가와 현재가가 모두 전일 20일선 초과 ~ 전일 종가 +2% 이하인지 봅니다.', '']
     if extra:
         lines += swing_lines(extra[0], b['as_of'])
     lines += operating_lines(stock, picks, weekly)
@@ -376,7 +384,10 @@ def render(root,b,results,stock,sector,swing=None,swing_rows=()):
             continue
         m = tracks[tag]
         perf = f"{m['win']:.1%} · {m['mean']:+.2%}" if m['n'] else '미판정'
-        lines.append(f"| {tag} | {m['signals']} / {m['n']} | {perf} |")
+        label = '약세장 단기 (기존 상한)' if tag == '약세장 단기' else tag
+        lines.append(f"| {label} | {m['signals']} / {m['n']} | {perf} |")
+    if swing:
+        lines += ['', '약세장 단기 원장은 전일 종가를 상한으로 둔 비교용입니다. 오전 1회 확인 가격은 자동 수집하지 않으며 위 성과에 포함하지 않습니다.']
     lines += ['', '다음 거래일 08시 전 커밋만 평가합니다. 가격 경로는 전일 종가 이하, 장후 공시 경로는 다음 시가 갭 +8% 이하를 가정합니다. '
               '5거래일째 종가 기준이며 미체결은 대체하지 않습니다. 실제 계좌와 연결하지 않습니다.','',
               f'[약세장 단기 원장](quant-research/data/research/T-207/outcomes.json) · [기존 건별 결과]({BASE}/outcomes.json) · [산정 기준](docs/tasks/T-205-protocol.md)','','</details>']

@@ -1,4 +1,5 @@
 """T-207. One conditional, independent 5-session observation during a KR market block."""
+from decimal import Decimal
 from math import isfinite
 
 from research.memory_watch import outcome
@@ -7,6 +8,32 @@ from research.sector_v1.public_observer import is_eligible_kr_common_constituent
 
 def positive(value):
     return isinstance(value, (float, int)) and isfinite(value) and value > 0
+
+
+def morning_band(signal):
+    """T-221. Freeze the one-check bounds from the preceding close only."""
+    floor, close = signal.get('floor'), signal.get('close')
+    if (not all(type(x) in (int, float) and positive(x) for x in (floor, close))
+            or floor >= close):
+        raise ValueError('invalid morning reference prices')
+    cap = float(Decimal(str(close)) * Decimal('1.02'))
+    if not isfinite(cap):
+        raise ValueError('invalid morning cap')
+    return dict(rule='morning_once_v1', lower_exclusive=floor, upper_inclusive=cap)
+
+
+def morning_decision(signal, opening, first_quote=None):
+    """Evaluate one observation. An open by itself cannot establish a fill."""
+    band = morning_band(signal)
+    if 'morning' in signal and signal['morning'] != band:
+        raise ValueError('inconsistent morning rule')
+    for price, missing, outside in ((opening, 'missing_open', 'skip_open'),
+                                    (first_quote, 'missing_quote', 'skip_quote')):
+        if type(price) not in (int, float) or not positive(price):
+            return missing
+        if not band['lower_exclusive'] < price <= band['upper_inclusive']:
+            return outside
+    return 'review'
 
 
 def rank_one(sector):

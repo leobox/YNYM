@@ -82,6 +82,7 @@ def test_seal_reuse_late_and_completed_ledger(records,tmp_path,monkeypatch):
     first = folder/'runs/2026-12-24.json'
     raw = first.read_bytes()
     assert stats['signals']==1 and stats['n']==0
+    assert sealed['signals'][0]['morning']['upper_inclusive'] == 242250
     assert sealed==app.swing_journal(folder,b,s,e,{})[0] and raw == first.read_bytes()
     text = render(tmp_path,b,app.read(app.ROOT/'outcomes.json'),s,e,(sealed,stats))
     front = text.split('<details>')[0]
@@ -97,7 +98,8 @@ def test_seal_reuse_late_and_completed_ledger(records,tmp_path,monkeypatch):
     monkeypatch.setattr(app.subprocess,'check_output',lambda *a,**k:raw)
     stamps = {'2026-12-24':('sha',datetime.fromisoformat('2026-12-28T07:59:59+09:00'))}
     assert app.ledger(files[:-1],stamps,swing=True)['rows'][0]['status']=='pending'
-    assert app.ledger(files,stamps,swing=True)['rows'][0]['status']=='completed'
+    row = app.ledger(files,stamps,swing=True)['rows'][0]
+    assert row['status']=='completed' and row['morning_status']=='missing_quote'
     stamps['2026-12-24'] = ('sha',datetime.fromisoformat('2026-12-28T08:00:00+09:00'))
     assert app.ledger(files,stamps,swing=True)['rows'][0]['status']=='late'
 
