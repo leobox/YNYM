@@ -6,7 +6,15 @@
 | 일반 | **🔴 신규 진입 없음** | 약세장 · 단기 조건 미달 |
 | 연금 ETF | **🔴 신규 편입 없음** | 한·미 모두 120일선 아래 |
 
+**오전 확인 끝** · 두 계좌 모두 신규 진입 신호가 없습니다. 관심종목은 관찰용입니다.
+
 연금은 해당 지역 지수가 120일선 이상이고 주간 선정까지 통과할 때 다시 검토합니다.
+
+### 2026-12-30 마감 복기 · 삼성바이오로직스 미체결
+
+당일 저가 1,480,000원이 모의 매수 상한 1,465,000원보다 **15,000원 높았습니다.**
+
+시가 1,481,000원 → 종가 1,588,000원 · **+7.22%** (비용 전). 시가에 샀다고 가정한 당일 등락률입니다. 5일 모의 성과에는 포함하지 않습니다.
 
 ### 🟡 관심종목 · 매수 없이 관찰
 
@@ -16,7 +24,7 @@
 
 **[KH바텍](https://finance.naver.com/item/main.naver?code=060720)** · 전일 종가 21,150원 · 등록 후 1거래일 지지<br>남은 **2거래일** 중 저가가 한 번이라도 **19,700원 미만**이면 지지 확인은 무효입니다. 등록 후 3일째는 고가와 저가 차이도 3,290원 미만이어야 합니다.
 
-[관심목록 38종목과 공시](quant-research/data/research/T-205/watch.md) · [시가 확인 방법](docs/tasks/T-208.md) · [수집 상태](https://github.com/leobox/YNYM/actions/workflows/early-inception-forward.yml)
+[관심목록 38종목과 공시](quant-research/data/research/T-205/watch.md) · [오전에 한 번 보는 방법](docs/tasks/T-208.md) · [수집 상태](https://github.com/leobox/YNYM/actions/workflows/early-inception-forward.yml)
 
 <details><summary>시장 지수 · ETF 순위와 중복 · 수집 시각</summary>
 

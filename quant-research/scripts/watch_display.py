@@ -1,6 +1,7 @@
 """Small GitHub-native daily summary, plus a searchable full watch page."""
 from datetime import date, timedelta
 import json
+from math import isfinite
 
 from research.etf_observer import EXCLUDED, PENSION_INELIGIBLE
 from scripts.next_session_brief import funds, overlap, safe, stocks
@@ -158,8 +159,8 @@ def operating_lines(stock, picks, weekly):
         level = won(x['prior_h20'])
         lines += [f"**{name} · 전일 종가 {won(x['close'])}**", '']
         if x['code'] in breakout:
-            lines += [f"🟢 20일 고점 {level} 돌파. **다음 시가에 모의 매수**합니다. "
-                      "이미 개장했다면 현재가로 대체하지 않습니다.", '',
+            lines += [f"🟢 **다음 시가에 모의 매수** · 20일 고점 {level} 돌파. 전일 종가는 참고값입니다.", '',
+                      "**개장 후 처음 봤다면** 시가 진입 시점은 지났습니다. 현재가로 새로 진입하는 조건은 없습니다.", '',
                       "모의 보유는 최장 20거래일입니다. 진입가 대비 −7% 비상 손절과 추세 이탈 등 기존 청산 규칙을 적용합니다.", '']
         else:
             lines += [f"🟡 **시가 매수 없음** · 다음 종가가 20일 고점 {level}을 넘는지 확인합니다.", '']
@@ -269,20 +270,47 @@ def swing_lines(pick, as_of):
     target = session or "다음 거래일"
     on = f" · {expiry} 예정" if expiry else ''
     return [
-        f"### {name} · 전일 종가 {cap}", '',
-        "증권 앱에서 **일봉의 시가**를 확인하세요. 전일 종가는 모의 매수 상한입니다.", '',
-        f"| {target} 시가 | 그날의 모의 판단 |",
+        f"### {name} · {target} 하루만", '',
+        f"**시가 {floor} 초과 ~ {cap} 이하일 때만 시가에 모의 매수합니다.**", '',
+        f"| {target} 시가 | 모의 판단 |",
         "|:---|:---|",
-        f"| {cap} 초과 | **대기** · 장중 {cap}까지 내려오면 {cap}에 모의 매수. 안 오면 당일 취소 |",
-        f"| **정확히 {cap}** | **{cap}에 모의 매수** |",
-        f"| {floor} 초과 ~ {cap} 미만 | **시가에 모의 매수** · 더 낮은 가격을 기다리지 않음 |",
+        f"| {floor} 초과 ~ {cap} 이하 | **시가에 모의 매수** |",
+        f"| {cap} 초과 | **시가에는 대기** · 당일 {cap}까지 내리면 {cap}에 모의 매수. 안 오면 당일 취소 |",
         f"| {floor} 이하 | **당일 취소** · 반등해도 진입하지 않음 |", '',
-        "**개장 10분 뒤에도** 표에서 시가에 맞는 줄을 보세요. 현재가로 대체하지 않습니다. 이미 지난 가격은 모의 기록에만 사용합니다.", '',
+        "**오전에 한 번만 본다면** 오늘 일봉의 **시가**부터 보세요. "
+        "개장 10분 뒤 처음 봤다면 현재가로 따라 사는 신호는 없습니다.", '',
+        f"시가가 상한(전일 종가 {cap})보다 높았을 때만 **오늘 저가**도 보세요. "
+        "저가가 상한보다 높으면 아직 미체결, 상한 이하면 모의 기록상 체결입니다.", '',
         f"진입 후 **별도 손절 없음** · 진입일 포함 5거래일째 종가로 평가{on}", '',
         f"> 약세장 모의 검토 전용 · {safe(pick['sector'])} ETF 대비 20일 상대강도 {pick['stock_rs']:+.1%} · 최근 5일 개선", ''
     ]
 
-def render(root,b,results,stock,sector,swing=None):
+def missed_open(review, rows):
+    """Compare only the immediately preceding published, unfilled signal with its session."""
+    days = review.get('calendar', [])
+    if len(days) < 2 or days[-1] != review['as_of']:
+        return []
+    prior = [r for r in rows if r['day'] == days[-2]]
+    if len(prior) != 1 or prior[0]['status'] != 'unfilled' or not prior[0].get('published'):
+        return []
+    row = prior[0]
+    bar = review['bars'].get(row['code'])
+    cap = row['close']
+    if not bar or len(bar) != 4 or not all(
+            isinstance(x, (int, float)) and isfinite(x) and x > 0 for x in (*bar, cap)):
+        return []
+    opening, high, low, close = bar
+    if not cap < low <= min(opening, close) <= max(opening, close) <= high:
+        return []
+    return [
+        f"### {days[-1]} 마감 복기 · {safe(row['name'])} 미체결", '',
+        f"당일 저가 {won(low)}이 모의 매수 상한 {won(cap)}보다 **{won(low-cap)} 높았습니다.**", '',
+        f"시가 {won(opening)} → 종가 {won(close)} · **{close/opening-1:+.2%}** "
+        "(비용 전). 시가에 샀다고 가정한 당일 등락률입니다. 5일 모의 성과에는 포함하지 않습니다.", ''
+    ]
+
+
+def render(root,b,results,stock,sector,swing=None,swing_rows=()):
     (root/'close.svg').write_text(header(b),encoding='utf8')
     items = ranked(b)
     coverage = f"일봉 {len(b['bars'])}/{len(b['names'])} · DART " + ('목록 대조' if b['dart_ok'] else '**미확인**')
@@ -318,17 +346,21 @@ def render(root,b,results,stock,sector,swing=None):
              '| 계좌 | 다음 거래일 | 이유 |','|:---|:---|:---|',
              f'| 일반 | **{general}** | {reason} |',
              f'| 연금 ETF | **{pension}** | {why} |','']
-    lines += operating_lines(stock, picks, weekly)
+    if general.startswith('🔴') and pension.startswith('🔴'):
+        lines += ['**오전 확인 끝** · 두 계좌 모두 신규 진입 신호가 없습니다. 관심종목은 관찰용입니다.', '']
     if extra:
         lines += swing_lines(extra[0], b['as_of'])
+    lines += operating_lines(stock, picks, weekly)
     if pension.startswith('🔴') and not weekly:
         lines += ['연금은 해당 지역 지수가 120일선 이상이고 주간 선정까지 통과할 때 다시 검토합니다.', '']
+    if swing:
+        lines += missed_open(review, swing_rows)
     if notes:
         lines += ['### 🟡 관심종목 · 매수 없이 관찰', '', *notes]
     if b['missing'] or not b['dart_ok']:
         lines += [f"⚠️ 관찰 자료 일부 미확인 · {coverage}", '']
     lines += [f"[관심목록 {len(items)}종목과 공시]({BASE}/watch.md) · "
-              "[시가 확인 방법](docs/tasks/T-208.md) · [수집 상태](https://github.com/leobox/YNYM/actions/workflows/early-inception-forward.yml)", '',
+              "[오전에 한 번 보는 방법](docs/tasks/T-208.md) · [수집 상태](https://github.com/leobox/YNYM/actions/workflows/early-inception-forward.yml)", '',
               '<details><summary>시장 지수 · ETF 순위와 중복 · 수집 시각</summary>', '',
               f"![마감 노트 {b['as_of']} · KODEX 200 최근 60거래일]({BASE}/close.svg)",'',
               f"{b['created_at'][:16].replace('T',' ')} KST 기록 · {coverage}",'',
@@ -351,10 +383,10 @@ def render(root,b,results,stock,sector,swing=None):
     return '\n'.join(lines)
 
 
-def publish(path,root,b,results,stock,sector,swing=None):
+def publish(path,root,b,results,stock,sector,swing=None,swing_rows=()):
     src = path.read_text(encoding='utf-8-sig')
     if src.count(START)!=1 or src.count(END)!=1 or src.index(START)>src.index(END):
         raise ValueError('CLOSE_WATCH markers')
-    body = (render(root,b,results,stock,sector,swing) if b else
+    body = (render(root,b,results,stock,sector,swing,swing_rows) if b else
             '## ⚪ 일반·연금 판단 보류\n\n자료 검증에 실패했습니다. 아래 이전 기록을 다음 거래일 판단에 사용하지 마세요.')
     path.write_text(src.split(START)[0]+START+'\n'+body+'\n'+END+src.split(END)[1], encoding='utf8')

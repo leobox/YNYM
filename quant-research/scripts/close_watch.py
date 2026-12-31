@@ -226,7 +226,8 @@ def run(stock_path, etf_path, cache=None):
     results = ledger(files,commits(path.parent))
     write(ROOT/'outcomes.json',results)
     swing = swing_journal(swing_folder,book,stock,sector,swing_carry)
-    publish(QR.parent/'README.md',ROOT,book,results,stock,sector,swing=swing)
+    publish(QR.parent/'README.md',ROOT,book,results,stock,sector,swing=swing,
+            swing_rows=read(journal)['rows'])
     print(day,len(book['bars']),len(book['watch']),len(book['signals']),book['dart_ok'])
 
 

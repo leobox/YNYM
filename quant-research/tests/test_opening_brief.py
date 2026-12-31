@@ -7,7 +7,7 @@ import pytest
 QR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(QR))
 from research.weak_swing import evaluate
-from scripts.watch_display import operating_lines, planned_session, swing_lines
+from scripts.watch_display import missed_open, operating_lines, planned_session, swing_lines
 
 PICK = dict(code='006260', name='LS', sector='전력설비', stock_rs=.114597,
             close=237500, floor=219400)
@@ -17,14 +17,14 @@ DAY = '2026-12-24'
 @pytest.mark.parametrize('opening,low,row,word,result', [
     (240000, 238000, '237,500원 초과', '당일 취소', 'unfilled'),
     (240000, 237500, '237,500원 초과', '237,500원에 모의 매수', 237500),
-    (237500, 232000, '정확히 237,500원', '237,500원에 모의 매수', 237500),
-    (235000, 215000, '219,400원 초과 ~ 237,500원 미만', '시가에 모의 매수', 235000),
+    (237500, 232000, '219,400원 초과 ~ 237,500원 이하', '시가에 모의 매수', 237500),
+    (235000, 215000, '219,400원 초과 ~ 237,500원 이하', '시가에 모의 매수', 235000),
     (219400, 216000, '219,400원 이하', '반등해도 진입하지 않음', 'gap_invalid'),
     (210000, 208000, '219,400원 이하', '당일 취소', 'gap_invalid'),
 ])
 def test_each_instruction_matches_evaluator(opening, low, row, word, result):
     lines = swing_lines(PICK, DAY)
-    assert sum(row in line and word in line for line in lines) == 1
+    assert sum(line.startswith('|') and row in line and word in line for line in lines) == 1
     bars = [(opening, 242000, low, 241000)] + [(235000, 242000, 215000, 241000)]*4
     actual = evaluate(PICK,bars)
     if isinstance(result, str):
@@ -51,6 +51,31 @@ def test_price_instructions_come_from_current_candidate():
     assert '237,500' not in text and '다음 거래일 시가' in text
     assert '10분' in text and '현재가' in text and '별도 손절 없음' in text
     assert '5거래일째' in text and '예정' not in text
+
+
+def test_samsung_open_and_missed_price_are_separate():
+    import json
+    folder = QR/'data/research/T-207'
+    def snapshot(day):
+        return json.loads((folder/'runs'/f'2026-12-{day}.json').read_bytes())
+    pick = snapshot(29)['signals'][0]
+    text = '\n'.join(swing_lines(pick, '2026-12-29'))
+    assert '1,397,350원 초과 ~ 1,465,000원 이하' in text
+    assert '오늘 저가' in text and '따라 사는 신호는 없습니다' in text
+    review = snapshot(30)
+    assert evaluate(pick, [review['bars'][pick['code']]])['status'] == 'unfilled'
+    row = dict(pick, day='2026-12-29', status='unfilled', published='2026-12-30T03:58:27+09:00')
+    recap = '\n'.join(missed_open(review, [row]))
+    assert '삼성바이오로직스 미체결' in recap and '15,000원' in recap
+    assert '+7.22%' in recap and '5일 모의 성과에는 포함하지 않습니다' in recap
+    for change in (dict(status='late'), dict(status='pending'), dict(day='2026-12-28'),
+                   dict(published=None), dict(close=1480000)):
+        assert not missed_open(review, [dict(row, **change)])
+    assert not missed_open(review, [row, row])
+    for invalid in (None, [0]*4, [1481000, 1612000, 1480000, float('nan')]):
+        assert not missed_open(dict(review, bars={pick['code']:invalid}), [row])
+    down = dict(review, bars={pick['code']:[1500000,1510000,1480000,1485000]})
+    assert '-1.00%' in '\n'.join(missed_open(down,[row]))
 
 
 def test_breakout_wait_and_etf_have_different_prices():
